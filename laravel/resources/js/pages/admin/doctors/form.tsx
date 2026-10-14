@@ -49,7 +49,12 @@ export default function DoctorForm({ doctor }: { doctor: AdminDoctor | null }) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="specialty">Specialty</Label>
-                                <Input id="specialty" value={data.specialty} onChange={(e) => setData('specialty', e.target.value)} placeholder="General Physician" />
+                                <Input
+                                    id="specialty"
+                                    value={data.specialty}
+                                    onChange={(e) => setData('specialty', e.target.value)}
+                                    placeholder="General Physician"
+                                />
                                 <InputError message={errors.specialty} />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
@@ -84,7 +89,13 @@ export default function DoctorForm({ doctor }: { doctor: AdminDoctor | null }) {
                                 checked={data.is_available_today}
                                 onChange={(v) => setData('is_available_today', v)}
                             />
-                            <CheckField id="is_active" label="Active" hint="Inactive doctors are hidden from patients and the dashboard." checked={data.is_active} onChange={(v) => setData('is_active', v)} />
+                            <CheckField
+                                id="is_active"
+                                label="Active"
+                                hint="Inactive doctors are hidden from patients and the dashboard."
+                                checked={data.is_active}
+                                onChange={(v) => setData('is_active', v)}
+                            />
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
                                     Save doctor

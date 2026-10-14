@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
-import { Head, useForm } from '@inertiajs/react';
-import { CheckCircle2, CircleAlert } from 'lucide-react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { MessageSquareText } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 type Option = { value: string; label: string };
@@ -16,22 +16,33 @@ interface ClinicSettings {
     name: string;
     address: string | null;
     phone: string | null;
-    notify_threshold: number;
     priority_rule: string;
     priority_after_n: number;
     recall_placement: string;
     prefer_checked_in: boolean;
     wait_range_buffer_percent: number;
-    notification_mode: 'log' | 'live';
 }
 
 interface Props {
     clinic: ClinicSettings;
-    options: { priority_rules: Option[]; recall_placements: Option[]; notification_modes: Option[] };
-    providers: { twilio: boolean; firebase: boolean };
+    options: { priority_rules: Option[]; recall_placements: Option[] };
 }
 
-function ChoiceField({ id, label, value, options, onChange, error }: { id: string; label: string; value: string; options: Option[]; onChange: (v: string) => void; error?: string }) {
+function ChoiceField({
+    id,
+    label,
+    value,
+    options,
+    onChange,
+    error,
+}: {
+    id: string;
+    label: string;
+    value: string;
+    options: Option[];
+    onChange: (v: string) => void;
+    error?: string;
+}) {
     return (
         <div className="grid gap-2">
             <Label htmlFor={id}>{label}</Label>
@@ -52,17 +63,7 @@ function ChoiceField({ id, label, value, options, onChange, error }: { id: strin
     );
 }
 
-function ProviderStatus({ label, ready }: { label: string; ready: boolean }) {
-    return (
-        <li className="flex items-center gap-2 text-sm">
-            {ready ? <CheckCircle2 className="size-4 text-emerald-600" /> : <CircleAlert className="size-4 text-amber-600" />}
-            <span className="font-medium">{label}</span>
-            <span className="text-muted-foreground">{ready ? 'credentials found' : 'not configured in .env'}</span>
-        </li>
-    );
-}
-
-export default function Settings({ clinic, options, providers }: Props) {
+export default function Settings({ clinic, options }: Props) {
     const { data, setData, put, processing, errors } = useForm({
         ...clinic,
         address: clinic.address ?? '',
@@ -161,37 +162,17 @@ export default function Settings({ clinic, options, providers }: Props) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Notifications</CardTitle>
-                        <CardDescription>SMS and WhatsApp go through Twilio; browser push goes through Firebase Cloud Messaging.</CardDescription>
+                        <CardTitle>Patient messages</CardTitle>
+                        <CardDescription>
+                            Message wording, the “approaching” threshold, the SMS gateway phone and WhatsApp are set up on their own page.
+                        </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4 sm:grid-cols-2">
-                        <ChoiceField
-                            id="notification_mode"
-                            label="Delivery mode"
-                            value={data.notification_mode}
-                            options={options.notification_modes}
-                            onChange={(v) => setData('notification_mode', v as ClinicSettings['notification_mode'])}
-                            error={errors.notification_mode}
-                        />
-                        <div className="grid gap-2">
-                            <Label htmlFor="notify_threshold">Send “approaching” when within this many places</Label>
-                            <Input
-                                id="notify_threshold"
-                                type="number"
-                                min={1}
-                                max={20}
-                                value={data.notify_threshold}
-                                onChange={(e) => setData('notify_threshold', Number(e.target.value))}
-                            />
-                            <InputError message={errors.notify_threshold} />
-                        </div>
-                        <ul className="bg-muted/50 grid gap-1.5 rounded-lg p-3 sm:col-span-2">
-                            <ProviderStatus label="Twilio (SMS + WhatsApp)" ready={providers.twilio} />
-                            <ProviderStatus label="Firebase (push)" ready={providers.firebase} />
-                            {data.notification_mode === 'log' && (
-                                <li className="text-muted-foreground pt-1 text-xs">Log mode writes messages to the delivery history and app log without sending them.</li>
-                            )}
-                        </ul>
+                    <CardContent>
+                        <Button variant="outline" asChild>
+                            <Link href="/admin/notifications">
+                                <MessageSquareText className="size-4" /> Open message settings
+                            </Link>
+                        </Button>
                     </CardContent>
                 </Card>
 

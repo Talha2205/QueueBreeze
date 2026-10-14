@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\NotificationMode;
 use App\Enums\PriorityRule;
 use App\Enums\RecallPlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ClinicSettingsRequest;
-use App\Support\FirebaseCredentials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,18 +17,12 @@ class SettingsController extends Controller
     {
         return Inertia::render('admin/settings', [
             'clinic' => $request->user()->clinic->only([
-                'name', 'address', 'phone', 'country', 'notify_threshold', 'priority_rule', 'priority_after_n',
-                'recall_placement', 'prefer_checked_in', 'wait_range_buffer_percent', 'notification_mode',
+                'name', 'address', 'phone', 'country', 'priority_rule', 'priority_after_n',
+                'recall_placement', 'prefer_checked_in', 'wait_range_buffer_percent',
             ]),
             'options' => [
                 'priority_rules' => $this->options(PriorityRule::cases()),
                 'recall_placements' => $this->options(RecallPlacement::cases()),
-                'notification_modes' => $this->options(NotificationMode::cases()),
-            ],
-            // Which providers have credentials in .env, so admins know whether live mode can actually deliver.
-            'providers' => [
-                'twilio' => filled(config('services.twilio.sid')) && filled(config('services.twilio.token')),
-                'firebase' => FirebaseCredentials::configured(),
             ],
         ]);
     }

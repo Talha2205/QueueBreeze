@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\Admin\NotificationSettingsController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
@@ -72,6 +73,12 @@ Route::middleware(['auth'])->group(function () {
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 
         Route::get('reports', ReportController::class)->name('reports');
+
+        Route::get('notifications', [NotificationSettingsController::class, 'edit'])->name('notifications');
+        Route::put('notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
+        Route::put('notifications/templates/{template}', [NotificationSettingsController::class, 'updateTemplate'])->name('notifications.template');
+        Route::post('notifications/templates/{template}/reset', [NotificationSettingsController::class, 'resetTemplate'])->name('notifications.template.reset');
+        Route::post('notifications/test-sms', [NotificationSettingsController::class, 'testSms'])->middleware('throttle:notifications')->name('notifications.test-sms');
     });
 });
 

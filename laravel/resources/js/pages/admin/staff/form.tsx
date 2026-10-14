@@ -53,7 +53,13 @@ export default function StaffForm({ member }: { member: StaffMember | null }) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="password">{member ? 'New password (leave empty to keep current)' : 'Password'}</Label>
-                                <Input id="password" type="password" autoComplete="new-password" value={data.password} onChange={(e) => setData('password', e.target.value)} />
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    autoComplete="new-password"
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                />
                                 <InputError message={errors.password} />
                             </div>
                             <CheckField
@@ -63,7 +69,13 @@ export default function StaffForm({ member }: { member: StaffMember | null }) {
                                 checked={data.role === 'admin'}
                                 onChange={(v) => setData('role', v ? 'admin' : 'receptionist')}
                             />
-                            <CheckField id="is_active" label="Active" hint="Deactivated staff are signed out and cannot log in." checked={data.is_active} onChange={(v) => setData('is_active', v)} />
+                            <CheckField
+                                id="is_active"
+                                label="Active"
+                                hint="Deactivated staff are signed out and cannot log in."
+                                checked={data.is_active}
+                                onChange={(v) => setData('is_active', v)}
+                            />
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
                                     Save

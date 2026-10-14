@@ -32,7 +32,9 @@ export default function DoctorsIndex({ doctors }: { doctors: AdminDoctor[] }) {
                 <Card className="py-2">
                     <CardContent className="px-2">
                         {doctors.length === 0 ? (
-                            <p className="text-muted-foreground py-10 text-center text-sm">No doctors yet. Add your first doctor to start taking tokens.</p>
+                            <p className="text-muted-foreground py-10 text-center text-sm">
+                                No doctors yet. Add your first doctor to start taking tokens.
+                            </p>
                         ) : (
                             <Table>
                                 <TableHeader>
@@ -56,7 +58,10 @@ export default function DoctorsIndex({ doctors }: { doctors: AdminDoctor[] }) {
                                                 {!doctor.is_active ? (
                                                     <Badge variant="outline">Inactive</Badge>
                                                 ) : doctor.is_available_today ? (
-                                                    <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                                                    >
                                                         Taking tokens
                                                     </Badge>
                                                 ) : (

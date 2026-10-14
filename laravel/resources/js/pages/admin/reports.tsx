@@ -41,7 +41,13 @@ export default function Reports({ date, summary, byDoctor, notifications }: Prop
                     <h1 className="text-2xl font-semibold tracking-tight">Daily report</h1>
                     <div className="grid gap-1.5">
                         <Label htmlFor="date">Date</Label>
-                        <Input id="date" type="date" className="w-44" value={date} onChange={(e) => e.target.value && router.get('/admin/reports', { date: e.target.value })} />
+                        <Input
+                            id="date"
+                            type="date"
+                            className="w-44"
+                            value={date}
+                            onChange={(e) => e.target.value && router.get('/admin/reports', { date: e.target.value })}
+                        />
                     </div>
                 </div>
 
@@ -80,7 +86,9 @@ export default function Reports({ date, summary, byDoctor, notifications }: Prop
                                                 <TableCell className="text-right tabular-nums">{row.summary.total}</TableCell>
                                                 <TableCell className="text-right tabular-nums">{row.summary.served}</TableCell>
                                                 <TableCell className="text-right tabular-nums">{minutes(row.summary.avgWaitMinutes)}</TableCell>
-                                                <TableCell className="text-right tabular-nums">{minutes(row.summary.avgConsultationMinutes)}</TableCell>
+                                                <TableCell className="text-right tabular-nums">
+                                                    {minutes(row.summary.avgConsultationMinutes)}
+                                                </TableCell>
                                             </TableRow>
                                         ))}
                                         <TableRow className="font-semibold">

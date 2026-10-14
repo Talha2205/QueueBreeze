@@ -51,7 +51,9 @@ export default function StaffIndex({ members }: { members: StaffMember[] }) {
                                         </TableCell>
                                         <TableCell className="text-muted-foreground">{member.email}</TableCell>
                                         <TableCell>
-                                            <Badge variant={member.role === 'admin' ? 'default' : 'secondary'}>{member.role === 'admin' ? 'Admin' : 'Receptionist'}</Badge>
+                                            <Badge variant={member.role === 'admin' ? 'default' : 'secondary'}>
+                                                {member.role === 'admin' ? 'Admin' : 'Receptionist'}
+                                            </Badge>
                                         </TableCell>
                                         <TableCell>{member.is_active ? 'Active' : 'Deactivated'}</TableCell>
                                         <TableCell className="text-right">
