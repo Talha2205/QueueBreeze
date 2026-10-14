@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Patient\HomeController;
@@ -45,6 +49,25 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('doctors/{doctor}/availability', [DashboardController::class, 'toggleAvailability'])->name('doctors.availability');
+
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('doctors', [DoctorController::class, 'index'])->name('doctors.index');
+        Route::get('doctors/create', [DoctorController::class, 'create'])->name('doctors.create');
+        Route::post('doctors', [DoctorController::class, 'store'])->name('doctors.store');
+        Route::get('doctors/{doctor}/edit', [DoctorController::class, 'edit'])->name('doctors.edit');
+        Route::put('doctors/{doctor}', [DoctorController::class, 'update'])->name('doctors.update');
+
+        Route::get('staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::get('staff/create', [StaffController::class, 'create'])->name('staff.create');
+        Route::post('staff', [StaffController::class, 'store'])->name('staff.store');
+        Route::get('staff/{member}/edit', [StaffController::class, 'edit'])->name('staff.edit');
+        Route::put('staff/{member}', [StaffController::class, 'update'])->name('staff.update');
+
+        Route::get('settings', [SettingsController::class, 'edit'])->name('settings');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+
+        Route::get('reports', ReportController::class)->name('reports');
+    });
 });
 
 require __DIR__.'/settings.php';
