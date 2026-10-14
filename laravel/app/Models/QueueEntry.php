@@ -6,8 +6,10 @@ use App\Enums\NotificationChannel;
 use App\Enums\QueueSource;
 use App\Enums\QueueStatus;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -88,6 +90,25 @@ class QueueEntry extends Model
             get: fn (?string $value) => null === $value ? null : CarbonImmutable::parse($value)->startOfDay(),
             set: fn (mixed $value) => CarbonImmutable::parse($value)->toDateString(),
         );
+    }
+
+    /** @return Collection<int, QueueEntry> the doctor's line for a day (WAITING and CALLED), in order */
+    public static function queuedFor(Doctor $doctor, CarbonInterface $date): Collection
+    {
+        return static::where('doctor_id', $doctor->id)
+            ->where('queue_date', $date->toDateString())
+            ->whereIn('status', [QueueStatus::WAITING, QueueStatus::CALLED])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
+    public static function inProgressFor(Doctor $doctor, CarbonInterface $date): ?QueueEntry
+    {
+        return static::where('doctor_id', $doctor->id)
+            ->where('queue_date', $date->toDateString())
+            ->where('status', QueueStatus::IN_PROGRESS)
+            ->first();
     }
 
     public function routeNotificationForTwilio(): ?string

@@ -12,6 +12,9 @@ Route::get('/', function () {
 Route::get('q/{publicId}', fn () => abort(404))->where('publicId', '[a-f0-9]{40}')->name('patient.token');
 
 Route::middleware(['auth'])->group(function () {
+    // Replaced by the staff check-in task; named now so QR links resolve.
+    Route::get('check-in/scan', fn () => abort(404))->name('check-in.scan');
+
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications', [NotificationController::class, 'store'])->middleware('throttle:notifications')->name('notifications.store');
     Route::post('notifications/{log}/resend', [NotificationController::class, 'resend'])->middleware('throttle:notifications')->name('notifications.resend');
