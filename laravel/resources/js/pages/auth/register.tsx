@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
 
 type RegisterForm = {
+    clinic_name: string;
     name: string;
     email: string;
     password: string;
@@ -18,6 +19,7 @@ type RegisterForm = {
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
+        clinic_name: '',
         name: '',
         email: '',
         password: '',
@@ -32,17 +34,33 @@ export default function Register() {
     };
 
     return (
-        <AuthLayout title="Create an account" description="Enter your details below to create your account">
+        <AuthLayout title="Create your clinic account" description="Set up your clinic and your admin login">
             <Head title="Register" />
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Name</Label>
+                        <Label htmlFor="clinic_name">Clinic name</Label>
+                        <Input
+                            id="clinic_name"
+                            type="text"
+                            required
+                            autoFocus
+                            tabIndex={1}
+                            autoComplete="organization"
+                            value={data.clinic_name}
+                            onChange={(e) => setData('clinic_name', e.target.value)}
+                            disabled={processing}
+                            placeholder="City Care Clinic"
+                        />
+                        <InputError message={errors.clinic_name} className="mt-2" />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="name">Your name</Label>
                         <Input
                             id="name"
                             type="text"
                             required
-                            autoFocus
                             tabIndex={1}
                             autoComplete="name"
                             value={data.name}

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\UserRole;
+use App\Models\Clinic;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,9 +19,10 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register()
+    public function test_new_users_can_register_with_their_clinic()
     {
         $response = $this->post('/register', [
+            'clinic_name' => 'Sunrise Family Clinic',
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
@@ -27,5 +31,39 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+
+        $user = User::where('email', 'test@example.com')->firstOrFail();
+        $this->assertSame(UserRole::ADMIN, $user->role);
+        $this->assertSame('Sunrise Family Clinic', $user->clinic->name);
+        $this->assertSame('sunrise-family-clinic', $user->clinic->slug);
+    }
+
+    public function test_clinic_slug_is_made_unique()
+    {
+        Clinic::factory()->create(['name' => 'Sunrise', 'slug' => 'sunrise']);
+
+        $this->post('/register', [
+            'clinic_name' => 'Sunrise',
+            'name' => 'Second Owner',
+            'email' => 'second@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertSame('sunrise-2', User::where('email', 'second@example.com')->firstOrFail()->clinic->slug);
+    }
+
+    public function test_clinic_name_is_required()
+    {
+        $response = $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors('clinic_name');
+        $this->assertGuest();
+        $this->assertSame(0, Clinic::count());
     }
 }
