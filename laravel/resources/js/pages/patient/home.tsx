@@ -1,59 +1,206 @@
+import { TokenTicket } from '@/components/brand/token-ticket';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import PublicLayout from '@/layouts/public-layout';
-import { Head, Link } from '@inertiajs/react';
-import { BellRing, ClipboardList, MessageCircle, MessageSquareText, Stethoscope } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { type SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { BarChart3, BellRing, Globe2, Megaphone, MessageCircle, MessageSquareText, Printer, QrCode, Star, UserPlus } from 'lucide-react';
 
-const steps = [
-    { icon: Stethoscope, title: 'Choose your doctor', text: 'See who is serving now and how long the wait is.' },
-    { icon: ClipboardList, title: 'Enter your details', text: 'Your name and mobile number. We send updates by SMS or WhatsApp.' },
-    { icon: BellRing, title: 'Track your turn', text: 'Your token page updates live and alerts you when you are called.' },
+const BOARD = [
+    { doctor: 'Dr. Ayesha Khan', specialty: 'General physician', serving: 'A014', waiting: 6, wait: '35–45 min' },
+    { doctor: 'Dr. Bilal Ahmed', specialty: 'Paediatrics', serving: 'B007', waiting: 3, wait: '15–20 min' },
+    { doctor: 'Dr. Sana Malik', specialty: 'Dermatology', serving: 'C003', waiting: 0, wait: 'No wait' },
+];
+
+const STEPS = [
+    { title: 'Pick your doctor', text: 'See who is seeing patients today, the token being served and how long the line is.' },
+    { title: 'Leave your number', text: 'Your name and mobile, from any country. Choose SMS or WhatsApp for updates.' },
+    { title: 'Come back on time', text: 'Your token page moves with the line, and we message you when you are nearly up.' },
+];
+
+const DESK = [
+    { icon: Megaphone, title: 'Call the next patient', text: 'One click calls the next token and messages them.' },
+    { icon: UserPlus, title: 'Walk-ins', text: 'Add people at the desk. They join the same line.' },
+    { icon: Star, title: 'Priority patients', text: 'Move elderly or urgent patients up using your rule.' },
+    { icon: QrCode, title: 'QR check-in', text: 'Scan the code on a patient’s phone when they arrive.' },
+    { icon: Printer, title: 'Printed token slips', text: 'Hand a slip to anyone without a phone.' },
+    { icon: BarChart3, title: 'Daily reports', text: 'Patients seen, average wait and no-shows per doctor.' },
 ];
 
 export default function Home() {
+    const { auth } = usePage<SharedData>().props;
+
     return (
-        <PublicLayout>
+        <PublicLayout bare>
             <Head title="Wait from anywhere" />
-            <section className="mx-auto max-w-2xl py-10 text-center sm:py-16">
-                <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">Wait from anywhere, not the waiting room.</h1>
-                <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-lg text-pretty">
-                    Get a token for your doctor online, follow the queue live on your phone, and come back when it is almost your turn.
-                </p>
-                <div className="mt-8 flex justify-center gap-3">
-                    <Button size="lg" asChild>
-                        <Link href="/join">Get a token</Link>
-                    </Button>
-                </div>
-                <div className="text-muted-foreground mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
-                    <span className="inline-flex items-center gap-1.5">
-                        <MessageSquareText className="size-4" /> SMS updates
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <MessageCircle className="size-4" /> WhatsApp updates
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <BellRing className="size-4" /> Browser push alerts
-                    </span>
+
+            <section className="relative overflow-hidden border-b">
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_-10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent)]"
+                />
+                <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_minmax(0,34rem)] lg:px-8 lg:py-24">
+                    <div className="max-w-xl">
+                        <h1 className="text-5xl leading-[1.04] font-extrabold tracking-tight text-balance sm:text-6xl">Wait from anywhere, not the waiting room.</h1>
+                        <p className="text-muted-foreground mt-6 text-lg text-pretty sm:text-xl">
+                            Take a token for your doctor online, watch the line move on your phone, and walk in when it is nearly your turn.
+                        </p>
+                        <div className="mt-9 flex flex-wrap gap-3">
+                            <Button size="lg" asChild>
+                                <Link href="/join">Get a token</Link>
+                            </Button>
+                            <Button size="lg" variant="outline" asChild>
+                                <Link href={auth.user ? '/dashboard' : '/register'}>{auth.user ? 'Open dashboard' : 'Register your clinic'}</Link>
+                            </Button>
+                        </div>
+                        <ul className="text-muted-foreground mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
+                            <li className="flex items-center gap-2">
+                                <MessageSquareText className="text-primary size-4" /> SMS updates
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <MessageCircle className="text-success size-4" /> WhatsApp updates
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <Globe2 className="text-primary size-4" /> Mobile numbers from any country
+                            </li>
+                        </ul>
+                    </div>
+
+                    <LiveBoard />
                 </div>
             </section>
-            <ol className="grid gap-4 sm:grid-cols-3">
-                {steps.map(({ icon: Icon, title, text }, index) => (
-                    <li key={title}>
-                        <Card className="h-full">
-                            <CardContent className="space-y-2">
-                                <div className="flex items-center gap-3">
-                                    <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full text-sm font-semibold">
-                                        {index + 1}
-                                    </span>
-                                    <Icon className="text-muted-foreground size-5" />
+
+            <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+                <div className="grid gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">
+                    <div>
+                        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Three steps for patients</h2>
+                        <p className="text-muted-foreground mt-4 text-lg">No app to install and no account to make. It works in any phone browser.</p>
+                    </div>
+                    <ol className="grid gap-px overflow-hidden rounded-2xl border bg-[var(--border)] sm:grid-cols-3">
+                        {STEPS.map((step, index) => (
+                            <li key={step.title} className="bg-card p-7">
+                                <span className="font-display text-primary text-5xl font-extrabold tabular-nums">{index + 1}</span>
+                                <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
+                                <p className="text-muted-foreground mt-2">{step.text}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            <section className="bg-card border-y">
+                <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
+                    <div>
+                        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">The whole front desk on one screen</h2>
+                        <p className="text-muted-foreground mt-4 max-w-lg text-lg">
+                            Receptionists run every doctor’s line, and patients get their updates without anyone picking up a phone.
+                        </p>
+                        <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+                            {DESK.map(({ icon: Icon, title, text }) => (
+                                <div key={title} className="flex gap-4">
+                                    <dt className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
+                                        <Icon className="size-5" />
+                                        <span className="sr-only">{title}</span>
+                                    </dt>
+                                    <dd>
+                                        <p className="font-semibold">{title}</p>
+                                        <p className="text-muted-foreground mt-0.5 text-sm">{text}</p>
+                                    </dd>
                                 </div>
-                                <h2 className="font-semibold">{title}</h2>
-                                <p className="text-muted-foreground text-sm">{text}</p>
-                            </CardContent>
-                        </Card>
-                    </li>
-                ))}
-            </ol>
+                            ))}
+                        </dl>
+                    </div>
+                    <MessagePreview />
+                </div>
+            </section>
+
+            {!auth.user && (
+                <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+                    <div className="relative overflow-hidden rounded-3xl bg-[#0e1b33] px-8 py-14 text-white sm:px-14">
+                        <div
+                            aria-hidden
+                            className="pointer-events-none absolute -right-24 -bottom-32 size-[28rem] rounded-full bg-[radial-gradient(circle,rgba(242,169,59,0.35),transparent_65%)]"
+                        />
+                        <div className="relative flex flex-wrap items-center justify-between gap-8">
+                            <div className="max-w-xl">
+                                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Set up your clinic in two minutes</h2>
+                                <p className="mt-3 text-lg text-white/70">Create an admin account, add your doctors, and share the link with patients.</p>
+                            </div>
+                            <div className="flex flex-wrap gap-3">
+                                <Button size="lg" className="bg-token text-token-foreground hover:bg-token/90 shadow-none" asChild>
+                                    <Link href="/register">Register your clinic</Link>
+                                </Button>
+                                <Button size="lg" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" asChild>
+                                    <Link href="/login">Log in</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            )}
         </PublicLayout>
+    );
+}
+
+/** A clinic's live queue board, the thing patients actually look at, with their own token on top. */
+function LiveBoard() {
+    return (
+        <div className="relative pb-10 lg:pb-0">
+            <div className="bg-card overflow-hidden rounded-2xl border shadow-[0_24px_60px_-24px_rgba(14,27,51,0.35)]">
+                <div className="flex items-center justify-between border-b px-6 py-4">
+                    <div>
+                        <p className="font-display font-bold">City Care Clinic</p>
+                        <p className="text-muted-foreground text-xs">Today’s queues</p>
+                    </div>
+                    <span className="bg-success-soft text-success flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
+                        <span className="bg-success size-1.5 animate-pulse rounded-full motion-reduce:animate-none" /> Live
+                    </span>
+                </div>
+                <ul className="divide-y">
+                    {BOARD.map((row) => (
+                        <li key={row.doctor} className="grid grid-cols-[1fr_auto_auto] items-center gap-5 px-6 py-4">
+                            <div className="min-w-0">
+                                <p className="truncate font-semibold">{row.doctor}</p>
+                                <p className="text-muted-foreground truncate text-sm">{row.specialty}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-muted-foreground text-xs">Serving</p>
+                                <p className="font-display text-lg font-bold tabular-nums">{row.serving}</p>
+                            </div>
+                            <div className="w-20 text-right">
+                                <p className="text-muted-foreground text-xs">{row.waiting} waiting</p>
+                                <p className={cn('text-sm font-semibold', row.waiting === 0 && 'text-success')}>{row.wait}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <TokenTicket
+                number="A019"
+                caption="5 people ahead · about 30 min"
+                className="absolute -bottom-2 left-6 w-60 -rotate-[4deg] shadow-[0_20px_40px_-12px_rgba(58,36,0,0.45)] sm:left-auto sm:-right-6 lg:-bottom-14"
+            />
+        </div>
+    );
+}
+
+/** What the patient receives on WhatsApp while they wait. */
+function MessagePreview() {
+    return (
+        <div className="bg-background flex flex-col justify-center gap-4 rounded-2xl border p-6 sm:p-10">
+            <p className="text-muted-foreground text-sm font-medium">What patients receive</p>
+            {[
+                { icon: MessageCircle, channel: 'WhatsApp', time: '10:02', text: 'QueueBreeze: Token A019 confirmed with Dr. Ayesha Khan. You are 6th in line. Estimated wait: 35–45 minutes.' },
+                { icon: MessageCircle, channel: 'WhatsApp', time: '10:31', text: 'Your turn is approaching. You are currently 3rd in line. Please return to the clinic. Token A019.' },
+                { icon: BellRing, channel: 'Push', time: '10:44', text: 'It’s your turn. Please go to Dr. Ayesha Khan’s room now.' },
+            ].map((message) => (
+                <div key={message.time} className="bg-card max-w-md rounded-2xl rounded-tl-sm border p-4 shadow-xs odd:self-start even:ml-8">
+                    <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                        <message.icon className="size-3.5" /> {message.channel} · {message.time}
+                    </p>
+                    <p className="mt-1.5 text-sm">{message.text}</p>
+                </div>
+            ))}
+        </div>
     );
 }
