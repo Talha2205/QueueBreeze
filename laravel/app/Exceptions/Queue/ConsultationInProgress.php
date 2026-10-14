@@ -2,6 +2,4 @@
 
 namespace App\Exceptions\Queue;
 
-final class ConsultationInProgress extends QueueException
-{
-}
+final class ConsultationInProgress extends QueueException {}

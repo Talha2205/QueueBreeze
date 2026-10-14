@@ -282,7 +282,7 @@ class QueueServiceTest extends TestCase
         $entry = $this->join();
 
         $this->assertSame(QueueStatus::WAITING, $entry->fresh()->status);
-        $this->assertTrue(NotificationLog::where('queue_entry_id', $entry->id)->get()->every(fn ($log) => NotificationStatus::FAILED === $log->status));
+        $this->assertTrue(NotificationLog::where('queue_entry_id', $entry->id)->get()->every(fn ($log) => $log->status === NotificationStatus::FAILED));
     }
 
     public function test_check_in_is_idempotent(): void

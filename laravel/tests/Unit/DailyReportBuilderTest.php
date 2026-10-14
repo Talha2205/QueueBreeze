@@ -39,7 +39,7 @@ class DailyReportBuilderTest extends TestCase
             $this->entry(['status' => QueueStatus::CANCELLED, 'skipped_at' => CarbonImmutable::parse('2026-10-14 09:40')]),
         ];
 
-        $summary = (new DailyReportBuilder())->summarize($entries);
+        $summary = (new DailyReportBuilder)->summarize($entries);
 
         $this->assertSame(3, $summary['total']);
         $this->assertSame(2, $summary['served']);
@@ -54,7 +54,7 @@ class DailyReportBuilderTest extends TestCase
 
     public function test_empty_day_has_no_averages(): void
     {
-        $summary = (new DailyReportBuilder())->summarize([]);
+        $summary = (new DailyReportBuilder)->summarize([]);
 
         $this->assertSame(0, $summary['total']);
         $this->assertNull($summary['avgWaitMinutes']);

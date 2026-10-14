@@ -23,8 +23,7 @@ class TokenController extends Controller
     public function __construct(
         private readonly QueueReader $reader,
         private readonly QueueService $queue,
-    ) {
-    }
+    ) {}
 
     public function show(string $publicId): Response
     {
@@ -41,9 +40,9 @@ class TokenController extends Controller
                 'status_label' => $entry->status->label(),
                 'checked_in' => $entry->checked_in,
                 'queue_date' => $entry->queue_date->toDateString(),
-                'phone_masked' => null === $entry->patient_phone ? null : PakistaniPhone::mask($entry->patient_phone),
+                'phone_masked' => $entry->patient_phone === null ? null : PakistaniPhone::mask($entry->patient_phone),
                 'channel' => $entry->notification_channel?->value,
-                'has_push' => null !== $entry->fcm_token,
+                'has_push' => $entry->fcm_token !== null,
             ],
             'status' => $this->reader->patientStatus($entry),
         ]);
@@ -52,7 +51,7 @@ class TokenController extends Controller
     public function qr(string $publicId, QrSigner $signer): HttpResponse
     {
         $entry = $this->find($publicId);
-        $result = (new Builder(writer: new PngWriter(), data: $signer->checkInUrl($entry), size: 300, margin: 10))->build();
+        $result = (new Builder(writer: new PngWriter, data: $signer->checkInUrl($entry), size: 300, margin: 10))->build();
 
         return response($result->getString(), 200, [
             'Content-Type' => $result->getMimeType(),

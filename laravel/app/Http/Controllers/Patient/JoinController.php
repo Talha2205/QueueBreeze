@@ -25,15 +25,14 @@ class JoinController extends Controller
         private readonly QueueReader $reader,
         private readonly QueueService $queue,
         private readonly QueueDateProvider $dates,
-    ) {
-    }
+    ) {}
 
     public function chooseDoctor(Request $request): Response
     {
         $clinics = Clinic::where('is_active', true)->orderBy('id')->get(['id', 'name', 'slug', 'address']);
         $clinic = $clinics->firstWhere('slug', $request->query('clinic')) ?? $clinics->first();
 
-        $doctors = null === $clinic ? collect() : Doctor::with('clinic')
+        $doctors = $clinic === null ? collect() : Doctor::with('clinic')
             ->where('clinic_id', $clinic->id)
             ->where('is_active', true)
             ->orderByDesc('is_available_today')
@@ -63,7 +62,7 @@ class JoinController extends Controller
     public function details(Request $request): Response|RedirectResponse
     {
         $doctor = Doctor::with('clinic')->find($request->integer('doctor'));
-        if (null === $doctor || ! $this->isAcceptingTokens($doctor)) {
+        if ($doctor === null || ! $this->isAcceptingTokens($doctor)) {
             return to_route('join')->with('error', self::NOT_ACCEPTING);
         }
 

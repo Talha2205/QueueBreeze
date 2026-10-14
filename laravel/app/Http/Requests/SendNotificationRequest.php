@@ -28,7 +28,7 @@ class SendNotificationRequest extends FormRequest
                 'nullable',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if ('phone' === $this->input('recipient_type') && null === PakistaniPhone::normalize((string) $value)) {
+                    if ($this->input('recipient_type') === 'phone' && PakistaniPhone::normalize((string) $value) === null) {
                         $fail('Enter a valid Pakistani mobile number, e.g. 0300 1234567.');
                     }
                 },
@@ -47,11 +47,11 @@ class SendNotificationRequest extends FormRequest
                 $channel = $this->channel();
                 $entry = $this->entry();
 
-                if (NotificationChannel::PUSH === $channel && null === $entry) {
+                if ($channel === NotificationChannel::PUSH && $entry === null) {
                     $validator->errors()->add('channel', 'Push notifications can only be sent to a patient who enabled them.');
-                } elseif (NotificationChannel::PUSH === $channel && null === $entry->fcm_token) {
+                } elseif ($channel === NotificationChannel::PUSH && $entry->fcm_token === null) {
                     $validator->errors()->add('channel', 'This patient has not enabled push notifications.');
-                } elseif (NotificationChannel::PUSH !== $channel && null !== $entry && null === $entry->patient_phone) {
+                } elseif ($channel !== NotificationChannel::PUSH && $entry !== null && $entry->patient_phone === null) {
                     $validator->errors()->add('queue_entry_id', 'This patient has no phone number on file.');
                 }
             },
@@ -65,11 +65,11 @@ class SendNotificationRequest extends FormRequest
 
     public function entry(): ?QueueEntry
     {
-        return 'entry' === $this->input('recipient_type') ? QueueEntry::find($this->integer('queue_entry_id')) : null;
+        return $this->input('recipient_type') === 'entry' ? QueueEntry::find($this->integer('queue_entry_id')) : null;
     }
 
     public function phoneE164(): ?string
     {
-        return 'phone' === $this->input('recipient_type') ? PakistaniPhone::normalize((string) $this->input('phone')) : null;
+        return $this->input('recipient_type') === 'phone' ? PakistaniPhone::normalize((string) $this->input('phone')) : null;
     }
 }

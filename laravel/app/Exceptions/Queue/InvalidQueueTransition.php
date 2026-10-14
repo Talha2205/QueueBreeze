@@ -2,6 +2,4 @@
 
 namespace App\Exceptions\Queue;
 
-final class InvalidQueueTransition extends QueueException
-{
-}
+final class InvalidQueueTransition extends QueueException {}

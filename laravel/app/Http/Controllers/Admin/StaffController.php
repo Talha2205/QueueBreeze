@@ -49,7 +49,7 @@ class StaffController extends Controller
         $this->authorizeClinic($member);
 
         $attributes = $this->attributes($request);
-        if ($member->is($request->user()) && (UserRole::ADMIN !== $attributes['role'] || ! $attributes['is_active'])) {
+        if ($member->is($request->user()) && ($attributes['role'] !== UserRole::ADMIN || ! $attributes['is_active'])) {
             return back()->with('error', 'You cannot remove your own admin access or deactivate yourself.');
         }
 

@@ -15,7 +15,7 @@ class StaffRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:180', Rule::unique('users', 'email')->ignore($member?->id)],
-            'password' => [null === $member ? 'required' : 'nullable', 'string', 'min:10'],
+            'password' => [$member === null ? 'required' : 'nullable', 'string', 'min:10'],
             'role' => ['required', Rule::enum(UserRole::class)],
             'is_active' => ['boolean'],
         ];

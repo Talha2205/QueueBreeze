@@ -21,12 +21,12 @@ class WaitTimeCalculatorTest extends TestCase
     #[DataProvider('ranges')]
     public function test_range(int $ahead, int $avg, int $buffer, array $expected): void
     {
-        $this->assertSame($expected, (new WaitTimeCalculator())->range($ahead, $avg, $buffer));
+        $this->assertSame($expected, (new WaitTimeCalculator)->range($ahead, $avg, $buffer));
     }
 
     public function test_format(): void
     {
-        $calculator = new WaitTimeCalculator();
+        $calculator = new WaitTimeCalculator;
 
         $this->assertSame("You're next", $calculator->format(0, 0));
         $this->assertSame('about 20 minutes', $calculator->format(20, 20));

@@ -2,6 +2,4 @@
 
 namespace App\Exceptions\Queue;
 
-final class DoctorUnavailable extends QueueException
-{
-}
+final class DoctorUnavailable extends QueueException {}

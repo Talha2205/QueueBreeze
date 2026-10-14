@@ -46,6 +46,6 @@ class OutboxMessage extends Notification implements ShouldQueue
     {
         $id = $this->logIds[$channel->value] ?? null;
 
-        return null === $id ? null : NotificationLog::find($id);
+        return $id === null ? null : NotificationLog::find($id);
     }
 }

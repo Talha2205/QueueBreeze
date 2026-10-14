@@ -109,9 +109,9 @@ class LiveGatewayTest extends TestCase
         $messaging->shouldReceive('send')->once()->withArgs(function (CloudMessage $message) {
             $payload = $message->jsonSerialize();
 
-            return 'fcm-token' === $payload['token']
-                && 'QueueBreeze' === $payload['notification']['title']
-                && 'You are next' === $payload['notification']['body'];
+            return $payload['token'] === 'fcm-token'
+                && $payload['notification']['title'] === 'QueueBreeze'
+                && $payload['notification']['body'] === 'You are next';
         })->andReturn(['name' => 'projects/demo/messages/1']);
         $this->app->instance(Messaging::class, $messaging);
 

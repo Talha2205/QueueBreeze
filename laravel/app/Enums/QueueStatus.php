@@ -13,12 +13,12 @@ enum QueueStatus: string
 
     public function isQueued(): bool
     {
-        return self::WAITING === $this || self::CALLED === $this;
+        return $this === self::WAITING || $this === self::CALLED;
     }
 
     public function isActive(): bool
     {
-        return $this->isQueued() || self::IN_PROGRESS === $this;
+        return $this->isQueued() || $this === self::IN_PROGRESS;
     }
 
     public function canTransitionTo(self $target): bool

@@ -6,9 +6,9 @@ use App\Enums\NotificationChannel;
 use App\Models\Clinic;
 use App\Models\Doctor;
 use App\Models\User;
+use App\Services\QrSigner;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
-use App\Services\QrSigner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\Clinic;
+use App\Models\Doctor;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Doctor>
+ * @extends Factory<Doctor>
  */
 class DoctorFactory extends Factory
 {

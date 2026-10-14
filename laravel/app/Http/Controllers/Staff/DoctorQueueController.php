@@ -22,8 +22,7 @@ class DoctorQueueController extends Controller
         private readonly QueueService $queue,
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
-    ) {
-    }
+    ) {}
 
     public function show(Doctor $doctor): Response
     {
@@ -35,7 +34,7 @@ class DoctorQueueController extends Controller
             'position' => $row['position'],
             'token_number' => $row['entry']->token_number,
             'patient_name' => $row['entry']->patient_name,
-            'phone' => null === $row['entry']->patient_phone ? null : PakistaniPhone::format($row['entry']->patient_phone),
+            'phone' => $row['entry']->patient_phone === null ? null : PakistaniPhone::format($row['entry']->patient_phone),
             'status' => $row['entry']->status->value,
             'source' => $row['entry']->source->value,
             'is_priority' => $row['entry']->is_priority,
@@ -57,7 +56,7 @@ class DoctorQueueController extends Controller
 
         $entry = $this->queue->callNext($doctor, $request->user());
 
-        return to_route('doctors.queue', $doctor)->with('success', null === $entry
+        return to_route('doctors.queue', $doctor)->with('success', $entry === null
             ? 'Nobody is waiting for this doctor.'
             : sprintf('Called token %s (%s).', $entry->token_number, $entry->patient_name));
     }

@@ -20,13 +20,12 @@ class CheckInController extends Controller
         private readonly QueueService $queue,
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
         $token = strtoupper(trim((string) $request->query('token', '')));
-        if ('' === $token) {
+        if ($token === '') {
             return $this->render($token, null);
         }
 
@@ -35,7 +34,7 @@ class CheckInController extends Controller
             ->where('token_number', $token)
             ->first();
 
-        if (null === $entry) {
+        if ($entry === null) {
             return $this->render($token, null, sprintf('No token %s was issued today.', $token));
         }
 
@@ -46,7 +45,7 @@ class CheckInController extends Controller
     {
         $entry = QueueEntry::where('public_id', (string) $request->query('token'))->first();
 
-        if (null === $entry
+        if ($entry === null
             || $entry->clinic_id !== $request->user()->clinic_id
             || ! $signer->isValid($entry->public_id, $entry->clinic_id, $entry->queue_date, (string) $request->query('sig'))
         ) {

@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Clinic;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends Factory<\App\Models\Clinic>
+ * @extends Factory<Clinic>
  */
 class ClinicFactory extends Factory
 {

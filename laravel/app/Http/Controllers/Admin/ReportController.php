@@ -50,12 +50,12 @@ class ReportController extends Controller
 
     private function requestedDate(string $value): ?CarbonImmutable
     {
-        if (1 !== preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
             return null;
         }
 
         $date = CarbonImmutable::createFromFormat('!Y-m-d', $value, config('app.timezone'));
 
-        return false === $date ? null : $date;
+        return $date === false ? null : $date;
     }
 }

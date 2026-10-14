@@ -2,16 +2,16 @@
 
 namespace App\Services\Queue;
 
-use App\Models\QueueEntry;
 use App\Enums\PriorityRule;
 use App\Enums\QueueStatus;
+use App\Models\QueueEntry;
 
 final class PriorityPlacer
 {
     /**
      * Index in the ordered queue (WAITING and CALLED entries) where a priority patient is inserted.
      *
-     * @param list<QueueEntry> $queued
+     * @param  list<QueueEntry>  $queued
      */
     public function priorityIndex(array $queued, PriorityRule $rule, int $afterN): int
     {
@@ -28,7 +28,7 @@ final class PriorityPlacer
     /**
      * Index where a recalled (previously skipped) patient is re-inserted.
      *
-     * @param list<QueueEntry> $queued
+     * @param  list<QueueEntry>  $queued
      */
     public function recallIndex(array $queued, bool $afterCurrent): int
     {
@@ -40,10 +40,10 @@ final class PriorityPlacer
     {
         $count = 0;
         foreach ($queued as $entry) {
-            if (QueueStatus::CALLED !== $entry->status) {
+            if ($entry->status !== QueueStatus::CALLED) {
                 break;
             }
-            ++$count;
+            $count++;
         }
 
         return $count;
@@ -54,10 +54,10 @@ final class PriorityPlacer
     {
         $count = 0;
         foreach ($flags as $flag) {
-            if (!$flag) {
+            if (! $flag) {
                 break;
             }
-            ++$count;
+            $count++;
         }
 
         return $count;

@@ -32,8 +32,7 @@ final class QueueService
         private readonly QueueReader $reader,
         private readonly QueueMessageFactory $messages,
         private readonly NotificationDispatcher $notifications,
-    ) {
-    }
+    ) {}
 
     public function joinOnline(Doctor $doctor, string $name, string $phone, NotificationChannel $channel): QueueEntry
     {
@@ -49,7 +48,7 @@ final class QueueService
                 ->where('patient_phone', $phone)
                 ->whereIn('status', [QueueStatus::WAITING, QueueStatus::CALLED, QueueStatus::IN_PROGRESS, QueueStatus::SKIPPED])
                 ->first();
-            if (null !== $existing) {
+            if ($existing !== null) {
                 throw new DuplicateToken($existing);
             }
 
@@ -78,7 +77,7 @@ final class QueueService
                 'checked_in_at' => now(),
             ]);
 
-            if (null !== $priorityReason) {
+            if ($priorityReason !== null) {
                 $entry->update(['is_priority' => true, 'priority_reason' => $priorityReason, 'priority_marked_by' => $actor->id]);
                 $this->record($entry, QueueAction::PRIORITY_ADDED, $actor);
                 $this->insertInLine($entry, $doctor, $date, $this->priorityIndexer($doctor));
@@ -87,7 +86,7 @@ final class QueueService
                 $this->insertInLine($entry, $doctor, $date, fn (array $line): int => count($line));
             }
 
-            if (null !== $entry->patient_phone) {
+            if ($entry->patient_phone !== null) {
                 $pending[] = [$entry, NotificationType::JOINED];
             }
 
@@ -111,7 +110,7 @@ final class QueueService
 
         return $this->mutate($doctor, $date, function (array &$pending) use ($doctor, $date, $actor): ?QueueEntry {
             $next = $this->nextWaiting($doctor, $date);
-            if (null !== $next) {
+            if ($next !== null) {
                 $this->markCalled($next, $actor, $pending);
             }
 
@@ -129,7 +128,7 @@ final class QueueService
     public function start(QueueEntry $entry, User $actor): void
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
-            if (null !== QueueEntry::inProgressFor($entry->doctor, $entry->queue_date)) {
+            if (QueueEntry::inProgressFor($entry->doctor, $entry->queue_date) !== null) {
                 throw new ConsultationInProgress('Another patient is already in consultation with this doctor.');
             }
 
@@ -155,7 +154,7 @@ final class QueueService
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
             $this->transition($entry, QueueStatus::WAITING, QueueAction::RECALLED, $actor);
-            $afterCurrent = RecallPlacement::AFTER_CURRENT === $entry->clinic->recall_placement;
+            $afterCurrent = $entry->clinic->recall_placement === RecallPlacement::AFTER_CURRENT;
             $this->insertInLine($entry, $entry->doctor, $entry->queue_date, fn (array $line): int => $this->placer->recallIndex($line, $afterCurrent));
         });
     }
@@ -203,8 +202,7 @@ final class QueueService
     /**
      * @template T
      *
-     * @param \Closure(array<int, array{0: QueueEntry, 1: NotificationType}>): T $change
-     *
+     * @param  \Closure(array<int, array{0: QueueEntry, 1: NotificationType}>): T  $change
      * @return T
      */
     private function mutate(Doctor $doctor, CarbonInterface $date, \Closure $change): mixed
@@ -245,7 +243,7 @@ final class QueueService
     private function markCalled(QueueEntry $entry, User $actor, array &$pending): void
     {
         $this->transition($entry, QueueStatus::CALLED, QueueAction::CALLED, $actor, ['called_at' => now()]);
-        if (null !== $entry->patient_phone) {
+        if ($entry->patient_phone !== null) {
             $pending[] = [$entry, NotificationType::CALLED];
         }
     }
@@ -256,7 +254,7 @@ final class QueueService
 
         if ($doctor->clinic->prefer_checked_in) {
             $checkedIn = $waiting->firstWhere('checked_in', true);
-            if (null !== $checkedIn) {
+            if ($checkedIn !== null) {
                 return $checkedIn;
             }
         }
@@ -333,7 +331,7 @@ final class QueueService
         $flagged = [];
 
         foreach (QueueEntry::queuedFor($doctor, $date)->take($threshold) as $entry) {
-            if (QueueStatus::WAITING !== $entry->status || $entry->approaching_notified) {
+            if ($entry->status !== QueueStatus::WAITING || $entry->approaching_notified) {
                 continue;
             }
 

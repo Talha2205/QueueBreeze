@@ -19,9 +19,7 @@ class NotificationController extends Controller
 {
     use ScopesToClinic;
 
-    public function __construct(private readonly NotificationDispatcher $dispatcher)
-    {
-    }
+    public function __construct(private readonly NotificationDispatcher $dispatcher) {}
 
     public function index(Request $request): Response
     {
@@ -51,8 +49,8 @@ class NotificationController extends Controller
                 'patient_name' => $entry->patient_name,
                 'doctor_name' => $entry->doctor->name,
                 'channel' => $entry->notification_channel?->value,
-                'has_phone' => null !== $entry->patient_phone,
-                'has_push' => null !== $entry->fcm_token,
+                'has_phone' => $entry->patient_phone !== null,
+                'has_push' => $entry->fcm_token !== null,
             ]);
 
         return Inertia::render('notifications/index', [
@@ -81,7 +79,7 @@ class NotificationController extends Controller
     {
         $this->authorizeClinic($log);
 
-        if (NotificationStatus::FAILED !== $log->status) {
+        if ($log->status !== NotificationStatus::FAILED) {
             return back()->with('error', 'Only failed messages can be resent.');
         }
 

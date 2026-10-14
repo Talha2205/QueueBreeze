@@ -44,8 +44,7 @@ class SettingsController extends Controller
     }
 
     /**
-     * @param list<\BackedEnum> $cases
-     *
+     * @param  list<\BackedEnum>  $cases
      * @return list<array{value: string, label: string}>
      */
     private function options(array $cases): array

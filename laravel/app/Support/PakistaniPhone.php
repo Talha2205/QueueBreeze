@@ -16,7 +16,7 @@ final class PakistaniPhone
             $digits = substr($digits, 1);
         }
 
-        return 1 === preg_match('/^3\d{9}$/', $digits) ? '+92'.$digits : null;
+        return preg_match('/^3\d{9}$/', $digits) === 1 ? '+92'.$digits : null;
     }
 
     public static function mask(string $e164): string

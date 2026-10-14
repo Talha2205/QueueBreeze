@@ -17,7 +17,7 @@ class StaffEntryRequest extends FormRequest
                 'nullable',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (null === PakistaniPhone::normalize((string) $value)) {
+                    if (PakistaniPhone::normalize((string) $value) === null) {
                         $fail('Enter a valid Pakistani mobile number, or leave it empty.');
                     }
                 },
@@ -44,7 +44,7 @@ class StaffEntryRequest extends FormRequest
 
     public function channel(): ?NotificationChannel
     {
-        return null === $this->phoneE164() ? null : NotificationChannel::from($this->input('channel'));
+        return $this->phoneE164() === null ? null : NotificationChannel::from($this->input('channel'));
     }
 
     public function priorityReason(): ?string

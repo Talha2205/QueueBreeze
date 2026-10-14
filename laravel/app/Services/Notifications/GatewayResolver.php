@@ -9,7 +9,7 @@ final class GatewayResolver
 {
     public function for(Clinic $clinic): NotificationGateway
     {
-        return NotificationMode::LIVE === $clinic->notification_mode
+        return $clinic->notification_mode === NotificationMode::LIVE
             ? app(LiveGateway::class)
             : app(LogGateway::class);
     }

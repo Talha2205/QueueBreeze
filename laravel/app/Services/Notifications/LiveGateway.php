@@ -27,7 +27,7 @@ final class LiveGateway implements NotificationGateway
     public function sendPush(string $fcmToken, string $title, string $body): string
     {
         $credentials = config('firebase.projects.app.credentials');
-        if (! is_string($credentials) || '' === $credentials || ! is_file($credentials)) {
+        if (! is_string($credentials) || $credentials === '' || ! is_file($credentials)) {
             throw new NotificationNotConfigured('Firebase not configured');
         }
 
@@ -42,7 +42,7 @@ final class LiveGateway implements NotificationGateway
     {
         $sid = config('services.twilio.sid');
         $token = config('services.twilio.token');
-        if (empty($sid) || empty($token) || '' === $from || 'whatsapp:' === $from) {
+        if (empty($sid) || empty($token) || $from === '' || $from === 'whatsapp:') {
             throw new NotificationNotConfigured('Twilio not configured');
         }
 

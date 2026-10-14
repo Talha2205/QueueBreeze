@@ -13,9 +13,7 @@ use Illuminate\Http\Client\RequestException;
 
 abstract class GatewayChannel
 {
-    public function __construct(private readonly GatewayResolver $gateways)
-    {
-    }
+    public function __construct(private readonly GatewayResolver $gateways) {}
 
     abstract protected function channel(): NotificationChannel;
 
@@ -28,7 +26,7 @@ abstract class GatewayChannel
     public function send(object $notifiable, OutboxMessage $notification): void
     {
         $log = $notification->logFor($this->channel());
-        if (null === $log || NotificationStatus::SENT === $log->status) {
+        if ($log === null || $log->status === NotificationStatus::SENT) {
             return;
         }
 

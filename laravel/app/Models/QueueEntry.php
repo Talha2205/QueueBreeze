@@ -7,9 +7,10 @@ use App\Enums\QueueSource;
 use App\Enums\QueueStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Database\Factories\QueueEntryFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 
 class QueueEntry extends Model
 {
-    /** @use HasFactory<\Database\Factories\QueueEntryFactory> */
+    /** @use HasFactory<QueueEntryFactory> */
     use HasFactory, Notifiable;
 
     protected $fillable = [
@@ -87,7 +88,7 @@ class QueueEntry extends Model
     protected function queueDate(): Attribute
     {
         return Attribute::make(
-            get: fn (?string $value) => null === $value ? null : CarbonImmutable::parse($value)->startOfDay(),
+            get: fn (?string $value) => $value === null ? null : CarbonImmutable::parse($value)->startOfDay(),
             set: fn (mixed $value) => CarbonImmutable::parse($value)->toDateString(),
         );
     }

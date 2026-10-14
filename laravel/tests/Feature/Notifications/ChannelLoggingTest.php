@@ -74,7 +74,7 @@ class ChannelLoggingTest extends TestCase
         $logs = NotificationLog::orderBy('id')->get();
         $this->assertEquals([NotificationChannel::WHATSAPP, NotificationChannel::PUSH], $logs->pluck('channel')->all());
         $this->assertSame('abcdefgh…', $logs[1]->recipient);
-        $this->assertTrue($logs->every(fn ($log) => NotificationStatus::SENT === $log->status));
+        $this->assertTrue($logs->every(fn ($log) => $log->status === NotificationStatus::SENT));
     }
 
     public function test_live_twilio_failure_is_logged_and_rethrown(): void

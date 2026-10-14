@@ -18,9 +18,7 @@ final class QueueReader
         'CANCELLED' => 4,
     ];
 
-    public function __construct(private readonly WaitTimeCalculator $waitTimes)
-    {
-    }
+    public function __construct(private readonly WaitTimeCalculator $waitTimes) {}
 
     /** @return array{position: ?int, ahead: int, waitLow: int, waitHigh: int, waitText: string, nowServing: ?string} */
     public function patientStatus(QueueEntry $entry): array
@@ -29,8 +27,8 @@ final class QueueReader
         $queued = QueueEntry::queuedFor($doctor, $entry->queue_date);
 
         $index = $queued->search(fn (QueueEntry $candidate) => $candidate->id === $entry->id);
-        $position = false === $index ? null : $index + 1;
-        $ahead = false === $index ? 0 : $index;
+        $position = $index === false ? null : $index + 1;
+        $ahead = $index === false ? 0 : $index;
 
         [$low, $high] = $this->waitTimes->range($ahead, $doctor->avg_consultation_minutes, $doctor->clinic->wait_range_buffer_percent);
 
@@ -79,12 +77,12 @@ final class QueueReader
     private function nowServingToken(Doctor $doctor, CarbonInterface $date, array $queued): ?string
     {
         $inProgress = QueueEntry::inProgressFor($doctor, $date);
-        if (null !== $inProgress) {
+        if ($inProgress !== null) {
             return $inProgress->token_number;
         }
 
         foreach ($queued as $entry) {
-            if (QueueStatus::CALLED === $entry->status) {
+            if ($entry->status === QueueStatus::CALLED) {
                 return $entry->token_number;
             }
         }

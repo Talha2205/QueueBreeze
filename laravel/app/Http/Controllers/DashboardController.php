@@ -23,8 +23,7 @@ class DashboardController extends Controller
     public function __construct(
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {

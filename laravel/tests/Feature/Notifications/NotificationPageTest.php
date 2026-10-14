@@ -190,7 +190,7 @@ class NotificationPageTest extends TestCase
     {
         $payload = ['recipient_type' => 'phone', 'phone' => '03001234567', 'channel' => 'SMS', 'body' => 'Hi'];
 
-        for ($i = 0; $i < 20; ++$i) {
+        for ($i = 0; $i < 20; $i++) {
             $this->actingAs($this->user)->post('/notifications', $payload);
         }
 

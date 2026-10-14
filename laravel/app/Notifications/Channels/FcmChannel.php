@@ -20,7 +20,7 @@ class FcmChannel extends GatewayChannel
 
     protected function deliver(NotificationGateway $gateway, string $to, NotificationLog $log): string
     {
-        $title = null !== $log->queueEntry
+        $title = $log->queueEntry !== null
             ? 'QueueBreeze — Token '.$log->queueEntry->token_number
             : 'QueueBreeze — '.$log->clinic->name;
 

@@ -43,7 +43,7 @@ class DoctorRequest extends FormRequest
                     ->when($this->route('doctor'), fn ($query, Doctor $doctor) => $query->whereKeyNot($doctor->id))
                     ->first();
 
-                if (null !== $clash) {
+                if ($clash !== null) {
                     $validator->errors()->add('token_prefix', sprintf('Prefix %s is already used by %s.', $clash->token_prefix, $clash->name));
                 }
             },

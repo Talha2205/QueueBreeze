@@ -8,6 +8,7 @@ use App\Models\Clinic;
 use App\Models\Doctor;
 use App\Models\QueueEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -25,7 +26,7 @@ class JoinFlowTest extends TestCase
         $this->doctor = Doctor::factory()->for($clinic)->create(['name' => 'Dr. Ayesha Khan', 'token_prefix' => 'A']);
     }
 
-    private function submit(array $overrides = []): \Illuminate\Testing\TestResponse
+    private function submit(array $overrides = []): TestResponse
     {
         return $this->post('/join', $overrides + [
             'doctor_id' => $this->doctor->id,
@@ -130,7 +131,7 @@ class JoinFlowTest extends TestCase
 
     public function test_joining_is_rate_limited_per_ip(): void
     {
-        for ($i = 1; $i <= 5; ++$i) {
+        for ($i = 1; $i <= 5; $i++) {
             $this->submit(['phone' => sprintf('030000000%02d', $i)]);
         }
 

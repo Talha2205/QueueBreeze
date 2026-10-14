@@ -17,7 +17,7 @@ final class NotificationDispatcher
 {
     public function queueUpdate(QueueEntry $entry, NotificationType $type, string $body): void
     {
-        if (null === $entry->patient_phone || null === $entry->notification_channel) {
+        if ($entry->patient_phone === null || $entry->notification_channel === null) {
             return;
         }
 
@@ -30,7 +30,7 @@ final class NotificationDispatcher
         }
 
         $channels = [$entry->notification_channel];
-        if (null !== $entry->fcm_token) {
+        if ($entry->fcm_token !== null) {
             $channels[] = NotificationChannel::PUSH;
         }
 
@@ -47,7 +47,7 @@ final class NotificationDispatcher
     public function resend(NotificationLog $log, User $sender): void
     {
         $entry = $log->queueEntry;
-        $phone = NotificationChannel::PUSH === $log->channel ? null : ($entry?->patient_phone ?? $log->recipient);
+        $phone = $log->channel === NotificationChannel::PUSH ? null : ($entry?->patient_phone ?? $log->recipient);
         $notifiable = $entry ?? Notification::route('twilio', $phone);
 
         $this->send($notifiable, $log->clinic, [$log->channel], $log->type, $log->body, $entry, $phone, $sender);
@@ -75,7 +75,7 @@ final class NotificationDispatcher
 
     private function recipient(NotificationChannel $channel, ?QueueEntry $entry, ?string $phone): string
     {
-        if (NotificationChannel::PUSH === $channel) {
+        if ($channel === NotificationChannel::PUSH) {
             return mb_substr((string) $entry?->fcm_token, 0, 8).'…';
         }
 

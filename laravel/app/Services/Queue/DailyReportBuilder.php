@@ -10,8 +10,7 @@ use Carbon\CarbonInterface;
 final class DailyReportBuilder
 {
     /**
-     * @param iterable<QueueEntry> $entries
-     *
+     * @param  iterable<QueueEntry>  $entries
      * @return array{total: int, served: int, walkIns: int, online: int, priority: int, skipped: int, cancelled: int, avgWaitMinutes: ?float, avgConsultationMinutes: ?float}
      */
     public function summarize(iterable $entries): array
@@ -21,28 +20,28 @@ final class DailyReportBuilder
         $consultations = [];
 
         foreach ($entries as $entry) {
-            ++$summary['total'];
-            if (QueueStatus::COMPLETED === $entry->status) {
-                ++$summary['served'];
+            $summary['total']++;
+            if ($entry->status === QueueStatus::COMPLETED) {
+                $summary['served']++;
             }
-            if (QueueStatus::CANCELLED === $entry->status) {
-                ++$summary['cancelled'];
+            if ($entry->status === QueueStatus::CANCELLED) {
+                $summary['cancelled']++;
             }
-            if (QueueSource::WALK_IN === $entry->source) {
-                ++$summary['walkIns'];
+            if ($entry->source === QueueSource::WALK_IN) {
+                $summary['walkIns']++;
             } else {
-                ++$summary['online'];
+                $summary['online']++;
             }
             if ($entry->is_priority) {
-                ++$summary['priority'];
+                $summary['priority']++;
             }
-            if (null !== $entry->skipped_at) {
-                ++$summary['skipped'];
+            if ($entry->skipped_at !== null) {
+                $summary['skipped']++;
             }
-            if (null !== $entry->started_at) {
+            if ($entry->started_at !== null) {
                 $waits[] = $this->minutesBetween($entry->joined_at, $entry->started_at);
             }
-            if (null !== $entry->started_at && null !== $entry->completed_at) {
+            if ($entry->started_at !== null && $entry->completed_at !== null) {
                 $consultations[] = $this->minutesBetween($entry->started_at, $entry->completed_at);
             }
         }
@@ -61,7 +60,7 @@ final class DailyReportBuilder
     /** @param list<float> $values */
     private function average(array $values): ?float
     {
-        if ([] === $values) {
+        if ($values === []) {
             return null;
         }
 

@@ -39,9 +39,9 @@ final class QueueMessageFactory
     {
         $suffix = match (true) {
             in_array($number % 100, [11, 12, 13], true) => 'th',
-            1 === $number % 10 => 'st',
-            2 === $number % 10 => 'nd',
-            3 === $number % 10 => 'rd',
+            $number % 10 === 1 => 'st',
+            $number % 10 === 2 => 'nd',
+            $number % 10 === 3 => 'rd',
             default => 'th',
         };
 

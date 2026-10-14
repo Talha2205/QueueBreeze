@@ -18,7 +18,7 @@ class JoinQueueRequest extends FormRequest
                 'required',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (null === PakistaniPhone::normalize((string) $value)) {
+                    if (PakistaniPhone::normalize((string) $value) === null) {
                         $fail('Enter a valid Pakistani mobile number, for example 3001234567.');
                     }
                 },
