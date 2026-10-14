@@ -4,7 +4,7 @@ Clinic queue management on **Laravel 12 + Inertia React** (the official Laravel 
 
 - **Patients** pick a doctor, get a token online, and follow their place in line live on their phone.
 - **Staff** run each doctor's queue: call, start, complete, skip, recall, walk-ins, priority patients, QR check-in and printable token slips.
-- **Notifications** reach patients by **SMS** and **WhatsApp** (Twilio) and **browser push** (Firebase Cloud Messaging). They are sent automatically when a patient joins, is close to their turn, or is called, and staff can send messages by hand from the Notifications page.
+- **Notifications** reach patients by **SMS** (sent automatically through an Android gateway phone), **WhatsApp** (click-to-send from the clinic's own number) and **browser push** (Firebase Cloud Messaging). They go out when a patient joins, gets close to their turn, is called, skipped, recalled or cancelled. Admins can edit the wording, and staff can send messages by hand.
 - **Admins** manage doctors, staff, clinic queue rules, notification mode and daily reports.
 
 ## Requirements
@@ -44,21 +44,47 @@ New clinics can also sign up at `/register`. That creates the clinic plus its fi
 
 ## Notifications
 
-Every message is written to `notification_logs` first (status `QUEUED`). A queued job then delivers it and marks it `SENT` or `FAILED` along with the provider's response. Failed messages can be resent from the Notifications page.
+When the queue changes (a patient joins, gets close to their turn, is called, skipped, recalled or cancelled), the patient gets a message on the channel they chose:
 
-Each clinic chooses a **delivery mode** under *Clinic settings*:
+- **SMS** is sent **automatically** through an Android phone running an SMS gateway app. No paid SMS provider is needed.
+- **WhatsApp** is sent **from the clinic's own WhatsApp number** by the receptionist. The dashboard lists *WhatsApp to send*. Pressing **Send on WhatsApp** opens WhatsApp with the message typed in, and the receptionist presses Send. Nothing is automated on WhatsApp's side.
+- **Browser push** (optional) goes alongside, through Firebase.
 
-- **Log** (default): messages are recorded and written to `storage/logs/laravel.log` but not sent. This is safe for development.
-- **Live**: SMS and WhatsApp go through Twilio, and push goes through Firebase.
+Every message is written to `notification_logs` first. SMS rows go `QUEUED` → `SENT` / `FAILED` (with the gateway's response and an attempt count). WhatsApp rows go `PENDING_MANUAL` → `SENT_MANUAL` / `DISMISSED`. Failed SMS and push can be retried from the Notifications page. A notification problem never blocks or undoes a queue action.
 
-### Twilio (SMS + WhatsApp)
+Admins edit the wording of every message, the "turn approaching" threshold and the WhatsApp link type under **Patient messages** (`/admin/notifications`). Placeholders: `{clinic}`, `{token}`, `{doctor}`, `{position}`, `{wait}`, `{now_serving}`, `{link}`. Clinics created before this feature get the default wording from:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=MessageTemplateSeeder   # safe to run again
+```
+
+### SMS gateway phone (Android)
+
+1. Use a spare Android phone with a SIM that can send SMS. Install **SMS Gateway for Android** (by capcom6) from the Play Store or GitHub.
+2. In the app, turn on **Local server**. Note the address it shows (e.g. `http://192.168.1.50:8080`) and the username/password.
+3. The server running QueueBreeze must be able to reach that address:
+   - **Server in the clinic:** keep the phone on the **same Wi-Fi** as the server. Give the phone a fixed IP (a DHCP reservation in the router), so the address doesn't change.
+   - **Server in the cloud:** join the phone and the server to the same **Tailscale** (or another VPN) network, and use the phone's Tailscale IP.
+4. Keep the phone **plugged in and charging**. Turn off **battery optimisation** for the gateway app (*Settings → Apps → SMS Gateway → Battery → Unrestricted*), so Android doesn't put it to sleep.
+5. Configure `.env`:
 
 ```dotenv
-TWILIO_SID=ACxxxxxxxx
-TWILIO_TOKEN=your-auth-token
-TWILIO_SMS_FROM=+15005550006
-TWILIO_WHATSAPP_FROM=+14155238886   # the "whatsapp:" prefix is added automatically
+SMS_DRIVER=android            # "log" writes SMS to storage/logs/laravel.log instead of sending
+ANDROID_SMS_URL=http://192.168.1.50:8080
+ANDROID_SMS_USERNAME=sms
+ANDROID_SMS_PASSWORD=your-password
 ```
+
+6. Check it works with `php artisan sms:test 03001234567`, or with **Send test SMS** on the Patient messages page. The dashboard shows *SMS gateway: online / offline* (checked once a minute).
+
+The request format lives only in `app/Services/Sms/AndroidGatewaySmsSender.php` (`POST {url}/message` with basic auth and `{"phoneNumbers": [...], "message": "..."}`). To use a different gateway app, change that class.
+
+### WhatsApp on the reception PC
+
+WhatsApp messages are sent from the WhatsApp account logged in on the computer where the receptionist clicks **Send on WhatsApp**. Link the clinic's **WhatsApp Business** number to **WhatsApp Web** (web.whatsapp.com) or **WhatsApp Desktop** on the reception PC. If WhatsApp Desktop is installed, turn on **Use WhatsApp Desktop app** under Patient messages. Links then open the app (`whatsapp://`) instead of the browser (`wa.me`).
+
+The doctor's queue page also has a WhatsApp button on every patient with a phone. It sends any template at any time.
 
 ### Firebase (browser push)
 
@@ -81,7 +107,7 @@ Once these are set, patients see a **Turn on** button on their token page. Their
 
 ## Background work
 
-- **Queue worker:** `php artisan queue:work` delivers notifications. `composer run dev` starts it for you. Set `QUEUE_CONNECTION=sync` to send messages inline instead.
+- **Queue worker:** `php artisan queue:work --queue=notifications,default` sends SMS (retrying up to 3 times: after 30 s, 2 min and 5 min) and push. Keep it running, e.g. under Supervisor or systemd. `composer run dev` starts it for you. Set `QUEUE_CONNECTION=sync` to send messages inline instead.
 - **Scheduler:** `php artisan schedule:work` (or a cron entry for `schedule:run`) runs `clinic:close-day` at 23:59. That command cancels tokens still waiting or called at the end of the day.
 
 ## Tests
