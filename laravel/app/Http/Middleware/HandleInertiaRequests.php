@@ -46,10 +46,25 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'clinic' => $request->user()?->clinic?->only(['id', 'name', 'slug']),
             ],
+            'firebase' => fn () => $this->firebaseWebConfig(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
         ]);
+    }
+
+    /** @return array<string, string>|null the Firebase web config, or null until every required key is set */
+    private function firebaseWebConfig(): ?array
+    {
+        $config = array_filter((array) config('services.firebase_web'));
+
+        foreach (['apiKey', 'projectId', 'messagingSenderId', 'appId', 'vapidKey'] as $required) {
+            if (empty($config[$required])) {
+                return null;
+            }
+        }
+
+        return $config;
     }
 }

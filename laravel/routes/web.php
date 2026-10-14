@@ -2,15 +2,23 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Patient\HomeController;
+use App\Http\Controllers\Patient\JoinController;
+use App\Http\Controllers\Patient\TokenController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('welcome');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('join', [JoinController::class, 'chooseDoctor'])->name('join');
+Route::get('join/details', [JoinController::class, 'details'])->name('join.details');
+Route::post('join', [JoinController::class, 'submit'])->middleware('throttle:join')->name('join.submit');
+Route::get('firebase-messaging-sw.js', [TokenController::class, 'serviceWorker'])->name('firebase.sw');
 
-// Replaced by the patient token page in the patient pages task; named now so notification links resolve.
-Route::get('q/{publicId}', fn () => abort(404))->where('publicId', '[a-f0-9]{40}')->name('patient.token');
+Route::prefix('q/{publicId}')->where(['publicId' => '[a-f0-9]{40}'])->group(function () {
+    Route::get('/', [TokenController::class, 'show'])->name('patient.token');
+    Route::get('qr.png', [TokenController::class, 'qr'])->name('patient.token.qr');
+    Route::post('cancel', [TokenController::class, 'cancel'])->name('patient.token.cancel');
+    Route::post('push-token', [TokenController::class, 'storePushToken'])->middleware('throttle:10,1')->name('patient.token.push');
+});
 
 Route::middleware(['auth'])->group(function () {
     // Replaced by the staff check-in task; named now so QR links resolve.

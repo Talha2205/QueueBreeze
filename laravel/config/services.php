@@ -35,6 +35,16 @@ return [
         ],
     ],
 
+    // Public web config for the Firebase JS SDK (push opt-in on the patient token page).
+    'firebase_web' => [
+        'apiKey' => env('VITE_FIREBASE_API_KEY'),
+        'authDomain' => env('VITE_FIREBASE_AUTH_DOMAIN'),
+        'projectId' => env('VITE_FIREBASE_PROJECT_ID'),
+        'messagingSenderId' => env('VITE_FIREBASE_MESSAGING_SENDER_ID'),
+        'appId' => env('VITE_FIREBASE_APP_ID'),
+        'vapidKey' => env('VITE_FIREBASE_VAPID_KEY'),
+    ],
+
     'twilio' => [
         'sid' => env('TWILIO_SID'),
         'token' => env('TWILIO_TOKEN'),

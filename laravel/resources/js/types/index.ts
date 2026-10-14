@@ -32,6 +32,7 @@ export interface SharedData {
     quote: { message: string; author: string };
     auth: Auth;
     flash: Flash;
+    firebase: FirebaseWebConfig | null;
     [key: string]: unknown;
 }
 
@@ -81,4 +82,15 @@ export interface NotificationLogRow {
     patient_name: string | null;
     sent_by: string | null;
     created_at: string;
+}
+
+export type QueueStatus = 'WAITING' | 'CALLED' | 'IN_PROGRESS' | 'COMPLETED' | 'SKIPPED' | 'CANCELLED';
+
+export interface FirebaseWebConfig {
+    apiKey: string;
+    authDomain?: string;
+    projectId: string;
+    messagingSenderId: string;
+    appId: string;
+    vapidKey: string;
 }
