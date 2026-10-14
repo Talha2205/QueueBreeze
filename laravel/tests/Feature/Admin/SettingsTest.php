@@ -41,6 +41,23 @@ class SettingsTest extends TestCase
             ->where('providers.firebase', false));
     }
 
+    public function test_firebase_status_understands_relative_credentials_paths(): void
+    {
+        $relative = 'storage/app/firebase-test-'.uniqid().'.json';
+        file_put_contents(base_path($relative), '{}');
+        config(['firebase.projects.app.credentials' => $relative]);
+        $cwd = getcwd();
+        chdir(public_path());
+
+        try {
+            $this->actingAs(User::factory()->admin()->create())->get('/admin/settings')
+                ->assertInertia(fn (Assert $page) => $page->where('providers.firebase', true));
+        } finally {
+            chdir($cwd);
+            unlink(base_path($relative));
+        }
+    }
+
     public function test_admin_updates_settings(): void
     {
         $admin = User::factory()->admin()->create();

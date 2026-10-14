@@ -17,7 +17,14 @@ final class NotificationDispatcher
 {
     public function queueUpdate(QueueEntry $entry, NotificationType $type, string $body): void
     {
-        if ($entry->patient_phone === null || $entry->notification_channel === null) {
+        $channels = [];
+        if ($entry->patient_phone !== null && $entry->notification_channel !== null) {
+            $channels[] = $entry->notification_channel;
+        }
+        if ($entry->fcm_token !== null) {
+            $channels[] = NotificationChannel::PUSH;
+        }
+        if ($channels === []) {
             return;
         }
 
@@ -27,11 +34,6 @@ final class NotificationDispatcher
             ->exists();
         if ($alreadyNotified) {
             return;
-        }
-
-        $channels = [$entry->notification_channel];
-        if ($entry->fcm_token !== null) {
-            $channels[] = NotificationChannel::PUSH;
         }
 
         $this->send($entry, $entry->clinic, $channels, $type, $body, $entry, null, null);
@@ -70,7 +72,19 @@ final class NotificationDispatcher
             ])->id;
         }
 
-        $notifiable->notify(new OutboxMessage($logIds));
+        // One notification per channel: with the sync queue a failing channel must not stop the others.
+        $failure = null;
+        foreach ($logIds as $channel => $logId) {
+            try {
+                $notifiable->notify(new OutboxMessage([$channel => $logId]));
+            } catch (\Throwable $exception) {
+                $failure ??= $exception;
+            }
+        }
+
+        if ($failure !== null) {
+            throw $failure;
+        }
     }
 
     private function recipient(NotificationChannel $channel, ?QueueEntry $entry, ?string $phone): string

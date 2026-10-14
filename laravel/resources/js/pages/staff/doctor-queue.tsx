@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePoll } from '@inertiajs/react';
 import { Hourglass, Megaphone, Star, Timer, UserPlus } from 'lucide-react';
+import { useState } from 'react';
 
 interface Props {
     doctor: { id: number; name: string; specialty: string | null; token_prefix: string; is_available_today: boolean };
@@ -15,7 +16,10 @@ interface Props {
 export default function DoctorQueue({ doctor, summary, rows }: Props) {
     usePoll(10000, { only: ['summary', 'rows', 'doctor'] });
 
-    const callNext = () => router.post(`/doctors/${doctor.id}/call-next`, {}, { preserveScroll: true });
+    // A second click while the first call is in flight would call the next patient too.
+    const [calling, setCalling] = useState(false);
+    const callNext = () =>
+        router.post(`/doctors/${doctor.id}/call-next`, {}, { preserveScroll: true, onStart: () => setCalling(true), onFinish: () => setCalling(false) });
 
     return (
         <AppLayout
@@ -44,7 +48,7 @@ export default function DoctorQueue({ doctor, summary, rows }: Props) {
                                 <Star className="size-4" /> Priority patient
                             </Link>
                         </Button>
-                        <Button onClick={callNext} disabled={summary.waitingCount === 0}>
+                        <Button onClick={callNext} disabled={calling || summary.waitingCount === 0}>
                             <Megaphone className="size-4" /> Call next
                         </Button>
                     </div>

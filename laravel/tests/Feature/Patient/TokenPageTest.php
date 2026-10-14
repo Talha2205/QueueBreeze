@@ -102,4 +102,15 @@ class TokenPageTest extends TestCase
             ->assertHeader('Content-Type', 'application/javascript; charset=UTF-8')
             ->assertSee('demo-project', false);
     }
+
+    public function test_service_worker_lets_the_sdk_show_notifications_once(): void
+    {
+        $script = $this->get('/firebase-messaging-sw.js')->getContent();
+
+        $this->assertStringNotContainsString('onBackgroundMessage', $script);
+        preg_match_all("~icon: '([^']+)'~", $script, $icons);
+        foreach ($icons[1] as $icon) {
+            $this->assertFileExists(public_path($icon));
+        }
+    }
 }

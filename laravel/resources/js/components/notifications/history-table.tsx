@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { type NotificationLogRow, type Paginated } from '@/types';
 import { router } from '@inertiajs/react';
 import { RotateCw } from 'lucide-react';
+import { useState } from 'react';
 
 export interface HistoryFilters {
     channel?: string;
@@ -31,7 +32,9 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
         router.get(route('notifications.index'), next as Record<string, string>, { preserveState: true, preserveScroll: true, replace: true });
     };
 
-    const resend = (id: number) => router.post(route('notifications.resend', id), {}, { preserveScroll: true });
+    const [resending, setResending] = useState<number | null>(null);
+    const resend = (id: number) =>
+        router.post(route('notifications.resend', id), {}, { preserveScroll: true, onStart: () => setResending(id), onFinish: () => setResending(null) });
 
     return (
         <Card>
@@ -115,7 +118,7 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                                     </TableCell>
                                     <TableCell>
                                         {log.status === 'FAILED' && (
-                                            <Button size="sm" variant="outline" onClick={() => resend(log.id)}>
+                                            <Button size="sm" variant="outline" disabled={resending !== null} onClick={() => resend(log.id)}>
                                                 <RotateCw className="size-3.5" />
                                                 Resend
                                             </Button>

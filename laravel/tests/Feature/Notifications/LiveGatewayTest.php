@@ -122,6 +122,25 @@ class LiveGatewayTest extends TestCase
         }
     }
 
+    public function test_relative_credentials_path_resolves_from_the_project_root(): void
+    {
+        $relative = 'storage/app/firebase-test-'.uniqid().'.json';
+        file_put_contents(base_path($relative), '{}');
+        config(['firebase.projects.app.credentials' => $relative]);
+        $messaging = Mockery::mock(Messaging::class);
+        $messaging->shouldReceive('send')->once()->andReturn(['name' => 'projects/demo/messages/2']);
+        $this->app->instance(Messaging::class, $messaging);
+        $cwd = getcwd();
+        chdir(public_path());
+
+        try {
+            $this->assertSame('projects/demo/messages/2', app(LiveGateway::class)->sendPush('fcm-token', 'T', 'B'));
+        } finally {
+            chdir($cwd);
+            unlink(base_path($relative));
+        }
+    }
+
     public function test_resolver_picks_driver_from_clinic_mode(): void
     {
         $resolver = app(GatewayResolver::class);

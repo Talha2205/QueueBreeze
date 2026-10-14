@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { type QueueStatus } from '@/types';
 import { Link, router } from '@inertiajs/react';
 import { CheckCircle2, Printer, Star } from 'lucide-react';
+import { useState } from 'react';
 
 export interface QueueRow {
     id: number;
@@ -39,9 +40,11 @@ const ACTIONS: Partial<Record<QueueStatus, Action[]>> = {
 };
 
 export function QueueTable({ rows }: { rows: QueueRow[] }) {
+    // Lock every row action while one is in flight, so a double click cannot act twice.
+    const [busy, setBusy] = useState(false);
     const act = (row: QueueRow, action: string) => {
-        if (action === 'cancel' && !confirm(`Cancel token ${row.token_number}?`)) return;
-        router.post(`/entries/${row.id}/${action}`, {}, { preserveScroll: true });
+        if (busy || (action === 'cancel' && !confirm(`Cancel token ${row.token_number}?`))) return;
+        router.post(`/entries/${row.id}/${action}`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     };
 
     if (rows.length === 0) {
@@ -97,12 +100,12 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                         <TableCell>
                             <div className="flex flex-wrap justify-end gap-1.5">
                                 {(ACTIONS[row.status] ?? []).map(({ action, label, primary }) => (
-                                    <Button key={action} size="sm" variant={primary ? 'default' : 'outline'} onClick={() => act(row, action)}>
+                                    <Button key={action} size="sm" variant={primary ? 'default' : 'outline'} disabled={busy} onClick={() => act(row, action)}>
                                         {label}
                                     </Button>
                                 ))}
                                 {(row.status === 'WAITING' || row.status === 'CALLED') && !row.checked_in && (
-                                    <Button size="sm" variant="outline" onClick={() => act(row, 'check-in')}>
+                                    <Button size="sm" variant="outline" disabled={busy} onClick={() => act(row, 'check-in')}>
                                         Check in
                                     </Button>
                                 )}

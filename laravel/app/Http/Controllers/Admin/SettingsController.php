@@ -7,6 +7,7 @@ use App\Enums\PriorityRule;
 use App\Enums\RecallPlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ClinicSettingsRequest;
+use App\Support\FirebaseCredentials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,8 +17,6 @@ class SettingsController extends Controller
 {
     public function edit(Request $request): Response
     {
-        $credentials = config('firebase.projects.app.credentials');
-
         return Inertia::render('admin/settings', [
             'clinic' => $request->user()->clinic->only([
                 'name', 'address', 'phone', 'notify_threshold', 'priority_rule', 'priority_after_n',
@@ -31,7 +30,7 @@ class SettingsController extends Controller
             // Which providers have credentials in .env, so admins know whether live mode can actually deliver.
             'providers' => [
                 'twilio' => filled(config('services.twilio.sid')) && filled(config('services.twilio.token')),
-                'firebase' => is_string($credentials) && is_file($credentials),
+                'firebase' => FirebaseCredentials::configured(),
             ],
         ]);
     }

@@ -101,7 +101,7 @@ final class QueueService
             $entry->update(['is_priority' => true, 'priority_reason' => $reason, 'priority_marked_by' => $actor->id]);
             $this->record($entry, QueueAction::PRIORITY_MARKED, $actor);
             $this->insertInLine($entry, $entry->doctor, $entry->queue_date, $this->priorityIndexer($entry->doctor));
-        });
+        }, $entry);
     }
 
     public function callNext(Doctor $doctor, User $actor): ?QueueEntry
@@ -122,7 +122,7 @@ final class QueueService
     {
         $this->mutate($entry->doctor, $entry->queue_date, function (array &$pending) use ($entry, $actor): void {
             $this->markCalled($entry, $actor, $pending);
-        });
+        }, $entry);
     }
 
     public function start(QueueEntry $entry, User $actor): void
@@ -133,21 +133,21 @@ final class QueueService
             }
 
             $this->transition($entry, QueueStatus::IN_PROGRESS, QueueAction::STARTED, $actor, ['started_at' => now()]);
-        });
+        }, $entry);
     }
 
     public function complete(QueueEntry $entry, User $actor): void
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
             $this->transition($entry, QueueStatus::COMPLETED, QueueAction::COMPLETED, $actor, ['completed_at' => now()]);
-        });
+        }, $entry);
     }
 
     public function skip(QueueEntry $entry, User $actor): void
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
             $this->transition($entry, QueueStatus::SKIPPED, QueueAction::SKIPPED, $actor, ['skipped_at' => now()]);
-        });
+        }, $entry);
     }
 
     public function recall(QueueEntry $entry, User $actor): void
@@ -156,14 +156,14 @@ final class QueueService
             $this->transition($entry, QueueStatus::WAITING, QueueAction::RECALLED, $actor);
             $afterCurrent = $entry->clinic->recall_placement === RecallPlacement::AFTER_CURRENT;
             $this->insertInLine($entry, $entry->doctor, $entry->queue_date, fn (array $line): int => $this->placer->recallIndex($line, $afterCurrent));
-        });
+        }, $entry);
     }
 
     public function cancel(QueueEntry $entry, ?User $actor): void
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
             $this->transition($entry, QueueStatus::CANCELLED, QueueAction::CANCELLED, $actor);
-        });
+        }, $entry);
     }
 
     public function checkIn(QueueEntry $entry, User $actor): void
@@ -173,9 +173,13 @@ final class QueueService
         }
 
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
+            if (! $entry->status->isActive() || $entry->checked_in) {
+                return;
+            }
+
             $entry->update(['checked_in' => true, 'checked_in_at' => now()]);
             $this->record($entry, QueueAction::CHECKED_IN, $actor);
-        });
+        }, $entry);
     }
 
     public function setDoctorAvailability(Doctor $doctor, bool $available): void
@@ -205,23 +209,25 @@ final class QueueService
      * @param  \Closure(array<int, array{0: QueueEntry, 1: NotificationType}>): T  $change
      * @return T
      */
-    private function mutate(Doctor $doctor, CarbonInterface $date, \Closure $change): mixed
+    private function mutate(Doctor $doctor, CarbonInterface $date, \Closure $change, ?QueueEntry $entry = null): mixed
     {
         $pending = [];
 
-        $result = DB::transaction(function () use ($doctor, $date, $change, &$pending) {
+        $result = DB::transaction(function () use ($doctor, $date, $change, $entry, &$pending) {
             Doctor::whereKey($doctor->id)->lockForUpdate()->first();
+            // The entry was loaded before the lock; another request may have changed it meanwhile.
+            $entry?->refresh();
             $result = $change($pending);
 
-            foreach ($this->flagApproaching($doctor, $date) as $entry) {
-                $pending[] = [$entry, NotificationType::APPROACHING];
+            foreach ($this->flagApproaching($doctor, $date) as $approaching) {
+                $pending[] = [$approaching, NotificationType::APPROACHING];
             }
 
             return $result;
         });
 
-        foreach ($pending as [$entry, $type]) {
-            $this->notify($entry, $type);
+        foreach ($pending as [$notified, $type]) {
+            $this->notify($notified, $type);
         }
 
         return $result;
@@ -243,9 +249,8 @@ final class QueueService
     private function markCalled(QueueEntry $entry, User $actor, array &$pending): void
     {
         $this->transition($entry, QueueStatus::CALLED, QueueAction::CALLED, $actor, ['called_at' => now()]);
-        if ($entry->patient_phone !== null) {
-            $pending[] = [$entry, NotificationType::CALLED];
-        }
+        // The dispatcher decides whether the patient is reachable (phone or browser push).
+        $pending[] = [$entry, NotificationType::CALLED];
     }
 
     private function nextWaiting(Doctor $doctor, CarbonInterface $date): ?QueueEntry

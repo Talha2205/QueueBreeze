@@ -285,6 +285,33 @@ class QueueServiceTest extends TestCase
         $this->assertTrue(NotificationLog::where('queue_entry_id', $entry->id)->get()->every(fn ($log) => $log->status === NotificationStatus::FAILED));
     }
 
+    public function test_walk_in_who_enabled_push_is_notified_when_called(): void
+    {
+        $walkIn = $this->queue->addStaffEntry($this->doctor, $this->staff, 'Rashid', null, null, null);
+        $walkIn->update(['fcm_token' => 'device-token']);
+
+        $this->queue->callNext($this->doctor, $this->staff);
+
+        $log = NotificationLog::where('queue_entry_id', $walkIn->id)->where('type', NotificationType::CALLED)->sole();
+        $this->assertSame(NotificationChannel::PUSH, $log->channel);
+    }
+
+    public function test_actions_use_the_status_current_under_the_lock(): void
+    {
+        $entry = $this->join();
+        $staleCopy = QueueEntry::find($entry->id);
+        $this->queue->cancel($entry, null);
+
+        try {
+            $this->queue->call($staleCopy, $this->staff);
+            $this->fail('A cancelled token must not be called.');
+        } catch (InvalidQueueTransition) {
+        }
+
+        $this->assertSame(QueueStatus::CANCELLED, $entry->fresh()->status);
+        $this->assertSame(0, NotificationLog::where('type', NotificationType::CALLED)->count());
+    }
+
     public function test_check_in_is_idempotent(): void
     {
         $entry = $this->join();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications;
 
+use App\Support\FirebaseCredentials;
 use Illuminate\Support\Facades\Http;
 use Kreait\Firebase\Contract\Messaging;
 use Kreait\Firebase\Messaging\CloudMessage;
@@ -26,8 +27,7 @@ final class LiveGateway implements NotificationGateway
 
     public function sendPush(string $fcmToken, string $title, string $body): string
     {
-        $credentials = config('firebase.projects.app.credentials');
-        if (! is_string($credentials) || $credentials === '' || ! is_file($credentials)) {
+        if (! FirebaseCredentials::configured()) {
             throw new NotificationNotConfigured('Firebase not configured');
         }
 

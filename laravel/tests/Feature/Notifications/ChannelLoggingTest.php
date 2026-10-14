@@ -15,6 +15,7 @@ use App\Services\Notifications\NotificationDispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Kreait\Firebase\Contract\Messaging;
 use Tests\TestCase;
 
 class ChannelLoggingTest extends TestCase
@@ -92,6 +93,40 @@ class ChannelLoggingTest extends TestCase
         $log = NotificationLog::sole();
         $this->assertSame(NotificationStatus::FAILED, $log->status);
         $this->assertStringContainsString('Twilio is down', $log->provider_response);
+    }
+
+    public function test_failing_channel_does_not_strand_the_other_channels(): void
+    {
+        $this->clinic->update(['notification_mode' => NotificationMode::LIVE]);
+        Http::fake(['api.twilio.com/*' => Http::response('down', 500)]);
+        $credentials = tempnam(sys_get_temp_dir(), 'fb');
+        config(['firebase.projects.app.credentials' => $credentials]);
+        $messaging = \Mockery::mock(Messaging::class);
+        $messaging->shouldReceive('send')->once()->andReturn(['name' => 'projects/demo/messages/9']);
+        $this->app->instance(Messaging::class, $messaging);
+        $entry = $this->entry(['notification_channel' => NotificationChannel::WHATSAPP, 'fcm_token' => 'device-token']);
+
+        try {
+            $this->dispatcher()->queueUpdate($entry, NotificationType::CALLED, 'Please come in.');
+            $this->fail('The WhatsApp failure should still be reported to the caller.');
+        } catch (RequestException) {
+        } finally {
+            unlink($credentials);
+        }
+
+        $this->assertSame(NotificationStatus::FAILED, NotificationLog::where('channel', NotificationChannel::WHATSAPP)->sole()->status);
+        $this->assertSame(NotificationStatus::SENT, NotificationLog::where('channel', NotificationChannel::PUSH)->sole()->status);
+    }
+
+    public function test_push_only_patient_gets_queue_updates(): void
+    {
+        $entry = $this->entry(['patient_phone' => null, 'notification_channel' => null, 'fcm_token' => 'device-token']);
+
+        $this->dispatcher()->queueUpdate($entry, NotificationType::CALLED, 'Please come in.');
+
+        $log = NotificationLog::sole();
+        $this->assertSame(NotificationChannel::PUSH, $log->channel);
+        $this->assertSame(NotificationStatus::SENT, $log->status);
     }
 
     public function test_live_push_without_firebase_is_failed_not_thrown(): void
