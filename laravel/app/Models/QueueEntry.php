@@ -112,11 +112,6 @@ class QueueEntry extends Model
             ->first();
     }
 
-    public function routeNotificationForTwilio(): ?string
-    {
-        return $this->patient_phone;
-    }
-
     public function routeNotificationForFcm(): ?string
     {
         return $this->fcm_token;

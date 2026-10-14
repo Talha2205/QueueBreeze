@@ -3,7 +3,6 @@
 namespace Tests\Feature\Queue;
 
 use App\Enums\NotificationChannel;
-use App\Enums\NotificationMode;
 use App\Enums\NotificationStatus;
 use App\Enums\NotificationType;
 use App\Enums\PriorityRule;
@@ -76,7 +75,7 @@ class QueueServiceTest extends TestCase
         $entry = $this->join('Hina');
 
         $log = NotificationLog::where('queue_entry_id', $entry->id)->where('type', NotificationType::JOINED)->sole();
-        $this->assertStringStartsWith('QueueBreeze: Token A002 confirmed with Dr. Ayesha Khan. You are 2nd in line. Estimated wait: 10–15 minutes.', $log->body);
+        $this->assertStringStartsWith(sprintf('%s: Your token is A002 for Dr. Ayesha Khan. You are 2nd in line. Est. wait 10–15 min.', $this->clinic->name), $log->body);
     }
 
     public function test_join_is_rejected_when_doctor_is_not_taking_tokens(): void
@@ -164,7 +163,7 @@ class QueueServiceTest extends TestCase
         $this->assertTrue($first->is($called));
         $this->assertSame(QueueStatus::CALLED, $called->status);
         $this->assertNotNull($called->called_at);
-        $this->assertSame("Token A001, please proceed to Dr. Ayesha Khan's room.", NotificationLog::where('type', NotificationType::CALLED)->sole()->body);
+        $this->assertSame($this->clinic->name.": Token A001, please proceed to Dr. Ayesha Khan's room now.", NotificationLog::where('type', NotificationType::CALLED)->sole()->body);
     }
 
     public function test_call_next_prefers_checked_in_patients(): void
@@ -275,9 +274,8 @@ class QueueServiceTest extends TestCase
 
     public function test_failed_send_is_logged_and_queue_action_succeeds(): void
     {
-        $this->clinic->update(['notification_mode' => NotificationMode::LIVE]);
-        config(['services.twilio.sid' => 'AC1', 'services.twilio.token' => 't', 'services.twilio.sms_from' => '+1500']);
-        Http::fake(['api.twilio.com/*' => Http::response('down', 500)]);
+        config(['services.android_sms.driver' => 'android', 'services.android_sms.url' => 'http://10.0.0.5:8080']);
+        Http::fake(['*' => Http::response('down', 500)]);
 
         $entry = $this->join();
 

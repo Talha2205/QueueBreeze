@@ -11,7 +11,7 @@ enum NotificationMode: string
     {
         return match ($this) {
             self::LOG => 'Log only (development)',
-            self::LIVE => 'Live (Twilio SMS/WhatsApp + Firebase push)',
+            self::LIVE => 'Live (Firebase push)',
         };
     }
 }

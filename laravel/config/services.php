@@ -45,11 +45,13 @@ return [
         'vapidKey' => env('VITE_FIREBASE_VAPID_KEY'),
     ],
 
-    'twilio' => [
-        'sid' => env('TWILIO_SID'),
-        'token' => env('TWILIO_TOKEN'),
-        'sms_from' => env('TWILIO_SMS_FROM'),
-        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'),
+    // SMS through an Android phone running "SMS Gateway for Android" (local server mode).
+    'android_sms' => [
+        'url' => env('ANDROID_SMS_URL'),       // e.g. http://192.168.1.50:8080
+        'username' => env('ANDROID_SMS_USERNAME'),
+        'password' => env('ANDROID_SMS_PASSWORD'),
+        'driver' => env('SMS_DRIVER', 'log'),  // 'android' or 'log'
+        'timeout' => 10,
     ],
 
 ];

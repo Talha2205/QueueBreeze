@@ -84,7 +84,7 @@ class NotificationController extends Controller
         }
 
         try {
-            $this->dispatcher->resend($log, $request->user());
+            $this->dispatcher->retry($log);
         } catch (\Throwable $exception) {
             report($exception);
 

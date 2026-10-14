@@ -3,11 +3,16 @@
 namespace App\Services\Queue;
 
 use App\Enums\NotificationChannel;
-use App\Enums\NotificationType;
 use App\Enums\QueueAction;
 use App\Enums\QueueSource;
 use App\Enums\QueueStatus;
 use App\Enums\RecallPlacement;
+use App\Events\Queue\PatientCalled;
+use App\Events\Queue\PatientCancelled;
+use App\Events\Queue\PatientJoined;
+use App\Events\Queue\PatientRecalled;
+use App\Events\Queue\PatientSkipped;
+use App\Events\Queue\QueueMoved;
 use App\Exceptions\Queue\ConsultationInProgress;
 use App\Exceptions\Queue\DoctorUnavailable;
 use App\Exceptions\Queue\DuplicateToken;
@@ -15,23 +20,18 @@ use App\Exceptions\Queue\InvalidQueueTransition;
 use App\Models\Doctor;
 use App\Models\QueueEntry;
 use App\Models\User;
-use App\Services\Notifications\NotificationDispatcher;
-use App\Services\Notifications\QueueMessageFactory;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Every change to a doctor's line runs through mutate(): one transaction holding the doctor row lock,
- * then "approaching" flags, then patient notifications once the transaction has committed.
+ * Every change to a doctor's line runs through mutate(): one transaction holding the doctor row lock.
+ * Queue events raised inside it reach listeners (patient notifications) only after it commits.
  */
 final class QueueService
 {
     public function __construct(
         private readonly QueueDateProvider $dates,
         private readonly PriorityPlacer $placer,
-        private readonly QueueReader $reader,
-        private readonly QueueMessageFactory $messages,
-        private readonly NotificationDispatcher $notifications,
     ) {}
 
     public function joinOnline(Doctor $doctor, string $name, string $phone, NotificationChannel $channel): QueueEntry
@@ -42,7 +42,7 @@ final class QueueService
 
         $date = $this->dates->today();
 
-        return $this->mutate($doctor, $date, function (array &$pending) use ($doctor, $date, $name, $phone, $channel): QueueEntry {
+        return $this->mutate($doctor, $date, function () use ($doctor, $date, $name, $phone, $channel): QueueEntry {
             $existing = QueueEntry::where('doctor_id', $doctor->id)
                 ->where('queue_date', $date->toDateString())
                 ->where('patient_phone', $phone)
@@ -55,7 +55,7 @@ final class QueueService
             $entry = $this->createEntry($doctor, $date, $name, QueueSource::ONLINE, ['patient_phone' => $phone, 'notification_channel' => $channel]);
             $this->record($entry, QueueAction::JOINED, null);
             $this->insertInLine($entry, $doctor, $date, fn (array $line): int => count($line));
-            $pending[] = [$entry, NotificationType::JOINED];
+            PatientJoined::dispatch($entry);
 
             return $entry;
         });
@@ -69,7 +69,7 @@ final class QueueService
 
         $date = $this->dates->today();
 
-        return $this->mutate($doctor, $date, function (array &$pending) use ($doctor, $date, $actor, $name, $phone, $channel, $priorityReason): QueueEntry {
+        return $this->mutate($doctor, $date, function () use ($doctor, $date, $actor, $name, $phone, $channel, $priorityReason): QueueEntry {
             $entry = $this->createEntry($doctor, $date, $name, QueueSource::WALK_IN, [
                 'patient_phone' => $phone,
                 'notification_channel' => $phone ? $channel : null,
@@ -86,9 +86,7 @@ final class QueueService
                 $this->insertInLine($entry, $doctor, $date, fn (array $line): int => count($line));
             }
 
-            if ($entry->patient_phone !== null) {
-                $pending[] = [$entry, NotificationType::JOINED];
-            }
+            PatientJoined::dispatch($entry);
 
             return $entry;
         });
@@ -108,10 +106,10 @@ final class QueueService
     {
         $date = $this->dates->today();
 
-        return $this->mutate($doctor, $date, function (array &$pending) use ($doctor, $date, $actor): ?QueueEntry {
+        return $this->mutate($doctor, $date, function () use ($doctor, $date, $actor): ?QueueEntry {
             $next = $this->nextWaiting($doctor, $date);
             if ($next !== null) {
-                $this->markCalled($next, $actor, $pending);
+                $this->markCalled($next, $actor);
             }
 
             return $next;
@@ -120,8 +118,8 @@ final class QueueService
 
     public function call(QueueEntry $entry, User $actor): void
     {
-        $this->mutate($entry->doctor, $entry->queue_date, function (array &$pending) use ($entry, $actor): void {
-            $this->markCalled($entry, $actor, $pending);
+        $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
+            $this->markCalled($entry, $actor);
         }, $entry);
     }
 
@@ -147,13 +145,16 @@ final class QueueService
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
             $this->transition($entry, QueueStatus::SKIPPED, QueueAction::SKIPPED, $actor, ['skipped_at' => now()]);
+            PatientSkipped::dispatch($entry);
         }, $entry);
     }
 
     public function recall(QueueEntry $entry, User $actor): void
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
-            $this->transition($entry, QueueStatus::WAITING, QueueAction::RECALLED, $actor);
+            // Back in line, so they should hear "approaching" again when their turn nears.
+            $this->transition($entry, QueueStatus::WAITING, QueueAction::RECALLED, $actor, ['approaching_notified' => false]);
+            PatientRecalled::dispatch($entry);
             $afterCurrent = $entry->clinic->recall_placement === RecallPlacement::AFTER_CURRENT;
             $this->insertInLine($entry, $entry->doctor, $entry->queue_date, fn (array $line): int => $this->placer->recallIndex($line, $afterCurrent));
         }, $entry);
@@ -163,6 +164,7 @@ final class QueueService
     {
         $this->mutate($entry->doctor, $entry->queue_date, function () use ($entry, $actor): void {
             $this->transition($entry, QueueStatus::CANCELLED, QueueAction::CANCELLED, $actor);
+            PatientCancelled::dispatch($entry);
         }, $entry);
     }
 
@@ -187,7 +189,7 @@ final class QueueService
         $doctor->update(['is_available_today' => $available]);
     }
 
-    /** Cancels the line (waiting and called patients) left over at the end of a day. */
+    /** Cancels the line (waiting and called patients) left over at the end of a day. Patients are not messaged at midnight. */
     public function closeDay(CarbonInterface $date): int
     {
         return DB::transaction(function () use ($date): int {
@@ -206,51 +208,27 @@ final class QueueService
     /**
      * @template T
      *
-     * @param  \Closure(array<int, array{0: QueueEntry, 1: NotificationType}>): T  $change
+     * @param  \Closure(): T  $change
      * @return T
      */
     private function mutate(Doctor $doctor, CarbonInterface $date, \Closure $change, ?QueueEntry $entry = null): mixed
     {
-        $pending = [];
-
-        $result = DB::transaction(function () use ($doctor, $date, $change, $entry, &$pending) {
+        return DB::transaction(function () use ($doctor, $date, $change, $entry) {
             Doctor::whereKey($doctor->id)->lockForUpdate()->first();
             // The entry was loaded before the lock; another request may have changed it meanwhile.
             $entry?->refresh();
-            $result = $change($pending);
+            $result = $change();
 
-            foreach ($this->flagApproaching($doctor, $date) as $approaching) {
-                $pending[] = [$approaching, NotificationType::APPROACHING];
-            }
+            QueueMoved::dispatch($doctor->id, $date->toDateString());
 
             return $result;
         });
-
-        foreach ($pending as [$notified, $type]) {
-            $this->notify($notified, $type);
-        }
-
-        return $result;
     }
 
-    /** Notification problems are logged against the message; they never undo a queue change. */
-    private function notify(QueueEntry $entry, NotificationType $type): void
-    {
-        try {
-            $status = $this->reader->patientStatus($entry);
-            $body = $this->messages->build($entry, $type, $status['position'] ?? 0, $status['waitText']);
-            $this->notifications->queueUpdate($entry, $type, $body);
-        } catch (\Throwable $exception) {
-            report($exception);
-        }
-    }
-
-    /** @param array<int, array{0: QueueEntry, 1: NotificationType}> $pending */
-    private function markCalled(QueueEntry $entry, User $actor, array &$pending): void
+    private function markCalled(QueueEntry $entry, User $actor): void
     {
         $this->transition($entry, QueueStatus::CALLED, QueueAction::CALLED, $actor, ['called_at' => now()]);
-        // The dispatcher decides whether the patient is reachable (phone or browser push).
-        $pending[] = [$entry, NotificationType::CALLED];
+        PatientCalled::dispatch($entry);
     }
 
     private function nextWaiting(Doctor $doctor, CarbonInterface $date): ?QueueEntry
@@ -327,23 +305,5 @@ final class QueueService
     private function record(QueueEntry $entry, QueueAction $action, ?User $actor): void
     {
         $entry->events()->create(['action' => $action, 'user_id' => $actor?->id]);
-    }
-
-    /** @return list<QueueEntry> waiting patients newly within the clinic's notify threshold */
-    private function flagApproaching(Doctor $doctor, CarbonInterface $date): array
-    {
-        $threshold = $doctor->clinic->notify_threshold;
-        $flagged = [];
-
-        foreach (QueueEntry::queuedFor($doctor, $date)->take($threshold) as $entry) {
-            if ($entry->status !== QueueStatus::WAITING || $entry->approaching_notified) {
-                continue;
-            }
-
-            $entry->update(['approaching_notified' => true]);
-            $flagged[] = $entry;
-        }
-
-        return $flagged;
     }
 }

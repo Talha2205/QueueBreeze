@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\SmsSender;
 use App\Models\User;
+use App\Services\Sms\AndroidGatewaySmsSender;
+use App\Services\Sms\LogSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,7 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SmsSender::class, fn () => config('services.android_sms.driver') === 'android'
+            ? AndroidGatewaySmsSender::fromConfig()
+            : new LogSmsSender);
+        $this->app->bind(AndroidGatewaySmsSender::class, fn () => AndroidGatewaySmsSender::fromConfig());
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Notifications\OutboxMessage;
 use App\Services\Notifications\GatewayResolver;
 use App\Services\Notifications\NotificationGateway;
 use App\Services\Notifications\NotificationNotConfigured;
-use Illuminate\Http\Client\RequestException;
 
 abstract class GatewayChannel
 {
@@ -54,16 +53,6 @@ abstract class GatewayChannel
 
     private function describe(\Throwable $exception): string
     {
-        if ($exception instanceof RequestException) {
-            // Twilio explains the problem in JSON, e.g. {"code": 21608, "message": "...unverified number..."}.
-            $error = $exception->response->json();
-            $message = is_array($error) && isset($error['message'])
-                ? sprintf('Twilio error %s: %s', $error['code'] ?? $exception->response->status(), $error['message'])
-                : $exception->response->status().' '.$exception->response->body();
-        } else {
-            $message = $exception->getMessage();
-        }
-
-        return mb_substr($message, 0, 1000);
+        return mb_substr($exception->getMessage(), 0, 1000);
     }
 }

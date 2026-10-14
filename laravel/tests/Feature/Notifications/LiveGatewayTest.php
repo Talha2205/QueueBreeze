@@ -9,9 +9,6 @@ use App\Services\Notifications\LiveGateway;
 use App\Services\Notifications\LogGateway;
 use App\Services\Notifications\NotificationNotConfigured;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\Request;
-use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Facades\Http;
 use Kreait\Firebase\Contract\Messaging;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Mockery;
@@ -21,76 +18,11 @@ class LiveGatewayTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const TWILIO_URL = 'https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages.json';
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        config([
-            'services.twilio.sid' => 'ACtest',
-            'services.twilio.token' => 'secret',
-            'services.twilio.sms_from' => '+15005550006',
-            'services.twilio.whatsapp_from' => '+14155238886',
-            'firebase.projects.app.credentials' => null,
-        ]);
-    }
-
-    public function test_sms_posts_plain_numbers_to_twilio(): void
-    {
-        Http::fake([self::TWILIO_URL => Http::response(['sid' => 'SM123'], 201)]);
-
-        $id = app(LiveGateway::class)->sendSms('+923001234567', 'Token A001 confirmed.');
-
-        $this->assertSame('SM123', $id);
-        Http::assertSent(fn (Request $request) => $request->url() === self::TWILIO_URL
-            && $request['To'] === '+923001234567'
-            && $request['From'] === '+15005550006'
-            && $request['Body'] === 'Token A001 confirmed.'
-            && $request->hasHeader('Authorization', 'Basic '.base64_encode('ACtest:secret')));
-    }
-
-    public function test_whatsapp_uses_whatsapp_addresses_on_both_ends(): void
-    {
-        Http::fake([self::TWILIO_URL => Http::response(['sid' => 'SM456'], 201)]);
-
-        app(LiveGateway::class)->sendWhatsApp('+923001234567', 'Your turn is approaching.');
-
-        Http::assertSent(fn (Request $request) => $request['To'] === 'whatsapp:+923001234567'
-            && $request['From'] === 'whatsapp:+14155238886');
-    }
-
-    public function test_whatsapp_sender_already_prefixed_is_not_doubled(): void
-    {
-        config(['services.twilio.whatsapp_from' => 'whatsapp:+14155238886']);
-        Http::fake([self::TWILIO_URL => Http::response(['sid' => 'SM456'], 201)]);
-
-        app(LiveGateway::class)->sendWhatsApp('+923001234567', 'Hi');
-
-        Http::assertSent(fn (Request $request) => $request['From'] === 'whatsapp:+14155238886');
-    }
-
-    public function test_twilio_error_raises(): void
-    {
-        Http::fake([self::TWILIO_URL => Http::response(['message' => 'Invalid To number'], 400)]);
-
-        $this->expectException(RequestException::class);
-
-        app(LiveGateway::class)->sendSms('+923001234567', 'Hello');
-    }
-
-    public function test_missing_twilio_credentials_raise_not_configured(): void
-    {
-        config(['services.twilio.sid' => null]);
-        Http::fake();
-
-        $this->expectExceptionObject(new NotificationNotConfigured('Twilio is not set up: add TWILIO_SID, TWILIO_TOKEN and the sender numbers to .env'));
-
-        try {
-            app(LiveGateway::class)->sendSms('+923001234567', 'Hello');
-        } finally {
-            Http::assertNothingSent();
-        }
+        config(['firebase.projects.app.credentials' => null]);
     }
 
     public function test_push_without_firebase_credentials_raises_not_configured(): void

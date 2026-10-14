@@ -5,94 +5,70 @@ namespace App\Services\Notifications;
 use App\Enums\NotificationChannel;
 use App\Enums\NotificationStatus;
 use App\Enums\NotificationType;
+use App\Jobs\SendSmsJob;
 use App\Models\Clinic;
 use App\Models\NotificationLog;
 use App\Models\QueueEntry;
 use App\Models\User;
 use App\Notifications\OutboxMessage;
-use Illuminate\Support\Facades\Notification;
 
-/** Writes the delivery log rows for a message and hands them to the queued OutboxMessage. */
+/** Writes delivery log rows and hands them to the right sender: the SMS job, the push notification, or staff (WhatsApp). */
 final class NotificationDispatcher
 {
-    public function queueUpdate(QueueEntry $entry, NotificationType $type, string $body): void
+    public function push(QueueEntry $entry, NotificationType $type, string $body): void
     {
-        $channels = [];
-        if ($entry->patient_phone !== null && $entry->notification_channel !== null) {
-            $channels[] = $entry->notification_channel;
-        }
-        if ($entry->fcm_token !== null) {
-            $channels[] = NotificationChannel::PUSH;
-        }
-        if ($channels === []) {
-            return;
-        }
+        $log = $this->log($entry->clinic_id, NotificationChannel::PUSH, $type, $body, $entry, null, null, NotificationStatus::QUEUED);
 
-        $alreadyNotified = NotificationLog::where('queue_entry_id', $entry->id)
-            ->where('type', $type)
-            ->whereIn('status', [NotificationStatus::SENT, NotificationStatus::QUEUED])
-            ->exists();
-        if ($alreadyNotified) {
-            return;
-        }
-
-        $this->send($entry, $entry->clinic, $channels, $type, $body, $entry, null, null);
+        $entry->notify(new OutboxMessage([NotificationChannel::PUSH->value => $log->id]));
     }
 
-    public function manual(Clinic $clinic, User $sender, NotificationChannel $channel, string $body, ?QueueEntry $entry, ?string $phone): void
+    /**
+     * A message written by staff. WhatsApp is logged as sent by staff, since they send it themselves from the link.
+     */
+    public function manual(Clinic $clinic, User $sender, NotificationChannel $channel, string $body, ?QueueEntry $entry, ?string $phone): NotificationLog
     {
-        $notifiable = $entry ?? Notification::route('twilio', $phone);
+        $status = $channel === NotificationChannel::WHATSAPP ? NotificationStatus::SENT_MANUAL : NotificationStatus::QUEUED;
+        $log = $this->log($clinic->id, $channel, NotificationType::MANUAL, $body, $entry, $phone, $sender, $status);
 
-        $this->send($notifiable, $clinic, [$channel], NotificationType::MANUAL, $body, $entry, $phone, $sender);
+        $this->deliver($log);
+
+        return $log;
     }
 
-    public function resend(NotificationLog $log, User $sender): void
+    /** Sends a failed SMS or push again on the same log row, so its attempts keep counting. */
+    public function retry(NotificationLog $log): void
     {
-        $entry = $log->queueEntry;
-        $phone = $log->channel === NotificationChannel::PUSH ? null : ($entry?->patient_phone ?? $log->recipient);
-        $notifiable = $entry ?? Notification::route('twilio', $phone);
+        if ($log->status !== NotificationStatus::FAILED || $log->channel === NotificationChannel::WHATSAPP) {
+            throw new \LogicException('Only failed SMS and push messages can be retried.');
+        }
 
-        $this->send($notifiable, $log->clinic, [$log->channel], $log->type, $log->body, $entry, $phone, $sender);
+        $log->update(['status' => NotificationStatus::QUEUED]);
+        $this->deliver($log);
     }
 
-    /** @param list<NotificationChannel> $channels */
-    private function send(object $notifiable, Clinic $clinic, array $channels, NotificationType $type, string $body, ?QueueEntry $entry, ?string $phone, ?User $sender): void
+    private function deliver(NotificationLog $log): void
     {
-        $logIds = [];
-        foreach ($channels as $channel) {
-            $logIds[$channel->value] = NotificationLog::create([
-                'clinic_id' => $clinic->id,
-                'queue_entry_id' => $entry?->id,
-                'user_id' => $sender?->id,
-                'channel' => $channel,
-                'type' => $type,
-                'recipient' => $this->recipient($channel, $entry, $phone),
-                'body' => $body,
-                'status' => NotificationStatus::QUEUED,
-            ])->id;
-        }
-
-        // One notification per channel: with the sync queue a failing channel must not stop the others.
-        $failure = null;
-        foreach ($logIds as $channel => $logId) {
-            try {
-                $notifiable->notify(new OutboxMessage([$channel => $logId]));
-            } catch (\Throwable $exception) {
-                $failure ??= $exception;
-            }
-        }
-
-        if ($failure !== null) {
-            throw $failure;
-        }
+        match ($log->channel) {
+            NotificationChannel::SMS => SendSmsJob::dispatch($log->id),
+            NotificationChannel::PUSH => $log->queueEntry?->notify(new OutboxMessage([NotificationChannel::PUSH->value => $log->id])),
+            NotificationChannel::WHATSAPP => null,
+        };
     }
 
-    private function recipient(NotificationChannel $channel, ?QueueEntry $entry, ?string $phone): string
+    private function log(int $clinicId, NotificationChannel $channel, NotificationType $type, string $body, ?QueueEntry $entry, ?string $phone, ?User $sender, NotificationStatus $status): NotificationLog
     {
-        if ($channel === NotificationChannel::PUSH) {
-            return mb_substr((string) $entry?->fcm_token, 0, 8).'…';
-        }
-
-        return (string) ($phone ?? $entry?->patient_phone);
+        return NotificationLog::create([
+            'clinic_id' => $clinicId,
+            'queue_entry_id' => $entry?->id,
+            'user_id' => $sender?->id,
+            'channel' => $channel,
+            'type' => $type,
+            'recipient' => $channel === NotificationChannel::PUSH
+                ? mb_substr((string) $entry?->fcm_token, 0, 8).'…'
+                : (string) ($phone ?? $entry?->patient_phone),
+            'body' => $body,
+            'status' => $status,
+            'sent_at' => $status === NotificationStatus::SENT_MANUAL ? now() : null,
+        ]);
     }
 }

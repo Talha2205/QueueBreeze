@@ -5,15 +5,13 @@ namespace App\Notifications;
 use App\Enums\NotificationChannel;
 use App\Models\NotificationLog;
 use App\Notifications\Channels\FcmChannel;
-use App\Notifications\Channels\TwilioSmsChannel;
-use App\Notifications\Channels\TwilioWhatsAppChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 /**
- * Delivers notification_logs rows that were written up front as QUEUED.
- * Each channel sends its own row, so a queue retry updates that row instead of adding new ones.
+ * Delivers browser push for notification_logs rows that were written up front as QUEUED.
+ * (SMS goes through SendSmsJob; WhatsApp is sent by staff.) Each channel sends its own row, so a queue retry updates that row instead of adding new ones.
  */
 class OutboxMessage extends Notification implements ShouldQueue
 {
@@ -25,8 +23,6 @@ class OutboxMessage extends Notification implements ShouldQueue
     public array $backoff = [10, 60];
 
     private const CHANNEL_CLASSES = [
-        'SMS' => TwilioSmsChannel::class,
-        'WHATSAPP' => TwilioWhatsAppChannel::class,
         'PUSH' => FcmChannel::class,
     ];
 

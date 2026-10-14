@@ -166,8 +166,9 @@ class NotificationPageTest extends TestCase
 
         $this->actingAs($this->user)->post("/notifications/{$failed->id}/resend")->assertSessionHas('success');
 
-        $this->assertSame(2, NotificationLog::count());
-        $this->assertSame(NotificationStatus::SENT, NotificationLog::latest('id')->first()->status);
+        $this->assertSame(1, NotificationLog::count());
+        $this->assertSame(NotificationStatus::SENT, $failed->fresh()->status);
+        $this->assertSame(1, $failed->fresh()->attempts);
     }
 
     public function test_resend_only_applies_to_failed_logs(): void
