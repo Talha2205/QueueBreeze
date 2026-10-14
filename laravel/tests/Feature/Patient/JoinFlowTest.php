@@ -98,6 +98,22 @@ class JoinFlowTest extends TestCase
         $this->assertSame(0, QueueEntry::count());
     }
 
+    public function test_numbers_from_other_countries_are_accepted(): void
+    {
+        $this->submit(['phone' => '+44 7400 123456'])->assertRedirect();
+
+        $this->assertSame('+447400123456', QueueEntry::firstOrFail()->patient_phone);
+    }
+
+    public function test_local_numbers_use_the_clinic_country(): void
+    {
+        $this->doctor->clinic->update(['country' => 'GB']);
+
+        $this->submit(['phone' => '07400 123456'])->assertRedirect();
+
+        $this->assertSame('+447400123456', QueueEntry::firstOrFail()->patient_phone);
+    }
+
     public function test_push_is_not_a_join_channel(): void
     {
         $this->submit(['channel' => 'PUSH'])->assertSessionHasErrors('channel');

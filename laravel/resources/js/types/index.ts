@@ -2,7 +2,7 @@ import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
     user: User;
-    clinic: { id: number; name: string; slug: string } | null;
+    clinic: { id: number; name: string; slug: string; country: string } | null;
 }
 
 export interface Flash {
@@ -33,7 +33,16 @@ export interface SharedData {
     auth: Auth;
     flash: Flash;
     firebase: FirebaseWebConfig | null;
+    messaging: MessagingStatus | null;
     [key: string]: unknown;
+}
+
+/** Whether SMS and WhatsApp messages actually leave the app (see HandleInertiaRequests). */
+export interface MessagingStatus {
+    mode: 'log' | 'live';
+    twilio: boolean;
+    sms_from: boolean;
+    whatsapp_from: boolean;
 }
 
 export interface User {
@@ -78,6 +87,7 @@ export interface NotificationLogRow {
     recipient: string;
     body: string;
     provider_response: string | null;
+    logged_only: boolean;
     token_number: string | null;
     patient_name: string | null;
     sent_by: string | null;

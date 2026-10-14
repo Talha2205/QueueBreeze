@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\NotificationChannel;
 use App\Models\QueueEntry;
-use App\Support\PakistaniPhone;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -28,8 +28,8 @@ class SendNotificationRequest extends FormRequest
                 'nullable',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if ($this->input('recipient_type') === 'phone' && PakistaniPhone::normalize((string) $value) === null) {
-                        $fail('Enter a valid Pakistani mobile number, e.g. 0300 1234567.');
+                    if ($this->input('recipient_type') === 'phone' && Phone::normalize((string) $value, $this->user()->clinic->country) === null) {
+                        $fail('Enter a valid mobile number with its country code, e.g. +92 300 1234567.');
                     }
                 },
             ],
@@ -70,6 +70,6 @@ class SendNotificationRequest extends FormRequest
 
     public function phoneE164(): ?string
     {
-        return $this->input('recipient_type') === 'phone' ? PakistaniPhone::normalize((string) $this->input('phone')) : null;
+        return $this->input('recipient_type') === 'phone' ? Phone::normalize((string) $this->input('phone'), $this->user()->clinic->country) : null;
     }
 }

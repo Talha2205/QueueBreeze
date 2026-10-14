@@ -67,7 +67,7 @@ class JoinController extends Controller
         }
 
         return Inertia::render('patient/join-details', [
-            'doctor' => $doctor->only(['id', 'name', 'specialty']) + ['clinic_name' => $doctor->clinic->name],
+            'doctor' => $doctor->only(['id', 'name', 'specialty']) + ['clinic_name' => $doctor->clinic->name, 'country' => $doctor->clinic->country],
         ]);
     }
 

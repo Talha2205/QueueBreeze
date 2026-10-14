@@ -9,7 +9,7 @@ use App\Http\Requests\SendNotificationRequest;
 use App\Models\NotificationLog;
 use App\Models\QueueEntry;
 use App\Services\Notifications\NotificationDispatcher;
-use App\Support\PakistaniPhone;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -102,9 +102,11 @@ class NotificationController extends Controller
             'channel' => $log->channel->value,
             'type' => $log->type->value,
             'status' => $log->status->value,
-            'recipient' => str_starts_with($log->recipient, '+92') ? PakistaniPhone::mask($log->recipient) : $log->recipient,
+            'recipient' => str_starts_with($log->recipient, '+') ? Phone::mask($log->recipient) : $log->recipient,
             'body' => $log->body,
             'provider_response' => $log->provider_response,
+            // Log mode marks messages sent without contacting Twilio or Firebase.
+            'logged_only' => str_starts_with((string) $log->provider_response, 'log-'),
             'token_number' => $log->queueEntry?->token_number,
             'patient_name' => $log->queueEntry?->patient_name,
             'sent_by' => $log->user?->name,

@@ -43,7 +43,7 @@ final class LiveGateway implements NotificationGateway
         $sid = config('services.twilio.sid');
         $token = config('services.twilio.token');
         if (empty($sid) || empty($token) || $from === '' || $from === 'whatsapp:') {
-            throw new NotificationNotConfigured('Twilio not configured');
+            throw new NotificationNotConfigured('Twilio is not set up: add TWILIO_SID, TWILIO_TOKEN and the sender numbers to .env');
         }
 
         return (string) Http::asForm()

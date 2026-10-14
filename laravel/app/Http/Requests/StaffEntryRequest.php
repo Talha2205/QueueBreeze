@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\NotificationChannel;
-use App\Support\PakistaniPhone;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,8 +17,8 @@ class StaffEntryRequest extends FormRequest
                 'nullable',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (PakistaniPhone::normalize((string) $value) === null) {
-                        $fail('Enter a valid Pakistani mobile number, or leave it empty.');
+                    if (Phone::normalize((string) $value, $this->user()->clinic->country) === null) {
+                        $fail('Enter a valid mobile number with its country, or leave it empty.');
                     }
                 },
             ],
@@ -39,7 +39,7 @@ class StaffEntryRequest extends FormRequest
 
     public function phoneE164(): ?string
     {
-        return $this->filled('phone') ? PakistaniPhone::normalize((string) $this->input('phone')) : null;
+        return $this->filled('phone') ? Phone::normalize((string) $this->input('phone'), $this->user()->clinic->country) : null;
     }
 
     public function channel(): ?NotificationChannel

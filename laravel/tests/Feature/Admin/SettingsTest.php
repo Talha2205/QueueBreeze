@@ -20,6 +20,7 @@ class SettingsTest extends TestCase
             'name' => 'City Care Clinic',
             'address' => '12 Main Boulevard',
             'phone' => '+92 42 3500 0000',
+            'country' => 'PK',
             'notify_threshold' => 4,
             'priority_rule' => 'AFTER_N',
             'priority_after_n' => 2,

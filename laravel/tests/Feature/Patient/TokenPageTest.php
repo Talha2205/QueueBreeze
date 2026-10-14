@@ -34,7 +34,7 @@ class TokenPageTest extends TestCase
             ->where('entry.token_number', 'A002')
             ->where('entry.doctor_name', 'Dr. Ayesha Khan')
             ->where('entry.status', 'WAITING')
-            ->where('entry.phone_masked', '+92 3XX XXX X567')
+            ->where('entry.phone_masked', '+92 3XX XXXX567')
             ->where('entry.channel', 'WHATSAPP')
             ->where('entry.has_push', false)
             ->where('status.position', 2)

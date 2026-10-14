@@ -84,7 +84,7 @@ class LiveGatewayTest extends TestCase
         config(['services.twilio.sid' => null]);
         Http::fake();
 
-        $this->expectExceptionObject(new NotificationNotConfigured('Twilio not configured'));
+        $this->expectExceptionObject(new NotificationNotConfigured('Twilio is not set up: add TWILIO_SID, TWILIO_TOKEN and the sender numbers to .env'));
 
         try {
             app(LiveGateway::class)->sendSms('+923001234567', 'Hello');

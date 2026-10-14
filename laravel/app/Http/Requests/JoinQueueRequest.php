@@ -3,7 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Enums\NotificationChannel;
-use App\Support\PakistaniPhone;
+use App\Models\Doctor;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,8 +19,8 @@ class JoinQueueRequest extends FormRequest
                 'required',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (PakistaniPhone::normalize((string) $value) === null) {
-                        $fail('Enter a valid Pakistani mobile number, for example 3001234567.');
+                    if (Phone::normalize((string) $value, $this->region()) === null) {
+                        $fail('Enter a valid mobile number. Pick your country, then type the number.');
                     }
                 },
             ],
@@ -41,6 +42,12 @@ class JoinQueueRequest extends FormRequest
 
     public function phoneE164(): string
     {
-        return (string) PakistaniPhone::normalize((string) $this->input('phone'));
+        return (string) Phone::normalize((string) $this->input('phone'), $this->region());
+    }
+
+    /** The clinic's country, for numbers typed without a +country code. */
+    private function region(): string
+    {
+        return Doctor::with('clinic')->find($this->integer('doctor_id'))?->clinic->country ?? 'PK';
     }
 }

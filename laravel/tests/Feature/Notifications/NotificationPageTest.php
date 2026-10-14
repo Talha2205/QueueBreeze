@@ -58,7 +58,7 @@ class NotificationPageTest extends TestCase
         $this->actingAs($this->user)->get('/notifications')->assertInertia(fn (Assert $page) => $page
             ->component('notifications/index')
             ->has('logs.data', 1)
-            ->where('logs.data.0.recipient', '+92 3XX XXX X567'));
+            ->where('logs.data.0.recipient', '+92 3XX XXXX567'));
     }
 
     public function test_index_lists_todays_active_patients(): void

@@ -8,7 +8,7 @@ use App\Models\QueueEntry;
 use App\Services\QrSigner;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
-use App\Support\PakistaniPhone;
+use App\Support\Phone;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\RedirectResponse;
@@ -40,7 +40,7 @@ class TokenController extends Controller
                 'status_label' => $entry->status->label(),
                 'checked_in' => $entry->checked_in,
                 'queue_date' => $entry->queue_date->toDateString(),
-                'phone_masked' => $entry->patient_phone === null ? null : PakistaniPhone::mask($entry->patient_phone),
+                'phone_masked' => $entry->patient_phone === null ? null : Phone::mask($entry->patient_phone),
                 'channel' => $entry->notification_channel?->value,
                 'has_push' => $entry->fcm_token !== null,
             ],

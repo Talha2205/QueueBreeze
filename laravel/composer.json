@@ -11,6 +11,8 @@
     "require": {
         "php": "^8.2",
         "endroid/qr-code": "^6.1",
+        "giggsey/libphonenumber-for-php": "*",
+        "giggsey/libphonenumber-for-php-lite": "^9.0",
         "inertiajs/inertia-laravel": "^2.0",
         "kreait/laravel-firebase": "^7.2",
         "laravel/framework": "^12.0",

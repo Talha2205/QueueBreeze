@@ -54,9 +54,15 @@ abstract class GatewayChannel
 
     private function describe(\Throwable $exception): string
     {
-        $message = $exception instanceof RequestException
-            ? $exception->response->status().' '.$exception->response->body()
-            : $exception->getMessage();
+        if ($exception instanceof RequestException) {
+            // Twilio explains the problem in JSON, e.g. {"code": 21608, "message": "...unverified number..."}.
+            $error = $exception->response->json();
+            $message = is_array($error) && isset($error['message'])
+                ? sprintf('Twilio error %s: %s', $error['code'] ?? $exception->response->status(), $error['message'])
+                : $exception->response->status().' '.$exception->response->body();
+        } else {
+            $message = $exception->getMessage();
+        }
 
         return mb_substr($message, 0, 1000);
     }

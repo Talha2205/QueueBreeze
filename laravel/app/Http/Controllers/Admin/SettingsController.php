@@ -19,7 +19,7 @@ class SettingsController extends Controller
     {
         return Inertia::render('admin/settings', [
             'clinic' => $request->user()->clinic->only([
-                'name', 'address', 'phone', 'notify_threshold', 'priority_rule', 'priority_after_n',
+                'name', 'address', 'phone', 'country', 'notify_threshold', 'priority_rule', 'priority_after_n',
                 'recall_placement', 'prefer_checked_in', 'wait_range_buffer_percent', 'notification_mode',
             ]),
             'options' => [

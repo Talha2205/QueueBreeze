@@ -23,6 +23,7 @@ class RegistrationTest extends TestCase
     {
         $response = $this->post('/register', [
             'clinic_name' => 'Sunrise Family Clinic',
+            'country' => 'GB',
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
@@ -36,6 +37,7 @@ class RegistrationTest extends TestCase
         $this->assertSame(UserRole::ADMIN, $user->role);
         $this->assertSame('Sunrise Family Clinic', $user->clinic->name);
         $this->assertSame('sunrise-family-clinic', $user->clinic->slug);
+        $this->assertSame('GB', $user->clinic->country);
     }
 
     public function test_clinic_slug_is_made_unique()
@@ -44,6 +46,7 @@ class RegistrationTest extends TestCase
 
         $this->post('/register', [
             'clinic_name' => 'Sunrise',
+            'country' => 'PK',
             'name' => 'Second Owner',
             'email' => 'second@example.com',
             'password' => 'password',
@@ -65,5 +68,19 @@ class RegistrationTest extends TestCase
         $response->assertSessionHasErrors('clinic_name');
         $this->assertGuest();
         $this->assertSame(0, Clinic::count());
+    }
+
+    public function test_country_must_be_a_real_one()
+    {
+        $this->post('/register', [
+            'clinic_name' => 'Sunrise',
+            'country' => 'XX',
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('country');
+
+        $this->assertGuest();
     }
 }

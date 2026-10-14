@@ -8,7 +8,7 @@ use App\Models\Doctor;
 use App\Services\Queue\QueueDateProvider;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
-use App\Support\PakistaniPhone;
+use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,7 +34,7 @@ class DoctorQueueController extends Controller
             'position' => $row['position'],
             'token_number' => $row['entry']->token_number,
             'patient_name' => $row['entry']->patient_name,
-            'phone' => $row['entry']->patient_phone === null ? null : PakistaniPhone::format($row['entry']->patient_phone),
+            'phone' => $row['entry']->patient_phone === null ? null : Phone::format($row['entry']->patient_phone),
             'status' => $row['entry']->status->value,
             'source' => $row['entry']->source->value,
             'is_priority' => $row['entry']->is_priority,

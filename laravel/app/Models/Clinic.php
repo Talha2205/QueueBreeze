@@ -21,6 +21,7 @@ class Clinic extends Model
         'slug',
         'address',
         'phone',
+        'country',
         'is_active',
         'notify_threshold',
         'priority_rule',
@@ -33,6 +34,7 @@ class Clinic extends Model
 
     protected $attributes = [
         'is_active' => true,
+        'country' => 'PK',
         'notify_threshold' => 3,
         'priority_rule' => 'NEXT_IN_LINE',
         'priority_after_n' => 3,
