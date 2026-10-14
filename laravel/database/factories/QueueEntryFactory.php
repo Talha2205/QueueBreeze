@@ -19,8 +19,8 @@ class QueueEntryFactory extends Factory
         return [
             'doctor_id' => Doctor::factory(),
             'clinic_id' => fn (array $attributes) => Doctor::find($attributes['doctor_id'])->clinic_id,
-            'token_number' => fn (array $attributes) => Doctor::find($attributes['doctor_id'])->token_prefix.sprintf('%03d', $attributes['sequence']),
             'sequence' => fn (array $attributes) => (int) QueueEntry::where('doctor_id', $attributes['doctor_id'])->max('sequence') + 1,
+            'token_number' => fn (array $attributes) => Doctor::find($attributes['doctor_id'])->token_prefix.sprintf('%03d', $attributes['sequence']),
             'sort_order' => fn (array $attributes) => $attributes['sequence'],
             'queue_date' => today(),
             'patient_name' => fake()->name(),
