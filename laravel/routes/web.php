@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -19,9 +20,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('notifications', [NotificationController::class, 'store'])->middleware('throttle:notifications')->name('notifications.store');
     Route::post('notifications/{log}/resend', [NotificationController::class, 'resend'])->middleware('throttle:notifications')->name('notifications.resend');
 
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('doctors/{doctor}/availability', [DashboardController::class, 'toggleAvailability'])->name('doctors.availability');
 });
 
 require __DIR__.'/settings.php';
