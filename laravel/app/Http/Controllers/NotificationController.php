@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\NotificationChannel;
 use App\Enums\NotificationStatus;
 use App\Enums\QueueStatus;
 use App\Http\Controllers\Concerns\ScopesToClinic;
@@ -9,6 +10,7 @@ use App\Http\Requests\SendNotificationRequest;
 use App\Models\NotificationLog;
 use App\Models\QueueEntry;
 use App\Services\Notifications\NotificationDispatcher;
+use App\Services\Notifications\WhatsAppLinkBuilder;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +21,10 @@ class NotificationController extends Controller
 {
     use ScopesToClinic;
 
-    public function __construct(private readonly NotificationDispatcher $dispatcher) {}
+    public function __construct(
+        private readonly NotificationDispatcher $dispatcher,
+        private readonly WhatsAppLinkBuilder $whatsApp,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -65,11 +70,18 @@ class NotificationController extends Controller
         $user = $request->user();
 
         try {
-            $this->dispatcher->manual($user->clinic, $user, $request->channel(), $request->string('body')->trim(), $request->entry(), $request->phoneE164());
+            $log = $this->dispatcher->manual($user->clinic, $user, $request->channel(), $request->string('body')->trim(), $request->entry(), $request->phoneE164());
         } catch (\Throwable $exception) {
             report($exception);
 
             return back()->with('error', 'The message could not be sent. It is logged as failed and can be resent.');
+        }
+
+        if ($log->channel === NotificationChannel::WHATSAPP) {
+            // Staff send it from the clinic's own WhatsApp; the page shows this link to open.
+            return back()
+                ->with('success', 'WhatsApp message ready. Open WhatsApp and press Send.')
+                ->with('whatsapp', $this->whatsApp->forClinic($user->clinic, $log->recipient, $log->body));
         }
 
         return back()->with('success', $request->channel()->label().' message queued for delivery.');
@@ -79,8 +91,8 @@ class NotificationController extends Controller
     {
         $this->authorizeClinic($log);
 
-        if ($log->status !== NotificationStatus::FAILED) {
-            return back()->with('error', 'Only failed messages can be resent.');
+        if ($log->status !== NotificationStatus::FAILED || $log->channel === NotificationChannel::WHATSAPP) {
+            return back()->with('error', 'Only failed SMS and push messages can be retried.');
         }
 
         try {
@@ -88,10 +100,10 @@ class NotificationController extends Controller
         } catch (\Throwable $exception) {
             report($exception);
 
-            return back()->with('error', 'Resending failed again. Check the provider response for details.');
+            return back()->with('error', 'Retrying failed again. Check the provider response for details.');
         }
 
-        return back()->with('success', 'Message resent.');
+        return back()->with('success', 'Message sent again.');
     }
 
     /** @return array<string, mixed> */
@@ -101,11 +113,12 @@ class NotificationController extends Controller
             'id' => $log->id,
             'channel' => $log->channel->value,
             'type' => $log->type->value,
+            'attempts' => $log->attempts,
             'status' => $log->status->value,
             'recipient' => str_starts_with($log->recipient, '+') ? Phone::mask($log->recipient) : $log->recipient,
             'body' => $log->body,
             'provider_response' => $log->provider_response,
-            // Log mode marks messages sent without contacting Twilio or Firebase.
+            // The log drivers mark messages sent without contacting the SMS gateway or Firebase.
             'logged_only' => str_starts_with((string) $log->provider_response, 'log-'),
             'token_number' => $log->queueEntry?->token_number,
             'patient_name' => $log->queueEntry?->patient_name,

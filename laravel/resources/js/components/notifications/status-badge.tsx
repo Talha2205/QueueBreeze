@@ -6,9 +6,19 @@ const STYLES: Record<NotificationStatus, string> = {
     QUEUED: 'border-token/40 bg-token-soft text-token-foreground dark:text-token',
     SENT: 'border-success/30 bg-success-soft text-success',
     FAILED: 'border-destructive/30 bg-destructive/10 text-destructive',
+    PENDING_MANUAL: 'border-token/40 bg-token-soft text-token-foreground dark:text-token',
+    SENT_MANUAL: 'border-success/30 bg-success-soft text-success',
+    DISMISSED: 'border-border bg-muted text-muted-foreground',
 };
 
-const LABELS: Record<NotificationStatus, string> = { QUEUED: 'Queued', SENT: 'Sent', FAILED: 'Failed' };
+export const NOTIFICATION_STATUS_LABELS: Record<NotificationStatus, string> = {
+    QUEUED: 'Queued',
+    SENT: 'Sent',
+    FAILED: 'Failed',
+    PENDING_MANUAL: 'To send',
+    SENT_MANUAL: 'Sent by staff',
+    DISMISSED: 'Dismissed',
+};
 
 interface NotificationStatusBadgeProps {
     status: NotificationStatus;
@@ -20,7 +30,11 @@ interface NotificationStatusBadgeProps {
 export function NotificationStatusBadge({ status, title, loggedOnly = false }: NotificationStatusBadgeProps) {
     if (status === 'SENT' && loggedOnly) {
         return (
-            <Badge variant="outline" className="border-border bg-muted text-muted-foreground border-dashed font-medium" title="Log mode: recorded, not sent to the phone">
+            <Badge
+                variant="outline"
+                className="border-border bg-muted text-muted-foreground border-dashed font-medium"
+                title="Log driver: recorded, not sent to the phone"
+            >
                 Logged only
             </Badge>
         );
@@ -29,7 +43,7 @@ export function NotificationStatusBadge({ status, title, loggedOnly = false }: N
     return (
         <Badge variant="outline" className={cn('gap-1.5', STYLES[status])} title={title ?? undefined}>
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {LABELS[status]}
+            {NOTIFICATION_STATUS_LABELS[status]}
         </Badge>
     );
 }

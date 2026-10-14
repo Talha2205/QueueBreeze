@@ -1,12 +1,12 @@
 import { ChannelBadge } from '@/components/notifications/channel-badge';
-import { NotificationStatusBadge } from '@/components/notifications/status-badge';
+import { NOTIFICATION_STATUS_LABELS, NotificationStatusBadge } from '@/components/notifications/status-badge';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { type NotificationLogRow, type Paginated } from '@/types';
+import { NOTIFICATION_TYPE_LABELS, type NotificationLogRow, type NotificationStatus, type Paginated } from '@/types';
 import { router } from '@inertiajs/react';
 import { Inbox, RotateCw } from 'lucide-react';
 import { useState } from 'react';
@@ -16,13 +16,6 @@ export interface HistoryFilters {
     status?: string;
     date?: string;
 }
-
-const TYPE_LABELS: Record<NotificationLogRow['type'], string> = {
-    JOINED: 'Joined',
-    APPROACHING: 'Approaching',
-    CALLED: 'Called',
-    MANUAL: 'Manual',
-};
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -34,7 +27,11 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
 
     const [resending, setResending] = useState<number | null>(null);
     const resend = (id: number) =>
-        router.post(route('notifications.resend', id), {}, { preserveScroll: true, onStart: () => setResending(id), onFinish: () => setResending(null) });
+        router.post(
+            route('notifications.resend', id),
+            {},
+            { preserveScroll: true, onStart: () => setResending(id), onFinish: () => setResending(null) },
+        );
 
     return (
         <Card className="gap-0 overflow-hidden">
@@ -42,7 +39,8 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                 <div className="space-y-1.5">
                     <CardTitle>Delivery history</CardTitle>
                     <CardDescription>
-                        <span className="text-foreground font-medium tabular-nums">{logs.total}</span> message{logs.total === 1 ? '' : 's'} · statuses refresh automatically
+                        <span className="text-foreground font-medium tabular-nums">{logs.total}</span> message{logs.total === 1 ? '' : 's'} · statuses
+                        refresh automatically
                     </CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -58,17 +56,25 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                         </SelectContent>
                     </Select>
                     <Select value={filters.status ?? 'all'} onValueChange={(v) => applyFilter('status', v)}>
-                        <SelectTrigger className="w-36" aria-label="Filter by status">
+                        <SelectTrigger className="w-40" aria-label="Filter by status">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">All statuses</SelectItem>
-                            <SelectItem value="QUEUED">Queued</SelectItem>
-                            <SelectItem value="SENT">Sent</SelectItem>
-                            <SelectItem value="FAILED">Failed</SelectItem>
+                            {(Object.keys(NOTIFICATION_STATUS_LABELS) as NotificationStatus[]).map((status) => (
+                                <SelectItem key={status} value={status}>
+                                    {NOTIFICATION_STATUS_LABELS[status]}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
-                    <Input type="date" className="w-40" aria-label="Filter by date" value={filters.date ?? ''} onChange={(e) => applyFilter('date', e.target.value || 'all')} />
+                    <Input
+                        type="date"
+                        className="w-40"
+                        aria-label="Filter by date"
+                        value={filters.date ?? ''}
+                        onChange={(e) => applyFilter('date', e.target.value || 'all')}
+                    />
                 </div>
             </CardHeader>
             <CardContent className="p-0">
@@ -79,7 +85,9 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                         </div>
                         <div>
                             <p className="font-medium">No messages match these filters yet</p>
-                            <p className="text-muted-foreground mt-1 text-sm">Messages appear here as patients join, get close to their turn, or are called.</p>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                                Messages appear here as patients join, get close to their turn, or are called.
+                            </p>
                         </div>
                     </div>
                 ) : (
@@ -97,7 +105,9 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                         <TableBody>
                             {logs.data.map((log) => (
                                 <TableRow key={log.id}>
-                                    <TableCell className="text-muted-foreground whitespace-nowrap tabular-nums">{timeFormat.format(new Date(log.created_at))}</TableCell>
+                                    <TableCell className="text-muted-foreground whitespace-nowrap tabular-nums">
+                                        {timeFormat.format(new Date(log.created_at))}
+                                    </TableCell>
                                     <TableCell>
                                         <ChannelBadge channel={log.channel} />
                                     </TableCell>
@@ -117,8 +127,9 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                                             {log.body}
                                         </p>
                                         <p className="text-muted-foreground mt-0.5 text-xs">
-                                            {TYPE_LABELS[log.type]}
+                                            {NOTIFICATION_TYPE_LABELS[log.type]}
                                             {log.sent_by ? ` · by ${log.sent_by}` : ''}
+                                            {log.attempts > 1 ? ` · ${log.attempts} attempts` : ''}
                                         </p>
                                     </TableCell>
                                     <TableCell>
@@ -130,10 +141,10 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        {log.status === 'FAILED' && (
+                                        {log.status === 'FAILED' && log.channel !== 'WHATSAPP' && (
                                             <Button size="sm" variant="outline" disabled={resending !== null} onClick={() => resend(log.id)}>
                                                 <RotateCw className="size-3.5" />
-                                                Resend
+                                                Retry
                                             </Button>
                                         )}
                                     </TableCell>

@@ -107,11 +107,28 @@ class NotificationPageTest extends TestCase
             'queue_entry_id' => $entry->id,
             'channel' => 'WHATSAPP',
             'body' => 'Doctor is running 15 minutes late.',
-        ])->assertSessionHasNoErrors();
+        ])->assertSessionHasNoErrors()
+            ->assertSessionHas('whatsapp', 'https://wa.me/923007654321?text='.rawurlencode('Doctor is running 15 minutes late.'));
 
         $log = NotificationLog::sole();
         $this->assertSame($entry->id, $log->queue_entry_id);
         $this->assertSame(NotificationChannel::WHATSAPP, $log->channel);
+        $this->assertSame(NotificationStatus::SENT_MANUAL, $log->status);
+    }
+
+    public function test_whatsapp_link_is_shared_with_the_page(): void
+    {
+        $this->actingAs($this->user)->withSession(['whatsapp' => 'https://wa.me/923001234567?text=Hi'])->get('/notifications')
+            ->assertInertia(fn (Assert $page) => $page->where('flash.whatsapp', 'https://wa.me/923001234567?text=Hi'));
+    }
+
+    public function test_failed_whatsapp_cannot_be_retried(): void
+    {
+        $failed = $this->log($this->user->clinic, ['status' => NotificationStatus::FAILED, 'channel' => NotificationChannel::WHATSAPP]);
+
+        $this->actingAs($this->user)->post("/notifications/{$failed->id}/resend")->assertSessionHas('error');
+
+        $this->assertSame(NotificationStatus::FAILED, $failed->fresh()->status);
     }
 
     public function test_invalid_phone_is_rejected(): void

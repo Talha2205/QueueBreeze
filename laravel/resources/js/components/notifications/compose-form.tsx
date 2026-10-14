@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import { channelIcon, channelLabel } from '@/components/notifications/channel-badge';
+import { WhatsAppButton } from '@/components/notifications/whatsapp-button';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,7 +38,7 @@ const SEGMENT =
     'h-9 flex-1 rounded-md border-transparent hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm';
 
 export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, flash } = usePage<SharedData>().props;
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm<ComposeForm>({
         recipient_type: patients.length > 0 ? 'entry' : 'phone',
         queue_entry_id: '',
@@ -87,7 +88,13 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                 <form onSubmit={submit} className="grid gap-5">
                     <div className="grid gap-2">
                         <Label>Recipient</Label>
-                        <ToggleGroup type="single" variant="outline" value={data.recipient_type} onValueChange={chooseRecipientType} className="bg-muted/60 w-full rounded-lg p-1">
+                        <ToggleGroup
+                            type="single"
+                            variant="outline"
+                            value={data.recipient_type}
+                            onValueChange={chooseRecipientType}
+                            className="bg-muted/60 w-full rounded-lg p-1"
+                        >
                             <ToggleGroupItem value="entry" className={SEGMENT} disabled={patients.length === 0}>
                                 <ListOrdered />
                                 Patient in queue
@@ -120,7 +127,12 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                     ) : (
                         <div className="grid gap-2">
                             <Label htmlFor="phone">Mobile number</Label>
-                            <PhoneInput id="phone" defaultCountry={auth.clinic?.country} onChange={(phone) => setData('phone', phone)} aria-invalid={!!errors.phone} />
+                            <PhoneInput
+                                id="phone"
+                                defaultCountry={auth.clinic?.country}
+                                onChange={(phone) => setData('phone', phone)}
+                                aria-invalid={!!errors.phone}
+                            />
                             <InputError message={errors.phone} />
                         </div>
                     )}
@@ -140,9 +152,13 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                                     <ToggleGroupItem
                                         key={channel}
                                         value={channel}
-                                        className="data-[state=on]:border-primary h-11 rounded-lg data-[state=on]:ring-1 data-[state=on]:ring-primary"
+                                        className="data-[state=on]:border-primary data-[state=on]:ring-primary h-11 rounded-lg data-[state=on]:ring-1"
                                         disabled={channel === 'PUSH' ? !pushAvailable : !textAvailable}
-                                        title={channel === 'PUSH' && !pushAvailable ? 'Only for patients who enabled push on their token page' : undefined}
+                                        title={
+                                            channel === 'PUSH' && !pushAvailable
+                                                ? 'Only for patients who enabled push on their token page'
+                                                : undefined
+                                        }
                                     >
                                         <Icon />
                                         {channelLabel(channel)}
@@ -171,10 +187,19 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         <InputError message={errors.body} />
                     </div>
 
+                    {flash.whatsapp && (
+                        <div className="border-success/30 bg-success-soft flex flex-col gap-3 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-success font-medium">WhatsApp message ready. Open it and press Send.</p>
+                            <WhatsAppButton href={flash.whatsapp} size="sm">
+                                Open WhatsApp
+                            </WhatsAppButton>
+                        </div>
+                    )}
+
                     <div className="flex justify-end border-t pt-5">
                         <Button type="submit" disabled={processing} className="w-full sm:w-auto">
                             {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
-                            Send {channelLabel(data.channel)}
+                            {data.channel === 'WHATSAPP' ? 'Prepare WhatsApp message' : `Send ${channelLabel(data.channel)}`}
                         </Button>
                     </div>
                 </form>

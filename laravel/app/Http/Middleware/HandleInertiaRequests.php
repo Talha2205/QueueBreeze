@@ -51,14 +51,15 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                'whatsapp' => fn () => $request->session()->get('whatsapp'),
             ],
         ]);
     }
 
     /**
-     * Whether SMS/WhatsApp can actually reach patients, so staff aren't left wondering why nothing arrives.
+     * Whether SMS actually reaches patients, so staff aren't left wondering why nothing arrives.
      *
-     * @return array{mode: string, twilio: bool, sms_from: bool, whatsapp_from: bool}|null
+     * @return array{sms_driver: string, sms_url: bool, push_mode: string}|null
      */
     private function messagingStatus(Request $request): ?array
     {
@@ -68,10 +69,9 @@ class HandleInertiaRequests extends Middleware
         }
 
         return [
-            'mode' => $clinic->notification_mode->value,
-            'twilio' => filled(config('services.twilio.sid')) && filled(config('services.twilio.token')),
-            'sms_from' => filled(config('services.twilio.sms_from')),
-            'whatsapp_from' => filled(config('services.twilio.whatsapp_from')),
+            'sms_driver' => config('services.android_sms.driver') === 'android' ? 'android' : 'log',
+            'sms_url' => filled(config('services.android_sms.url')),
+            'push_mode' => $clinic->notification_mode->value,
         ];
     }
 

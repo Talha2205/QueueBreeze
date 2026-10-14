@@ -15,6 +15,7 @@ use App\Http\Controllers\Staff\PriorityController;
 use App\Http\Controllers\Staff\QueueEntryActionController;
 use App\Http\Controllers\Staff\TokenSlipController;
 use App\Http\Controllers\Staff\WalkInController;
+use App\Http\Controllers\Staff\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -46,6 +47,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications', [NotificationController::class, 'store'])->middleware('throttle:notifications')->name('notifications.store');
     Route::post('notifications/{log}/resend', [NotificationController::class, 'resend'])->middleware('throttle:notifications')->name('notifications.resend');
+    Route::post('notifications/{log}/mark-sent', [WhatsAppController::class, 'markSent'])->name('notifications.mark-sent');
+    Route::post('notifications/{log}/dismiss', [WhatsAppController::class, 'dismiss'])->name('notifications.dismiss');
+    Route::get('entries/{entry}/whatsapp', [WhatsAppController::class, 'links'])->name('entries.whatsapp');
+    Route::post('entries/{entry}/whatsapp', [WhatsAppController::class, 'logManual'])->name('entries.whatsapp.log');
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('doctors/{doctor}/availability', [DashboardController::class, 'toggleAvailability'])->name('doctors.availability');

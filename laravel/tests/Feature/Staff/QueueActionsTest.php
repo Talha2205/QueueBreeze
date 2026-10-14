@@ -45,7 +45,7 @@ class QueueActionsTest extends TestCase
             ->has('rows', 1)
             ->where('rows.0.token_number', 'A001')
             ->where('rows.0.position', 1)
-            ->where('rows.0.phone', '+92 300 0000001'));
+            ->where('rows.0.phone', '+92 3XX XXXX001'));
     }
 
     public function test_call_next(): void

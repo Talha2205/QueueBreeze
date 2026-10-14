@@ -1,3 +1,4 @@
+import { WhatsAppMenu } from '@/components/notifications/whatsapp-menu';
 import { QueueStatusBadge } from '@/components/queue/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,9 @@ export interface QueueRow {
     position: number | null;
     token_number: string;
     patient_name: string;
+    /** Masked, e.g. "+92 3XX XXXX567". */
     phone: string | null;
+    has_phone: boolean;
     status: QueueStatus;
     source: 'ONLINE' | 'WALK_IN';
     is_priority: boolean;
@@ -80,12 +83,16 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-medium">{row.patient_name}</span>
                                 {row.is_priority && (
-                                    <Badge variant="outline" className="bg-destructive/10 text-destructive gap-1 border-transparent font-medium" title={row.priority_reason ?? undefined}>
+                                    <Badge
+                                        variant="outline"
+                                        className="bg-destructive/10 text-destructive gap-1 border-transparent font-medium"
+                                        title={row.priority_reason ?? undefined}
+                                    >
                                         <Star className="size-3" /> Priority
                                     </Badge>
                                 )}
                                 {row.checked_in && (
-                                    <span className="inline-flex items-center gap-1 text-success text-xs font-medium">
+                                    <span className="text-success inline-flex items-center gap-1 text-xs font-medium">
                                         <CheckCircle2 className="size-3.5" /> Checked in
                                     </span>
                                 )}
@@ -100,7 +107,13 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                         <TableCell>
                             <div className="flex flex-wrap justify-end gap-1.5">
                                 {(ACTIONS[row.status] ?? []).map(({ action, label, primary }) => (
-                                    <Button key={action} size="sm" variant={primary ? 'default' : 'outline'} disabled={busy} onClick={() => act(row, action)}>
+                                    <Button
+                                        key={action}
+                                        size="sm"
+                                        variant={primary ? 'default' : 'outline'}
+                                        disabled={busy}
+                                        onClick={() => act(row, action)}
+                                    >
                                         {label}
                                     </Button>
                                 ))}
@@ -114,6 +127,7 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                                         <Link href={`/entries/${row.id}/priority`}>Priority</Link>
                                     </Button>
                                 )}
+                                {row.has_phone && <WhatsAppMenu entryId={row.id} token={row.token_number} />}
                                 <Button size="sm" variant="ghost" asChild title="Token slip">
                                     <Link href={`/entries/${row.id}/slip`}>
                                         <Printer className="size-4" />

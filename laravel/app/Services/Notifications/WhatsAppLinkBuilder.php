@@ -2,6 +2,7 @@
 
 namespace App\Services\Notifications;
 
+use App\Models\Clinic;
 use App\Support\Phone;
 
 /** Click-to-send links: WhatsApp opens with the message typed in, and staff press Send from the clinic's own account. */
@@ -15,5 +16,11 @@ final class WhatsAppLinkBuilder
         return $desktop
             ? 'whatsapp://send?phone='.$digits.'&text='.rawurlencode($message)
             : 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
+    }
+
+    /** Uses the clinic's choice between WhatsApp Web (wa.me) and the desktop app. */
+    public function forClinic(Clinic $clinic, string $phone, string $message): string
+    {
+        return $this->build($phone, $message, $clinic->whatsapp_desktop);
     }
 }

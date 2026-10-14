@@ -1,11 +1,7 @@
+import { xsrfToken } from '@/lib/xsrf';
 import { type FirebaseWebConfig } from '@/types';
 
 export const pushSupported = () => typeof window !== 'undefined' && 'Notification' in window && 'serviceWorker' in navigator;
-
-function xsrfToken(): string {
-    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-    return match ? decodeURIComponent(match[1]) : '';
-}
 
 /**
  * Asks for notification permission, registers the FCM service worker, and saves this browser's
