@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\NotificationChannel;
 use App\Enums\QueueSource;
 use App\Enums\QueueStatus;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,7 +64,6 @@ class QueueEntry extends Model
     protected function casts(): array
     {
         return [
-            'queue_date' => 'immutable_date',
             'notification_channel' => NotificationChannel::class,
             'source' => QueueSource::class,
             'status' => QueueStatus::class,
@@ -78,6 +79,15 @@ class QueueEntry extends Model
             'completed_at' => 'immutable_datetime',
             'skipped_at' => 'immutable_datetime',
         ];
+    }
+
+    /** Stored as a plain Y-m-d string so equality lookups behave the same on SQLite and MySQL. */
+    protected function queueDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => null === $value ? null : CarbonImmutable::parse($value)->startOfDay(),
+            set: fn (mixed $value) => CarbonImmutable::parse($value)->toDateString(),
+        );
     }
 
     public function routeNotificationForTwilio(): ?string
