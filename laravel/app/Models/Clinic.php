@@ -30,6 +30,7 @@ class Clinic extends Model
         'prefer_checked_in',
         'wait_range_buffer_percent',
         'notification_mode',
+        'whatsapp_desktop',
     ];
 
     protected $attributes = [
@@ -42,6 +43,7 @@ class Clinic extends Model
         'prefer_checked_in' => true,
         'wait_range_buffer_percent' => 25,
         'notification_mode' => 'log',
+        'whatsapp_desktop' => false,
     ];
 
     protected function casts(): array
@@ -55,7 +57,13 @@ class Clinic extends Model
             'prefer_checked_in' => 'boolean',
             'wait_range_buffer_percent' => 'integer',
             'notification_mode' => NotificationMode::class,
+            'whatsapp_desktop' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(fn (Clinic $clinic) => MessageTemplate::createDefaultsFor($clinic));
     }
 
     /** Builds a slug from the name that no other clinic uses yet. */
@@ -88,6 +96,12 @@ class Clinic extends Model
     public function queueEntries(): HasMany
     {
         return $this->hasMany(QueueEntry::class);
+    }
+
+    /** @return HasMany<MessageTemplate, $this> */
+    public function messageTemplates(): HasMany
+    {
+        return $this->hasMany(MessageTemplate::class);
     }
 
     /** @return HasMany<NotificationLog, $this> */

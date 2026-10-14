@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class NotificationLog extends Model
 {
+    protected $attributes = ['attempts' => 0];
+
     protected $fillable = [
         'clinic_id',
         'queue_entry_id',
@@ -19,6 +21,7 @@ class NotificationLog extends Model
         'recipient',
         'body',
         'status',
+        'attempts',
         'provider_response',
         'sent_at',
     ];
@@ -29,6 +32,7 @@ class NotificationLog extends Model
             'channel' => NotificationChannel::class,
             'type' => NotificationType::class,
             'status' => NotificationStatus::class,
+            'attempts' => 'integer',
             'sent_at' => 'immutable_datetime',
         ];
     }

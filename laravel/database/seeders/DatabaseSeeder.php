@@ -29,6 +29,9 @@ class DatabaseSeeder extends Seeder
             'phone' => '+92 42 3500 0000',
         ]);
 
+        // Clinics get their templates when created; the seeder also backfills any older ones.
+        $this->call(MessageTemplateSeeder::class);
+
         $general = $this->doctor($clinic, 'Dr. Ayesha Khan', 'General Physician', 'A', 10);
         $children = $this->doctor($clinic, 'Dr. Bilal Ahmed', 'Pediatrics', 'B', 15);
         $this->doctor($clinic, 'Dr. Sana Malik', 'Dermatology', 'C', 12)->update(['is_available_today' => false]);
