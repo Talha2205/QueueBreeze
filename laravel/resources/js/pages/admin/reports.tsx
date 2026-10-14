@@ -36,7 +36,7 @@ export default function Reports({ date, summary, byDoctor, notifications }: Prop
     return (
         <AppLayout breadcrumbs={[{ title: 'Reports', href: '/admin/reports' }]}>
             <Head title="Reports" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight">Daily report</h1>
                     <div className="grid gap-1.5">

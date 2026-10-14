@@ -1,17 +1,34 @@
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { type NotificationStatus } from '@/types';
 
 const STYLES: Record<NotificationStatus, string> = {
-    QUEUED: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300',
-    SENT: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300',
-    FAILED: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300',
+    QUEUED: 'border-token/40 bg-token-soft text-token-foreground dark:text-token',
+    SENT: 'border-success/30 bg-success-soft text-success',
+    FAILED: 'border-destructive/30 bg-destructive/10 text-destructive',
 };
 
 const LABELS: Record<NotificationStatus, string> = { QUEUED: 'Queued', SENT: 'Sent', FAILED: 'Failed' };
 
-export function NotificationStatusBadge({ status, title }: { status: NotificationStatus; title?: string | null }) {
+interface NotificationStatusBadgeProps {
+    status: NotificationStatus;
+    title?: string | null;
+    /** The clinic was in log mode: the message was recorded but never reached the phone. */
+    loggedOnly?: boolean;
+}
+
+export function NotificationStatusBadge({ status, title, loggedOnly = false }: NotificationStatusBadgeProps) {
+    if (status === 'SENT' && loggedOnly) {
+        return (
+            <Badge variant="outline" className="border-border bg-muted text-muted-foreground border-dashed font-medium" title="Log mode: recorded, not sent to the phone">
+                Logged only
+            </Badge>
+        );
+    }
+
     return (
-        <Badge variant="outline" className={STYLES[status]} title={title ?? undefined}>
+        <Badge variant="outline" className={cn('gap-1.5', STYLES[status])} title={title ?? undefined}>
+            <span aria-hidden className="size-1.5 rounded-full bg-current" />
             {LABELS[status]}
         </Badge>
     );

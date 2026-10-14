@@ -21,7 +21,7 @@ export default function StaffIndex({ members }: { members: StaffMember[] }) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Staff', href: '/admin/staff' }]}>
             <Head title="Staff" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 <div className="flex items-center justify-between">
                     <h1 className="text-2xl font-semibold tracking-tight">Staff</h1>
                     <Button asChild>

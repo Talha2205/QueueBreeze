@@ -1,15 +1,15 @@
 import InputError from '@/components/input-error';
-import { channelLabel } from '@/components/notifications/channel-badge';
+import { channelIcon, channelLabel } from '@/components/notifications/channel-badge';
+import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { type NotificationChannel } from '@/types';
-import { useForm } from '@inertiajs/react';
-import { LoaderCircle, Send } from 'lucide-react';
+import { type NotificationChannel, type SharedData } from '@/types';
+import { useForm, usePage } from '@inertiajs/react';
+import { ListOrdered, LoaderCircle, Phone, Send } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 export interface ComposePatient {
@@ -32,7 +32,12 @@ type ComposeForm = {
 
 const MAX_LENGTH = 480;
 
+/** One half of the recipient switch: a white "selected" tab on a muted track. */
+const SEGMENT =
+    'h-9 flex-1 rounded-md border-transparent hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm';
+
 export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
+    const { auth } = usePage<SharedData>().props;
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm<ComposeForm>({
         recipient_type: patients.length > 0 ? 'entry' : 'phone',
         queue_entry_id: '',
@@ -57,7 +62,13 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
 
     const chooseRecipientType = (value: string) => {
         if (value !== 'entry' && value !== 'phone') return;
-        setData((current) => ({ ...current, recipient_type: value, channel: value === 'phone' && current.channel === 'PUSH' ? 'SMS' : current.channel }));
+        // The phone field starts empty each time it is shown, so the number we hold must too.
+        setData((current) => ({
+            ...current,
+            recipient_type: value,
+            phone: value === 'phone' ? '' : current.phone,
+            channel: value === 'phone' && current.channel === 'PUSH' ? 'SMS' : current.channel,
+        }));
         clearErrors();
     };
 
@@ -68,19 +79,21 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
 
     return (
         <Card>
-            <CardHeader>
+            <CardHeader className="border-b pb-5">
                 <CardTitle>Send a message</CardTitle>
                 <CardDescription>Reach a patient in today's queue, or any mobile number, by SMS, WhatsApp or push.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
                 <form onSubmit={submit} className="grid gap-5">
                     <div className="grid gap-2">
                         <Label>Recipient</Label>
-                        <ToggleGroup type="single" variant="outline" value={data.recipient_type} onValueChange={chooseRecipientType} className="w-full">
-                            <ToggleGroupItem value="entry" className="flex-1" disabled={patients.length === 0}>
+                        <ToggleGroup type="single" variant="outline" value={data.recipient_type} onValueChange={chooseRecipientType} className="bg-muted/60 w-full rounded-lg p-1">
+                            <ToggleGroupItem value="entry" className={SEGMENT} disabled={patients.length === 0}>
+                                <ListOrdered />
                                 Patient in queue
                             </ToggleGroupItem>
-                            <ToggleGroupItem value="phone" className="flex-1">
+                            <ToggleGroupItem value="phone" className={SEGMENT}>
+                                <Phone />
                                 Phone number
                             </ToggleGroupItem>
                         </ToggleGroup>
@@ -96,7 +109,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                                 <SelectContent>
                                     {patients.map((p) => (
                                         <SelectItem key={p.id} value={String(p.id)}>
-                                            <span className="font-mono font-semibold">{p.token_number}</span> · {p.patient_name}
+                                            <span className="font-display font-bold tabular-nums">{p.token_number}</span> {p.patient_name}
                                             <span className="text-muted-foreground"> — {p.doctor_name}</span>
                                         </SelectItem>
                                     ))}
@@ -107,14 +120,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                     ) : (
                         <div className="grid gap-2">
                             <Label htmlFor="phone">Mobile number</Label>
-                            <Input
-                                id="phone"
-                                inputMode="tel"
-                                autoComplete="tel"
-                                placeholder="0300 1234567"
-                                value={data.phone}
-                                onChange={(e) => setData('phone', e.target.value)}
-                            />
+                            <PhoneInput id="phone" defaultCountry={auth.clinic?.country} onChange={(phone) => setData('phone', phone)} aria-invalid={!!errors.phone} />
                             <InputError message={errors.phone} />
                         </div>
                     )}
@@ -126,19 +132,23 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                             variant="outline"
                             value={data.channel}
                             onValueChange={(value) => value && setData('channel', value as NotificationChannel)}
-                            className="w-full"
+                            className="grid w-full grid-cols-3 gap-2"
                         >
-                            {(['SMS', 'WHATSAPP', 'PUSH'] as NotificationChannel[]).map((channel) => (
-                                <ToggleGroupItem
-                                    key={channel}
-                                    value={channel}
-                                    className="flex-1"
-                                    disabled={channel === 'PUSH' ? !pushAvailable : !textAvailable}
-                                    title={channel === 'PUSH' && !pushAvailable ? 'Only for patients who enabled push on their token page' : undefined}
-                                >
-                                    {channelLabel(channel)}
-                                </ToggleGroupItem>
-                            ))}
+                            {(['SMS', 'WHATSAPP', 'PUSH'] as NotificationChannel[]).map((channel) => {
+                                const Icon = channelIcon(channel);
+                                return (
+                                    <ToggleGroupItem
+                                        key={channel}
+                                        value={channel}
+                                        className="data-[state=on]:border-primary h-11 rounded-lg data-[state=on]:ring-1 data-[state=on]:ring-primary"
+                                        disabled={channel === 'PUSH' ? !pushAvailable : !textAvailable}
+                                        title={channel === 'PUSH' && !pushAvailable ? 'Only for patients who enabled push on their token page' : undefined}
+                                    >
+                                        <Icon />
+                                        {channelLabel(channel)}
+                                    </ToggleGroupItem>
+                                );
+                            })}
                         </ToggleGroup>
                         <InputError message={errors.channel} />
                     </div>
@@ -152,7 +162,8 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         </div>
                         <Textarea
                             id="body"
-                            rows={4}
+                            rows={5}
+                            className="resize-y"
                             placeholder="e.g. Dr. Ayesha is running 15 minutes late. Thank you for your patience."
                             value={data.body}
                             onChange={(e) => setData('body', e.target.value)}
@@ -160,10 +171,12 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         <InputError message={errors.body} />
                     </div>
 
-                    <Button type="submit" disabled={processing} className="justify-self-start">
-                        {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
-                        Send {channelLabel(data.channel)}
-                    </Button>
+                    <div className="flex justify-end border-t pt-5">
+                        <Button type="submit" disabled={processing} className="w-full sm:w-auto">
+                            {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
+                            Send {channelLabel(data.channel)}
+                        </Button>
+                    </div>
                 </form>
             </CardContent>
         </Card>

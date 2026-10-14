@@ -16,7 +16,13 @@ export function TokenTicket({ number, label = 'Your token', caption, size = 'md'
     return (
         <div className={cn('ticket-notch bg-token text-token-foreground relative rounded-2xl px-8 py-6 text-center', className)}>
             <p className="text-sm font-medium opacity-80">{label}</p>
-            <p className={cn('font-display leading-none font-extrabold tracking-tight tabular-nums', NUMBER_SIZES[size], size === 'sm' ? 'mt-1' : 'mt-2')}>
+            <p
+                className={cn(
+                    'font-display leading-none font-extrabold tracking-tight tabular-nums',
+                    NUMBER_SIZES[size],
+                    size === 'sm' ? 'mt-1' : 'mt-2',
+                )}
+            >
                 {number}
             </p>
             {caption && (

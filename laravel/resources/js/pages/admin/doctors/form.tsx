@@ -35,7 +35,7 @@ export default function DoctorForm({ doctor }: { doctor: AdminDoctor | null }) {
             ]}
         >
             <Head title={title} />
-            <div className="p-4">
+            <div className="p-4 sm:p-6 lg:p-8">
                 <Card className="mx-auto max-w-xl">
                     <CardHeader>
                         <CardTitle>{title}</CardTitle>

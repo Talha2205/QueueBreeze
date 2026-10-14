@@ -3,12 +3,12 @@ import { cn } from '@/lib/utils';
 import { type QueueStatus } from '@/types';
 
 const STYLES: Record<QueueStatus, string> = {
-    WAITING: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300',
-    CALLED: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300',
-    IN_PROGRESS: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-300',
-    COMPLETED: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300',
-    SKIPPED: 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950 dark:text-orange-300',
-    CANCELLED: 'text-muted-foreground',
+    WAITING: 'border-transparent bg-secondary text-secondary-foreground',
+    CALLED: 'border-token/60 bg-token-soft text-token-foreground dark:text-token',
+    IN_PROGRESS: 'border-primary/25 bg-accent text-accent-foreground',
+    COMPLETED: 'border-success/30 bg-success-soft text-success',
+    SKIPPED: 'border-destructive/40 bg-transparent text-destructive',
+    CANCELLED: 'border-border text-muted-foreground bg-transparent',
 };
 
 export const QUEUE_STATUS_LABELS: Record<QueueStatus, string> = {
@@ -20,9 +20,19 @@ export const QUEUE_STATUS_LABELS: Record<QueueStatus, string> = {
     CANCELLED: 'Cancelled',
 };
 
+const DOTS: Record<QueueStatus, string> = {
+    WAITING: 'bg-muted-foreground/60',
+    CALLED: 'bg-token',
+    IN_PROGRESS: 'bg-primary',
+    COMPLETED: 'bg-success',
+    SKIPPED: 'bg-destructive',
+    CANCELLED: 'bg-muted-foreground/40',
+};
+
 export function QueueStatusBadge({ status, className }: { status: QueueStatus; className?: string }) {
     return (
-        <Badge variant="outline" className={cn(STYLES[status], className)}>
+        <Badge variant="outline" className={cn('gap-1.5 font-medium', STYLES[status], className)}>
+            <span aria-hidden className={cn('size-1.5 rounded-full', DOTS[status], status === 'CALLED' && 'animate-pulse')} />
             {QUEUE_STATUS_LABELS[status]}
         </Badge>
     );

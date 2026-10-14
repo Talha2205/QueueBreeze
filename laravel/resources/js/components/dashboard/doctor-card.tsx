@@ -1,6 +1,5 @@
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
@@ -20,35 +19,41 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
     const toggle = () => router.post(route('doctors.availability', doctor.id), {}, { preserveScroll: true });
 
     return (
-        <Card className={cn('gap-4', !doctor.is_available_today && 'opacity-75')}>
-            <CardHeader className="flex-row items-start justify-between gap-2">
-                <div className="min-w-0">
-                    <CardTitle className="truncate">{doctor.name}</CardTitle>
-                    <p className="text-muted-foreground mt-1 truncate text-sm">{doctor.specialty ?? 'General'}</p>
+        <Card className="flex flex-col gap-5 p-5">
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                    <div className="bg-accent text-accent-foreground font-display flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold">
+                        {doctor.token_prefix}
+                    </div>
+                    <div className="min-w-0">
+                        <h3 className="truncate text-base leading-tight font-semibold">{doctor.name}</h3>
+                        <p className="text-muted-foreground mt-0.5 truncate text-sm">{doctor.specialty ?? 'General'}</p>
+                    </div>
                 </div>
-                <Badge
-                    variant="outline"
-                    className={
-                        doctor.is_available_today
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'
-                            : 'text-muted-foreground'
-                    }
+                <span
+                    className={cn(
+                        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+                        doctor.is_available_today ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground',
+                    )}
                 >
+                    <span aria-hidden className={cn('size-1.5 rounded-full', doctor.is_available_today ? 'bg-success' : 'bg-muted-foreground/50')} />
                     {doctor.is_available_today ? 'Taking tokens' : 'Paused'}
-                </Badge>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3">
-                <div className="bg-muted/60 rounded-lg p-3">
-                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Now serving</p>
-                    <p className="mt-1 font-mono text-2xl font-bold">{doctor.now_serving ?? '—'}</p>
+                </span>
+            </div>
+
+            <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-3">
+                <div className={cn('rounded-lg p-3', doctor.now_serving ? 'bg-token-soft text-token-foreground dark:text-token' : 'bg-muted text-muted-foreground')}>
+                    <p className="text-xs font-medium opacity-80">Now serving</p>
+                    <p className="font-display mt-1 text-3xl leading-none font-extrabold tracking-tight tabular-nums">{doctor.now_serving ?? '—'}</p>
                 </div>
                 <div className="bg-muted/60 rounded-lg p-3">
-                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Waiting</p>
-                    <p className="mt-1 text-2xl font-bold tabular-nums">{doctor.waiting}</p>
-                    <p className="text-muted-foreground truncate text-xs">{doctor.waiting > 0 ? doctor.wait_text : 'Queue is clear'}</p>
+                    <p className="text-muted-foreground text-xs font-medium">Waiting</p>
+                    <p className="font-display mt-1 text-3xl leading-none font-bold tabular-nums">{doctor.waiting}</p>
+                    <p className="text-muted-foreground mt-1.5 truncate text-xs">{doctor.waiting > 0 ? doctor.wait_text : 'Queue is clear'}</p>
                 </div>
-            </CardContent>
-            <CardFooter className="gap-2">
+            </div>
+
+            <div className="mt-auto flex gap-2">
                 <Button asChild className="flex-1">
                     <Link href={`/doctors/${doctor.id}/queue`}>
                         Open queue <ArrowRight className="size-4" />
@@ -58,7 +63,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
                     {doctor.is_available_today ? <Pause className="size-4" /> : <Play className="size-4" />}
                     {doctor.is_available_today ? 'Pause' : 'Resume'}
                 </Button>
-            </CardFooter>
+            </div>
         </Card>
     );
 }

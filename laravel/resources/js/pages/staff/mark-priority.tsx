@@ -27,7 +27,7 @@ export default function MarkPriority({ entry }: Props) {
             ]}
         >
             <Head title="Mark priority" />
-            <div className="p-4">
+            <div className="p-4 sm:p-6 lg:p-8">
                 <Card className="mx-auto max-w-lg">
                     <CardHeader>
                         <CardTitle>

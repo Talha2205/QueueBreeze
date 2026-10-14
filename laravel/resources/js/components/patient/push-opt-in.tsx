@@ -14,7 +14,7 @@ export function PushOptIn({ config, publicId, enabled }: { config: FirebaseWebCo
 
     if (enabled) {
         return (
-            <p className="flex items-center justify-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+            <p className="bg-success-soft text-success flex items-center justify-center gap-2 rounded-xl p-3 text-sm font-medium">
                 <CheckCircle2 className="size-4" /> Browser alerts are on for this token
             </p>
         );
@@ -35,9 +35,11 @@ export function PushOptIn({ config, publicId, enabled }: { config: FirebaseWebCo
 
     return (
         <Card className="gap-0 py-0">
-            <CardContent className="flex items-center gap-4 p-4">
-                <BellRing className="text-primary size-6 shrink-0" />
-                <div className="flex-1 text-sm">
+            <CardContent className="flex flex-wrap items-center gap-4 p-5">
+                <span className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
+                    <BellRing className="size-5" />
+                </span>
+                <div className="min-w-40 flex-1 text-sm">
                     <p className="font-medium">Get an alert on this device</p>
                     <p className="text-muted-foreground">A push notification when your turn is close, even if this page is closed.</p>
                 </div>

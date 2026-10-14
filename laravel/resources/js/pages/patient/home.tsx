@@ -41,7 +41,9 @@ export default function Home() {
                 />
                 <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_minmax(0,34rem)] lg:px-8 lg:py-24">
                     <div className="max-w-xl">
-                        <h1 className="text-5xl leading-[1.04] font-extrabold tracking-tight text-balance sm:text-6xl">Wait from anywhere, not the waiting room.</h1>
+                        <h1 className="text-5xl leading-[1.04] font-extrabold tracking-tight text-balance sm:text-6xl">
+                            Wait from anywhere, not the waiting room.
+                        </h1>
                         <p className="text-muted-foreground mt-6 text-lg text-pretty sm:text-xl">
                             Take a token for your doctor online, watch the line move on your phone, and walk in when it is nearly your turn.
                         </p>
@@ -124,7 +126,9 @@ export default function Home() {
                         <div className="relative flex flex-wrap items-center justify-between gap-8">
                             <div className="max-w-xl">
                                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Set up your clinic in two minutes</h2>
-                                <p className="mt-3 text-lg text-white/70">Create an admin account, add your doctors, and share the link with patients.</p>
+                                <p className="mt-3 text-lg text-white/70">
+                                    Create an admin account, add your doctors, and share the link with patients.
+                                </p>
                             </div>
                             <div className="flex flex-wrap gap-3">
                                 <Button size="lg" className="bg-token text-token-foreground hover:bg-token/90 shadow-none" asChild>
@@ -145,7 +149,7 @@ export default function Home() {
 /** A clinic's live queue board, the thing patients actually look at, with their own token on top. */
 function LiveBoard() {
     return (
-        <div className="relative pb-10 lg:pb-0">
+        <div className="relative pb-24">
             <div className="bg-card overflow-hidden rounded-2xl border shadow-[0_24px_60px_-24px_rgba(14,27,51,0.35)]">
                 <div className="flex items-center justify-between border-b px-6 py-4">
                     <div>
@@ -177,8 +181,9 @@ function LiveBoard() {
             </div>
             <TokenTicket
                 number="A019"
-                caption="5 people ahead · about 30 min"
-                className="absolute -bottom-2 left-6 w-60 -rotate-[4deg] shadow-[0_20px_40px_-12px_rgba(58,36,0,0.45)] sm:left-auto sm:-right-6 lg:-bottom-14"
+                caption="5 ahead of you, about 30 min"
+                size="sm"
+                className="absolute right-4 bottom-0 w-56 rotate-[-4deg] px-6 py-5 shadow-[0_20px_40px_-12px_rgba(58,36,0,0.45)] sm:-right-4"
             />
         </div>
     );
@@ -190,8 +195,18 @@ function MessagePreview() {
         <div className="bg-background flex flex-col justify-center gap-4 rounded-2xl border p-6 sm:p-10">
             <p className="text-muted-foreground text-sm font-medium">What patients receive</p>
             {[
-                { icon: MessageCircle, channel: 'WhatsApp', time: '10:02', text: 'QueueBreeze: Token A019 confirmed with Dr. Ayesha Khan. You are 6th in line. Estimated wait: 35–45 minutes.' },
-                { icon: MessageCircle, channel: 'WhatsApp', time: '10:31', text: 'Your turn is approaching. You are currently 3rd in line. Please return to the clinic. Token A019.' },
+                {
+                    icon: MessageCircle,
+                    channel: 'WhatsApp',
+                    time: '10:02',
+                    text: 'QueueBreeze: Token A019 confirmed with Dr. Ayesha Khan. You are 6th in line. Estimated wait: 35–45 minutes.',
+                },
+                {
+                    icon: MessageCircle,
+                    channel: 'WhatsApp',
+                    time: '10:31',
+                    text: 'Your turn is approaching. You are currently 3rd in line. Please return to the clinic. Token A019.',
+                },
                 { icon: BellRing, channel: 'Push', time: '10:44', text: 'It’s your turn. Please go to Dr. Ayesha Khan’s room now.' },
             ].map((message) => (
                 <div key={message.time} className="bg-card max-w-md rounded-2xl rounded-tl-sm border p-4 shadow-xs odd:self-start even:ml-8">

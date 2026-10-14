@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { type NotificationLogRow, type Paginated } from '@/types';
 import { router } from '@inertiajs/react';
-import { RotateCw } from 'lucide-react';
+import { Inbox, RotateCw } from 'lucide-react';
 import { useState } from 'react';
 
 export interface HistoryFilters {
@@ -37,15 +37,17 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
         router.post(route('notifications.resend', id), {}, { preserveScroll: true, onStart: () => setResending(id), onFinish: () => setResending(null) });
 
     return (
-        <Card>
-            <CardHeader className="gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Card className="gap-0 overflow-hidden">
+            <CardHeader className="gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between sm:space-y-0">
                 <div className="space-y-1.5">
                     <CardTitle>Delivery history</CardTitle>
-                    <CardDescription>{logs.total} message{logs.total === 1 ? '' : 's'} · statuses refresh automatically</CardDescription>
+                    <CardDescription>
+                        <span className="text-foreground font-medium tabular-nums">{logs.total}</span> message{logs.total === 1 ? '' : 's'} · statuses refresh automatically
+                    </CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <Select value={filters.channel ?? 'all'} onValueChange={(v) => applyFilter('channel', v)}>
-                        <SelectTrigger className="w-32" aria-label="Filter by channel">
+                        <SelectTrigger className="w-36" aria-label="Filter by channel">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -56,7 +58,7 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                         </SelectContent>
                     </Select>
                     <Select value={filters.status ?? 'all'} onValueChange={(v) => applyFilter('status', v)}>
-                        <SelectTrigger className="w-32" aria-label="Filter by status">
+                        <SelectTrigger className="w-36" aria-label="Filter by status">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -69,13 +71,21 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                     <Input type="date" className="w-40" aria-label="Filter by date" value={filters.date ?? ''} onChange={(e) => applyFilter('date', e.target.value || 'all')} />
                 </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-0">
                 {logs.data.length === 0 ? (
-                    <p className="text-muted-foreground py-10 text-center text-sm">No messages match these filters yet.</p>
+                    <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+                        <div className="bg-accent text-accent-foreground flex size-11 items-center justify-center rounded-full">
+                            <Inbox className="size-5" />
+                        </div>
+                        <div>
+                            <p className="font-medium">No messages match these filters yet</p>
+                            <p className="text-muted-foreground mt-1 text-sm">Messages appear here as patients join, get close to their turn, or are called.</p>
+                        </div>
+                    </div>
                 ) : (
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
+                    <Table className="[&_td]:px-3 [&_td]:py-3 [&_th]:px-3 [&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-6">
+                        <TableHeader className="bg-muted/50">
+                            <TableRow className="hover:bg-transparent">
                                 <TableHead>Time</TableHead>
                                 <TableHead>Channel</TableHead>
                                 <TableHead>Recipient</TableHead>
@@ -93,11 +103,14 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                                     </TableCell>
                                     <TableCell className="whitespace-nowrap">
                                         {log.token_number ? (
-                                            <div>
-                                                <span className="font-mono font-semibold">{log.token_number}</span> {log.patient_name}
+                                            <div className="flex items-center gap-2">
+                                                <span className="bg-token-soft text-token-foreground dark:text-token font-display rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums">
+                                                    {log.token_number}
+                                                </span>
+                                                <span className="font-medium">{log.patient_name}</span>
                                             </div>
                                         ) : null}
-                                        <div className="text-muted-foreground font-mono text-xs">{log.recipient}</div>
+                                        <div className="text-muted-foreground mt-0.5 text-xs tabular-nums">{log.recipient}</div>
                                     </TableCell>
                                     <TableCell className="max-w-md">
                                         <p className="line-clamp-2" title={log.body}>
@@ -109,7 +122,7 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                                         </p>
                                     </TableCell>
                                     <TableCell>
-                                        <NotificationStatusBadge status={log.status} title={log.provider_response} />
+                                        <NotificationStatusBadge status={log.status} title={log.provider_response} loggedOnly={log.logged_only} />
                                         {log.status === 'FAILED' && log.provider_response && (
                                             <p className="text-destructive mt-1 max-w-48 truncate text-xs" title={log.provider_response}>
                                                 {log.provider_response}
@@ -129,7 +142,11 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                         </TableBody>
                     </Table>
                 )}
-                <Pagination links={logs.links} />
+                {logs.links.length > 3 && (
+                    <div className="border-t px-6 py-4">
+                        <Pagination links={logs.links} />
+                    </div>
+                )}
             </CardContent>
         </Card>
     );

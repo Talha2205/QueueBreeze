@@ -33,7 +33,7 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
             ]}
         >
             <Head title={priority ? 'Priority patient' : 'Walk-in'} />
-            <div className="p-4">
+            <div className="p-4 sm:p-6 lg:p-8">
                 <Card className="mx-auto max-w-lg">
                     <CardHeader>
                         <CardTitle>{priority ? 'Add a priority patient' : 'Add a walk-in'}</CardTitle>

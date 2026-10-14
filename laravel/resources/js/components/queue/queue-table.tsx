@@ -70,23 +70,23 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                         key={row.id}
                         className={cn(
                             (row.status === 'COMPLETED' || row.status === 'CANCELLED') && 'opacity-55',
-                            row.status === 'IN_PROGRESS' && 'bg-violet-50/60 dark:bg-violet-950/30',
-                            row.status === 'CALLED' && 'bg-amber-50/60 dark:bg-amber-950/30',
+                            row.status === 'IN_PROGRESS' && 'bg-accent/60 hover:bg-accent',
+                            row.status === 'CALLED' && 'bg-token-soft/70 hover:bg-token-soft',
                         )}
                     >
                         <TableCell className="text-muted-foreground tabular-nums">{row.position ?? ''}</TableCell>
-                        <TableCell className="font-mono text-base font-bold">{row.token_number}</TableCell>
+                        <TableCell className="font-display text-lg font-bold tracking-tight tabular-nums">{row.token_number}</TableCell>
                         <TableCell>
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-medium">{row.patient_name}</span>
                                 {row.is_priority && (
-                                    <Badge variant="outline" className="gap-1 border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300" title={row.priority_reason ?? undefined}>
+                                    <Badge variant="outline" className="bg-destructive/10 text-destructive gap-1 border-transparent font-medium" title={row.priority_reason ?? undefined}>
                                         <Star className="size-3" /> Priority
                                     </Badge>
                                 )}
                                 {row.checked_in && (
-                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                                        <CheckCircle2 className="size-3.5" /> checked in
+                                    <span className="inline-flex items-center gap-1 text-success text-xs font-medium">
+                                        <CheckCircle2 className="size-3.5" /> Checked in
                                     </span>
                                 )}
                             </div>

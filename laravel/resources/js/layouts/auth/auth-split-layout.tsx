@@ -35,7 +35,8 @@ export default function AuthSplitLayout({ children, title, description, wide = f
                 <div className="relative z-10 my-auto max-w-md py-12">
                     <h2 className="text-4xl leading-[1.1] font-bold tracking-tight xl:text-5xl">Your waiting room, on every patient's phone.</h2>
                     <p className="mt-5 text-lg text-white/70">
-                        Patients take a token online, follow the line live and come back when they're nearly up. Your front desk runs the queue from one screen.
+                        Patients take a token online, follow the line live and come back when they're nearly up. Your front desk runs the queue from
+                        one screen.
                     </p>
 
                     <div className="mt-10 grid grid-cols-[auto_1fr] items-center gap-6">
