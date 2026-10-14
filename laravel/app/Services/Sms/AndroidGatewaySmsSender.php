@@ -80,6 +80,8 @@ final class AndroidGatewaySmsSender implements SmsSender
     {
         return Http::withBasicAuth((string) $this->username, (string) $this->password)
             ->acceptJson()
+            // A phone that is off the network should fail fast, not hold up the request for the full timeout.
+            ->connectTimeout(min($this->timeout, 3))
             ->timeout($this->timeout);
     }
 

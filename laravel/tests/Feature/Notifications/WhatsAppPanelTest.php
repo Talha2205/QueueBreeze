@@ -161,6 +161,28 @@ class WhatsAppPanelTest extends TestCase
         $this->assertSame("City Care: Token A001, please proceed to Dr. Ayesha's room now.", $log->body);
     }
 
+    public function test_sending_from_the_queue_closes_the_matching_pending_message(): void
+    {
+        $entry = $this->entry();
+        $pending = $this->pending(NotificationType::CALLED, $entry);
+        $other = $this->pending(NotificationType::JOINED, $entry);
+
+        $this->actingAs($this->user)->postJson("/entries/{$entry->id}/whatsapp", ['type' => 'CALLED'])->assertNoContent();
+
+        $this->assertSame(2, NotificationLog::count());
+        $this->assertSame(NotificationStatus::SENT_MANUAL, $pending->fresh()->status);
+        $this->assertSame($this->user->id, $pending->fresh()->user_id);
+        $this->assertSame(NotificationStatus::PENDING_MANUAL, $other->fresh()->status);
+    }
+
+    public function test_dashboard_only_lists_todays_pending_messages(): void
+    {
+        $old = $this->pending(NotificationType::JOINED, $this->entry(null, ['queue_date' => today()->subDay()]));
+
+        $this->actingAs($this->user)->get('/dashboard')->assertInertia(fn (Assert $page) => $page->has('whatsappQueue', 0));
+        $this->assertSame(NotificationStatus::PENDING_MANUAL, $old->fresh()->status);
+    }
+
     public function test_sending_a_template_validates_the_type_and_clinic(): void
     {
         $entry = $this->entry();

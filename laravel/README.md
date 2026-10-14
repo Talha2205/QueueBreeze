@@ -107,7 +107,7 @@ Once these are set, patients see a **Turn on** button on their token page. Their
 
 ## Background work
 
-- **Queue worker:** `php artisan queue:work --queue=notifications,default` sends SMS (retrying up to 3 times: after 30 s, 2 min and 5 min) and push. Keep it running, e.g. under Supervisor or systemd. `composer run dev` starts it for you. Set `QUEUE_CONNECTION=sync` to send messages inline instead.
+- **Queue worker:** `php artisan queue:work --queue=notifications,default` sends SMS (retrying up to 3 times: after 30 s, 2 min and 5 min) and push. Keep it running, e.g. under Supervisor or systemd. `composer run dev` starts it for you. `QUEUE_CONNECTION=sync` sends messages inline without a worker. That is fine with `SMS_DRIVER=log`, but with the Android gateway every SMS then waits for the phone during the staff member's click (up to a few seconds when it is unreachable) and is never retried. Use the `database` queue and a worker in production.
 - **Scheduler:** `php artisan schedule:work` (or a cron entry for `schedule:run`) runs `clinic:close-day` at 23:59. That command cancels tokens still waiting or called at the end of the day.
 
 ## Tests

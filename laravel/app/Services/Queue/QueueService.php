@@ -201,6 +201,11 @@ final class QueueService
                 $this->transition($entry, QueueStatus::CANCELLED, QueueAction::CANCELLED, null);
             }
 
+            // No messages at midnight, but listeners still tidy up (e.g. WhatsApp messages nobody needs now).
+            foreach ($leftover->pluck('doctor_id')->unique() as $doctorId) {
+                QueueMoved::dispatch($doctorId, $date->toDateString());
+            }
+
             return $leftover->count();
         });
     }

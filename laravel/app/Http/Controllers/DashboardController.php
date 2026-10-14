@@ -81,6 +81,7 @@ class DashboardController extends Controller
             ->where('clinic_id', $clinic->id)
             ->where('channel', NotificationChannel::WHATSAPP)
             ->where('status', NotificationStatus::PENDING_MANUAL)
+            ->whereHas('queueEntry', fn ($query) => $query->where('queue_date', $today->toDateString()))
             ->latest('id')
             ->get()
             ->sortBy(fn (NotificationLog $log) => in_array($log->type, [NotificationType::APPROACHING, NotificationType::CALLED], true) ? 0 : 1)

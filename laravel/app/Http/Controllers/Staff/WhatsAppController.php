@@ -66,17 +66,30 @@ class WhatsAppController extends Controller
             'type' => ['required', Rule::in(array_map(fn (NotificationType $type) => $type->value, NotificationType::automatic()))],
         ])['type']);
 
-        NotificationLog::create([
-            'clinic_id' => $entry->clinic_id,
-            'queue_entry_id' => $entry->id,
+        $sent = [
             'user_id' => $request->user()->id,
-            'channel' => NotificationChannel::WHATSAPP,
-            'type' => $type,
-            'recipient' => $entry->patient_phone,
             'body' => $this->renderer->render($entry, $type, NotificationChannel::WHATSAPP) ?? '',
             'status' => NotificationStatus::SENT_MANUAL,
             'sent_at' => now(),
-        ]);
+        ];
+
+        // If the same message is waiting on the dashboard, this send takes care of it.
+        $pending = NotificationLog::where('queue_entry_id', $entry->id)
+            ->where('channel', NotificationChannel::WHATSAPP)
+            ->where('type', $type)
+            ->where('status', NotificationStatus::PENDING_MANUAL)
+            ->latest('id')
+            ->first();
+
+        $pending !== null
+            ? $pending->update($sent)
+            : NotificationLog::create($sent + [
+                'clinic_id' => $entry->clinic_id,
+                'queue_entry_id' => $entry->id,
+                'channel' => NotificationChannel::WHATSAPP,
+                'type' => $type,
+                'recipient' => $entry->patient_phone,
+            ]);
 
         return response()->noContent();
     }

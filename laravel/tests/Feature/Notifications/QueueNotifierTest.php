@@ -12,6 +12,7 @@ use App\Models\Doctor;
 use App\Models\NotificationLog;
 use App\Models\QueueEntry;
 use App\Models\User;
+use App\Services\Notifications\QueueNotifier;
 use App\Services\Queue\QueueService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -134,13 +135,87 @@ class QueueNotifierTest extends TestCase
 
     public function test_the_same_event_is_not_sent_twice(): void
     {
+        $entry = $this->join();
+
+        app(QueueNotifier::class)->notify($entry, NotificationType::JOINED);
+
+        $this->assertSame(1, NotificationLog::where('type', NotificationType::JOINED)->count());
+    }
+
+    public function test_a_recalled_patient_is_told_again_when_called_again(): void
+    {
         $first = $this->join();
         $this->queue->call($first, $this->staff);
         $this->queue->skip($first->fresh(), $this->staff);
         $this->queue->recall($first->fresh(), $this->staff);
         $this->queue->call($first->fresh(), $this->staff);
+        $this->queue->skip($first->fresh(), $this->staff);
 
-        $this->assertSame(1, NotificationLog::where('queue_entry_id', $first->id)->where('type', NotificationType::CALLED)->count());
+        $this->assertSame(2, NotificationLog::where('queue_entry_id', $first->id)->where('type', NotificationType::CALLED)->count());
+        $this->assertSame(2, NotificationLog::where('queue_entry_id', $first->id)->where('type', NotificationType::SKIPPED)->count());
+    }
+
+    /** @return array<string, string> type => status of each WhatsApp log for the entry */
+    private function whatsAppStatuses(QueueEntry $entry): array
+    {
+        return NotificationLog::where('queue_entry_id', $entry->id)->orderBy('id')->get()
+            ->mapWithKeys(fn (NotificationLog $log) => [$log->type->value => $log->status->value])->all();
+    }
+
+    public function test_pending_whatsapp_messages_are_retired_once_the_patient_moves_on(): void
+    {
+        $entry = $this->join(NotificationChannel::WHATSAPP);
+        $this->assertSame(['JOINED' => 'PENDING_MANUAL', 'APPROACHING' => 'PENDING_MANUAL'], $this->whatsAppStatuses($entry));
+
+        $this->queue->call($entry, $this->staff);
+        $this->assertSame(['JOINED' => 'DISMISSED', 'APPROACHING' => 'DISMISSED', 'CALLED' => 'PENDING_MANUAL'], $this->whatsAppStatuses($entry));
+        $this->assertSame('Not needed any more: token is now Called', NotificationLog::where('type', NotificationType::JOINED)->sole()->provider_response);
+
+        $this->queue->start($entry->fresh(), $this->staff);
+        $this->assertSame('DISMISSED', $this->whatsAppStatuses($entry)['CALLED']);
+    }
+
+    public function test_cancelling_leaves_only_the_cancel_message_to_send(): void
+    {
+        $entry = $this->join(NotificationChannel::WHATSAPP);
+
+        $this->queue->cancel($entry, null);
+
+        $this->assertSame(['JOINED' => 'DISMISSED', 'APPROACHING' => 'DISMISSED', 'CANCELLED' => 'PENDING_MANUAL'], $this->whatsAppStatuses($entry));
+    }
+
+    public function test_closing_the_day_retires_pending_whatsapp_messages(): void
+    {
+        $entry = $this->join(NotificationChannel::WHATSAPP);
+
+        $this->queue->closeDay(today());
+
+        $this->assertSame(0, NotificationLog::where('queue_entry_id', $entry->id)->where('status', NotificationStatus::PENDING_MANUAL)->count());
+    }
+
+    public function test_push_still_goes_out_when_the_sms_fails_inline(): void
+    {
+        config(['services.android_sms.driver' => 'android', 'services.android_sms.url' => 'http://192.168.1.50:8080']);
+        Http::fake(['*' => Http::failedConnection()]);
+        $walkIn = $this->queue->addStaffEntry($this->doctor, $this->staff, 'Rashid', '+923001112233', NotificationChannel::SMS, null);
+        $walkIn->update(['fcm_token' => 'device-token']);
+
+        $this->queue->call($walkIn->fresh(), $this->staff);
+
+        $called = NotificationLog::where('type', NotificationType::CALLED)->get();
+        $this->assertEqualsCanonicalizing([NotificationChannel::SMS, NotificationChannel::PUSH], $called->pluck('channel')->all());
+    }
+
+    public function test_one_failing_sms_does_not_stop_other_approaching_messages(): void
+    {
+        $first = QueueEntry::factory()->for($this->doctor)->create();
+        $second = QueueEntry::factory()->for($this->doctor)->create();
+        config(['services.android_sms.driver' => 'android', 'services.android_sms.url' => 'http://192.168.1.50:8080']);
+        Http::fake(['*' => Http::failedConnection()]);
+
+        app(QueueNotifier::class)->checkApproaching($this->doctor->id, today());
+
+        $this->assertSame([$first->id, $second->id], $this->notified(NotificationType::APPROACHING));
     }
 
     public function test_cancel_notifies_the_patient(): void

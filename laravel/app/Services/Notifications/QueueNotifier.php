@@ -5,6 +5,7 @@ namespace App\Services\Notifications;
 use App\Enums\NotificationChannel;
 use App\Enums\NotificationStatus;
 use App\Enums\NotificationType;
+use App\Enums\QueueAction;
 use App\Enums\QueueStatus;
 use App\Jobs\SendSmsJob;
 use App\Models\Doctor;
@@ -18,6 +19,25 @@ use Carbon\CarbonInterface;
  */
 final class QueueNotifier
 {
+    /** Queue actions that trigger each message: a patient gets one message per occurrence (e.g. called again after a recall). */
+    private const TRIGGERS = [
+        'JOINED' => [QueueAction::JOINED, QueueAction::WALK_IN_ADDED, QueueAction::PRIORITY_ADDED],
+        'CALLED' => [QueueAction::CALLED],
+        'SKIPPED' => [QueueAction::SKIPPED],
+        'RECALLED' => [QueueAction::RECALLED],
+        'CANCELLED' => [QueueAction::CANCELLED],
+    ];
+
+    /** Which waiting WhatsApp messages still make sense for a token in each status; the rest are retired. */
+    private const STILL_RELEVANT = [
+        'WAITING' => [NotificationType::JOINED, NotificationType::APPROACHING, NotificationType::RECALLED],
+        'CALLED' => [NotificationType::CALLED],
+        'SKIPPED' => [NotificationType::SKIPPED],
+        'IN_PROGRESS' => [],
+        'COMPLETED' => [],
+        'CANCELLED' => [NotificationType::CANCELLED],
+    ];
+
     public function __construct(
         private readonly MessageRenderer $renderer,
         private readonly NotificationDispatcher $dispatcher,
@@ -32,22 +52,26 @@ final class QueueNotifier
         }
 
         // "Approaching" is guarded by its flag instead, so it can be sent again after a recall.
-        if ($type !== NotificationType::APPROACHING && $this->alreadyNotified($entry, $type)) {
+        $primary = $hasPhone ? $entry->notification_channel : NotificationChannel::PUSH;
+        if ($type !== NotificationType::APPROACHING && $this->alreadyNotified($entry, $type, $primary)) {
             return;
         }
 
+        // Each channel on its own: with an inline (sync) queue a dead SMS gateway must not cost the patient their push.
         if ($hasPhone) {
-            $this->sendToPhone($entry, $type, $entry->notification_channel);
+            $this->attempt(fn () => $this->sendToPhone($entry, $type, $entry->notification_channel));
         }
 
         if ($entry->fcm_token !== null && ($body = $this->renderer->render($entry, $type, NotificationChannel::PUSH)) !== null) {
-            $this->dispatcher->push($entry, $type, $body);
+            $this->attempt(fn () => $this->dispatcher->push($entry, $type, $body));
         }
     }
 
     /** Tells waiting patients who have just come within the clinic's threshold that their turn is near. */
     public function checkApproaching(int $doctorId, CarbonInterface $date): void
     {
+        $this->retireStaleWhatsApp($doctorId, $date);
+
         $doctor = Doctor::with('clinic')->find($doctorId);
         if ($doctor === null) {
             return;
@@ -61,7 +85,7 @@ final class QueueNotifier
             // Claim the flag atomically so two requests moving the line at once cannot both send it.
             $claimed = QueueEntry::whereKey($entry->id)->where('approaching_notified', false)->update(['approaching_notified' => true]);
             if ($claimed === 1) {
-                $this->notify($entry, NotificationType::APPROACHING);
+                $this->attempt(fn () => $this->notify($entry, NotificationType::APPROACHING));
             }
         }
     }
@@ -88,11 +112,47 @@ final class QueueNotifier
         }
     }
 
-    private function alreadyNotified(QueueEntry $entry, NotificationType $type): bool
+    /**
+     * WhatsApp messages wait for staff, so by the time they look the patient may have moved on
+     * ("please come in" to someone already with the doctor). Those are dismissed instead of sent.
+     */
+    private function retireStaleWhatsApp(int $doctorId, CarbonInterface $date): void
     {
-        return NotificationLog::where('queue_entry_id', $entry->id)
+        $pending = NotificationLog::with('queueEntry')
+            ->where('status', NotificationStatus::PENDING_MANUAL)
+            ->whereHas('queueEntry', fn ($query) => $query->where('doctor_id', $doctorId)->where('queue_date', $date->toDateString()))
+            ->get();
+
+        foreach ($pending as $log) {
+            $status = $log->queueEntry->status;
+            if (! in_array($log->type, self::STILL_RELEVANT[$status->value], true)) {
+                NotificationLog::whereKey($log->id)
+                    ->where('status', NotificationStatus::PENDING_MANUAL)
+                    ->update(['status' => NotificationStatus::DISMISSED, 'provider_response' => 'Not needed any more: token is now '.$status->label()]);
+            }
+        }
+    }
+
+    /** True once the patient has had as many of these messages as the queue action behind it happened (at least one). */
+    private function alreadyNotified(QueueEntry $entry, NotificationType $type, NotificationChannel $channel): bool
+    {
+        $occurrences = $entry->events()->whereIn('action', self::TRIGGERS[$type->value] ?? [])->count();
+
+        $sent = NotificationLog::where('queue_entry_id', $entry->id)
             ->where('type', $type)
+            ->where('channel', $channel)
             ->where('status', '!=', NotificationStatus::FAILED)
-            ->exists();
+            ->count();
+
+        return $sent >= max(1, $occurrences);
+    }
+
+    private function attempt(\Closure $send): void
+    {
+        try {
+            $send();
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
     }
 }
