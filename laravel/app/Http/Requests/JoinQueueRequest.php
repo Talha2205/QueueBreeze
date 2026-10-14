@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\NotificationChannel;
 use App\Models\Doctor;
+use App\Rules\MobileNumber;
 use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,15 +16,7 @@ class JoinQueueRequest extends FormRequest
         return [
             'doctor_id' => ['required', 'integer', 'exists:doctors,id'],
             'name' => ['required', 'string', 'max:120'],
-            'phone' => [
-                'required',
-                'string',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (Phone::normalize((string) $value, $this->region()) === null) {
-                        $fail('Enter a valid mobile number. Pick your country, then type the number.');
-                    }
-                },
-            ],
+            'phone' => ['required', 'string', new MobileNumber($this->region(), 'Enter a valid mobile number. Pick your country, then type the number.')],
             'channel' => ['required', Rule::in([NotificationChannel::SMS->value, NotificationChannel::WHATSAPP->value])],
             // Honeypot: real visitors never fill this in.
             'website' => ['nullable', 'prohibited'],

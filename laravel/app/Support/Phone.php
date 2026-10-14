@@ -38,6 +38,12 @@ final class Phone
         return $util->format($number, PhoneNumberFormat::E164);
     }
 
+    /** "+923001234567" → "923001234567", the form wa.me and whatsapp:// links expect. */
+    public static function digits(string $e164): string
+    {
+        return preg_replace('/\D/', '', $e164);
+    }
+
     /** "+92 300 1234567" */
     public static function format(string $e164): string
     {

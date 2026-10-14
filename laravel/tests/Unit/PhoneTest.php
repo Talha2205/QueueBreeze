@@ -34,6 +34,21 @@ class PhoneTest extends TestCase
         $this->assertSame($expected, Phone::normalize($input, $region));
     }
 
+    public static function pakistaniFormats(): array
+    {
+        return [
+            'dashed local' => ['0300-1234567'],
+            'international with spaces' => ['+92 300 1234567'],
+            'bare national' => ['3001234567'],
+        ];
+    }
+
+    #[DataProvider('pakistaniFormats')]
+    public function test_digits_gives_the_international_number_without_plus(string $input): void
+    {
+        $this->assertSame('923001234567', Phone::digits(Phone::normalize($input, 'PK')));
+    }
+
     public function test_mask_hides_middle_digits(): void
     {
         $this->assertSame('+92 3XX XXXX567', Phone::mask('+923001234567'));
