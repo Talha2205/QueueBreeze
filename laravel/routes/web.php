@@ -5,6 +5,12 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Patient\HomeController;
 use App\Http\Controllers\Patient\JoinController;
 use App\Http\Controllers\Patient\TokenController;
+use App\Http\Controllers\Staff\CheckInController;
+use App\Http\Controllers\Staff\DoctorQueueController;
+use App\Http\Controllers\Staff\PriorityController;
+use App\Http\Controllers\Staff\QueueEntryActionController;
+use App\Http\Controllers\Staff\TokenSlipController;
+use App\Http\Controllers\Staff\WalkInController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -21,8 +27,17 @@ Route::prefix('q/{publicId}')->where(['publicId' => '[a-f0-9]{40}'])->group(func
 });
 
 Route::middleware(['auth'])->group(function () {
-    // Replaced by the staff check-in task; named now so QR links resolve.
-    Route::get('check-in/scan', fn () => abort(404))->name('check-in.scan');
+    Route::get('check-in', [CheckInController::class, 'index'])->name('check-in');
+    Route::get('check-in/scan', [CheckInController::class, 'scan'])->name('check-in.scan');
+
+    Route::get('doctors/{doctor}/queue', [DoctorQueueController::class, 'show'])->name('doctors.queue');
+    Route::post('doctors/{doctor}/call-next', [DoctorQueueController::class, 'callNext'])->name('doctors.call-next');
+    Route::get('doctors/{doctor}/walk-in', [WalkInController::class, 'create'])->name('doctors.walk-in');
+    Route::post('doctors/{doctor}/walk-in', [WalkInController::class, 'store'])->name('doctors.walk-in.store');
+    Route::get('entries/{entry}/priority', [PriorityController::class, 'create'])->name('entries.priority');
+    Route::post('entries/{entry}/priority', [PriorityController::class, 'store'])->name('entries.priority.store');
+    Route::get('entries/{entry}/slip', TokenSlipController::class)->name('entries.slip');
+    Route::post('entries/{entry}/{action}', QueueEntryActionController::class)->where('action', QueueEntryActionController::ACTIONS)->name('entries.action');
 
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications', [NotificationController::class, 'store'])->middleware('throttle:notifications')->name('notifications.store');

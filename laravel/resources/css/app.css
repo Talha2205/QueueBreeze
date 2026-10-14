@@ -156,3 +156,20 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Token slips print on their own, without the app chrome around them. */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #token-slip,
+    #token-slip * {
+        visibility: visible;
+    }
+    #token-slip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: none;
+    }
+}
