@@ -47,31 +47,11 @@ class HandleInertiaRequests extends Middleware
                 'clinic' => $request->user()?->clinic?->only(['id', 'name', 'slug', 'country', 'whatsapp_desktop']),
             ],
             'firebase' => fn () => $this->firebaseWebConfig(),
-            'messaging' => fn () => $this->messagingStatus($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
         ]);
-    }
-
-    /**
-     * Whether SMS actually reaches patients, so staff aren't left wondering why nothing arrives.
-     *
-     * @return array{sms_driver: string, sms_url: bool, push_mode: string}|null
-     */
-    private function messagingStatus(Request $request): ?array
-    {
-        $clinic = $request->user()?->clinic;
-        if ($clinic === null) {
-            return null;
-        }
-
-        return [
-            'sms_driver' => config('services.android_sms.driver') === 'android' ? 'android' : 'log',
-            'sms_url' => filled(config('services.android_sms.url')),
-            'push_mode' => $clinic->notification_mode->value,
-        ];
     }
 
     /** @return array<string, string>|null the Firebase web config, or null until every required key is set */

@@ -1,4 +1,3 @@
-import { MessagingNotice } from '@/components/messaging-notice';
 import { ComposeForm, type ComposePatient } from '@/components/notifications/compose-form';
 import { HistoryTable, type HistoryFilters } from '@/components/notifications/history-table';
 import { PageHeader } from '@/components/page-header';
@@ -22,7 +21,6 @@ export default function NotificationsIndex({ logs, patients, filters }: Props) {
             <Head title="Notifications" />
             <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 <PageHeader title="Notifications" description="Send patients a message and check what was delivered to whom." />
-                <MessagingNotice />
                 <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
                     <div className="xl:sticky xl:top-6">
                         <ComposeForm patients={patients} />

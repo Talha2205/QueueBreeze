@@ -1,6 +1,5 @@
 import { DoctorCard, type DoctorSummary } from '@/components/dashboard/doctor-card';
 import { StatCard } from '@/components/dashboard/stat-card';
-import { MessagingNotice } from '@/components/messaging-notice';
 import { ChannelBadge } from '@/components/notifications/channel-badge';
 import { SmsGatewayBadge } from '@/components/notifications/sms-gateway-badge';
 import { NotificationStatusBadge } from '@/components/notifications/status-badge';
@@ -61,8 +60,6 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                         </>
                     }
                 />
-
-                <MessagingNotice />
 
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
                     <StatCard label="Waiting" value={stats.waiting} icon={Hourglass} tone="info" />

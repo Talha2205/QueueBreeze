@@ -33,15 +33,7 @@ export interface SharedData {
     auth: Auth;
     flash: Flash;
     firebase: FirebaseWebConfig | null;
-    messaging: MessagingStatus | null;
     [key: string]: unknown;
-}
-
-/** Whether SMS messages actually leave the app (see HandleInertiaRequests). WhatsApp is always sent by staff. */
-export interface MessagingStatus {
-    sms_driver: 'log' | 'android';
-    sms_url: boolean;
-    push_mode: 'log' | 'live';
 }
 
 export interface User {
