@@ -2,14 +2,12 @@ import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
     user: User;
-    clinic: { id: number; name: string; slug: string; country: string } | null;
+    clinic: { id: number; name: string; slug: string; country: string; whatsapp_desktop: boolean } | null;
 }
 
 export interface Flash {
     success?: string | null;
     error?: string | null;
-    /** A wa.me / whatsapp:// link for a message staff just wrote, ready to open. */
-    whatsapp?: string | null;
 }
 
 export interface BreadcrumbItem {

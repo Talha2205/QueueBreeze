@@ -29,6 +29,11 @@ class MessageTemplate extends Model
         'CANCELLED' => '{clinic}: Token {token} has been cancelled. Thank you.',
     ];
 
+    /** WhatsApp has room for more: bold token and a pointer to the QR code on the token page. */
+    public const WHATSAPP_DEFAULTS = [
+        'JOINED' => "{clinic}: Your token is *{token}* for {doctor}. You are {position} in line. Est. wait {wait}.\n\nYour QR code and live position: {link}\nShow the QR code at reception when you arrive.",
+    ];
+
     protected $fillable = ['clinic_id', 'type', 'channel', 'body', 'is_active'];
 
     protected $attributes = ['is_active' => true];
@@ -42,8 +47,12 @@ class MessageTemplate extends Model
         ];
     }
 
-    public static function defaultBody(NotificationType $type): string
+    public static function defaultBody(NotificationType $type, NotificationChannel $channel = NotificationChannel::SMS): string
     {
+        if ($channel === NotificationChannel::WHATSAPP && isset(self::WHATSAPP_DEFAULTS[$type->value])) {
+            return self::WHATSAPP_DEFAULTS[$type->value];
+        }
+
         return self::DEFAULTS[$type->value] ?? throw new \LogicException("No default template for {$type->value}.");
     }
 
@@ -51,9 +60,9 @@ class MessageTemplate extends Model
     public static function defaultRows(): array
     {
         $rows = [];
-        foreach (self::DEFAULTS as $type => $body) {
+        foreach (array_keys(self::DEFAULTS) as $type) {
             foreach (self::CHANNELS as $channel) {
-                $rows[] = ['type' => $type, 'channel' => $channel->value, 'body' => $body];
+                $rows[] = ['type' => $type, 'channel' => $channel->value, 'body' => self::defaultBody(NotificationType::from($type), $channel)];
             }
         }
 

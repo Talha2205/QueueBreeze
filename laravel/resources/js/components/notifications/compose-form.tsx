@@ -1,6 +1,5 @@
 import InputError from '@/components/input-error';
 import { channelIcon, channelLabel } from '@/components/notifications/channel-badge';
-import { WhatsAppButton } from '@/components/notifications/whatsapp-button';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,10 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationChannel, type SharedData } from '@/types';
-import { useForm, usePage } from '@inertiajs/react';
-import { ListOrdered, LoaderCircle, Phone, Send } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import { ListOrdered, LoaderCircle, MessageCircle, Phone, Send } from 'lucide-react';
+import { FormEventHandler, useState } from 'react';
+import { toast } from 'sonner';
 
 export interface ComposePatient {
     id: number;
@@ -38,8 +39,9 @@ const SEGMENT =
     'h-9 flex-1 rounded-md border-transparent hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm';
 
 export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
-    const { auth, flash } = usePage<SharedData>().props;
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm<ComposeForm>({
+    const { auth } = usePage<SharedData>().props;
+    const [openingWhatsApp, setOpeningWhatsApp] = useState(false);
+    const { data, setData, post, processing, errors, setError, reset, clearErrors } = useForm<ComposeForm>({
         recipient_type: patients.length > 0 ? 'entry' : 'phone',
         queue_entry_id: '',
         phone: '',
@@ -73,8 +75,57 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
         clearErrors();
     };
 
+    /**
+     * One click: WhatsApp opens with the message typed in, from the clinic's own account, and staff press Send.
+     * The tab is opened before the request so the browser treats it as the click's own window, not a pop-up.
+     */
+    const sendOnWhatsApp = async () => {
+        const desktopApp = !!auth.clinic?.whatsapp_desktop;
+        const tab = desktopApp ? null : window.open('', '_blank');
+        setOpeningWhatsApp(true);
+        clearErrors();
+
+        try {
+            const response = await fetch(route('notifications.store'), {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
+                body: JSON.stringify(data),
+            });
+
+            if (response.status === 422) {
+                tab?.close();
+                const { errors: invalid } = await response.json();
+                for (const [field, messages] of Object.entries(invalid as Record<string, string[]>)) {
+                    setError(field as keyof ComposeForm, messages[0]);
+                }
+                return;
+            }
+            if (!response.ok) throw new Error(String(response.status));
+
+            const { url } = await response.json();
+            if (tab) {
+                tab.opener = null;
+                tab.location.href = url;
+            } else {
+                window.location.href = url;
+            }
+            reset('body');
+            toast.success('WhatsApp opened with your message. Press Send there.');
+            router.reload({ only: ['logs'] });
+        } catch {
+            tab?.close();
+            toast.error('Could not prepare the WhatsApp message. Please try again.');
+        } finally {
+            setOpeningWhatsApp(false);
+        }
+    };
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
+        if (data.channel === 'WHATSAPP') {
+            void sendOnWhatsApp();
+            return;
+        }
         post(route('notifications.store'), { preserveScroll: true, onSuccess: () => reset('body') });
     };
 
@@ -187,20 +238,18 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         <InputError message={errors.body} />
                     </div>
 
-                    {flash.whatsapp && (
-                        <div className="border-success/30 bg-success-soft flex flex-col gap-3 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-success font-medium">WhatsApp message ready. Open it and press Send.</p>
-                            <WhatsAppButton href={flash.whatsapp} size="sm">
-                                Open WhatsApp
-                            </WhatsAppButton>
-                        </div>
-                    )}
-
                     <div className="flex justify-end border-t pt-5">
-                        <Button type="submit" disabled={processing} className="w-full sm:w-auto">
-                            {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
-                            {data.channel === 'WHATSAPP' ? 'Prepare WhatsApp message' : `Send ${channelLabel(data.channel)}`}
-                        </Button>
+                        {data.channel === 'WHATSAPP' ? (
+                            <Button type="submit" disabled={openingWhatsApp} className="bg-success hover:bg-success/90 w-full text-white sm:w-auto">
+                                {openingWhatsApp ? <LoaderCircle className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
+                                Send on WhatsApp
+                            </Button>
+                        ) : (
+                            <Button type="submit" disabled={processing} className="w-full sm:w-auto">
+                                {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
+                                Send {channelLabel(data.channel)}
+                            </Button>
+                        )}
                     </div>
                 </form>
             </CardContent>

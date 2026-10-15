@@ -44,14 +44,13 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
-                'clinic' => $request->user()?->clinic?->only(['id', 'name', 'slug', 'country']),
+                'clinic' => $request->user()?->clinic?->only(['id', 'name', 'slug', 'country', 'whatsapp_desktop']),
             ],
             'firebase' => fn () => $this->firebaseWebConfig(),
             'messaging' => fn () => $this->messagingStatus($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
-                'whatsapp' => fn () => $request->session()->get('whatsapp'),
             ],
         ]);
     }

@@ -38,7 +38,7 @@ class NotificationSettingsController extends Controller
                 'channel' => $template->channel->value,
                 'body' => $template->body,
                 'is_active' => $template->is_active,
-                'default_body' => MessageTemplate::defaultBody($template->type),
+                'default_body' => MessageTemplate::defaultBody($template->type, $template->channel),
             ]);
 
         return Inertia::render('admin/notifications', [
@@ -83,7 +83,7 @@ class NotificationSettingsController extends Controller
     {
         $this->authorizeClinic($template);
 
-        $template->update(['body' => MessageTemplate::defaultBody($template->type), 'is_active' => true]);
+        $template->update(['body' => MessageTemplate::defaultBody($template->type, $template->channel), 'is_active' => true]);
 
         return back()->with('success', sprintf('%s %s message reset to the default.', $template->type->label(), $template->channel->label()));
     }

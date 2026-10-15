@@ -98,28 +98,53 @@ class NotificationPageTest extends TestCase
         $this->assertSame($this->user->id, $log->user_id);
     }
 
-    public function test_send_whatsapp_to_a_patient(): void
+    public function test_send_whatsapp_to_a_patient_returns_the_link_in_one_step(): void
     {
         $entry = $this->entry(['patient_phone' => '+923007654321']);
 
-        $this->actingAs($this->user)->post('/notifications', [
+        $this->actingAs($this->user)->postJson('/notifications', [
             'recipient_type' => 'entry',
             'queue_entry_id' => $entry->id,
             'channel' => 'WHATSAPP',
             'body' => 'Doctor is running 15 minutes late.',
-        ])->assertSessionHasNoErrors()
-            ->assertSessionHas('whatsapp', 'https://wa.me/923007654321?text='.rawurlencode('Doctor is running 15 minutes late.'));
+        ])->assertOk()->assertExactJson(['url' => 'https://wa.me/923007654321?text='.rawurlencode('Doctor is running 15 minutes late.')]);
 
         $log = NotificationLog::sole();
         $this->assertSame($entry->id, $log->queue_entry_id);
         $this->assertSame(NotificationChannel::WHATSAPP, $log->channel);
         $this->assertSame(NotificationStatus::SENT_MANUAL, $log->status);
+        $this->assertSame($this->user->id, $log->user_id);
     }
 
-    public function test_whatsapp_link_is_shared_with_the_page(): void
+    public function test_whatsapp_to_a_typed_number_uses_the_desktop_app_when_chosen(): void
     {
-        $this->actingAs($this->user)->withSession(['whatsapp' => 'https://wa.me/923001234567?text=Hi'])->get('/notifications')
-            ->assertInertia(fn (Assert $page) => $page->where('flash.whatsapp', 'https://wa.me/923001234567?text=Hi'));
+        $this->user->clinic->update(['whatsapp_desktop' => true]);
+
+        $this->actingAs($this->user)->postJson('/notifications', [
+            'recipient_type' => 'phone',
+            'phone' => '0300 1234567',
+            'channel' => 'WHATSAPP',
+            'body' => 'Hi',
+        ])->assertOk()->assertExactJson(['url' => 'whatsapp://send?phone=923001234567&text=Hi']);
+    }
+
+    public function test_whatsapp_validation_errors_come_back_as_json(): void
+    {
+        $this->actingAs($this->user)->postJson('/notifications', [
+            'recipient_type' => 'phone',
+            'phone' => '12',
+            'channel' => 'WHATSAPP',
+            'body' => '',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['phone', 'body']);
+
+        $this->assertSame(0, NotificationLog::count());
+    }
+
+    public function test_clinic_whatsapp_setting_is_shared_with_pages(): void
+    {
+        $this->user->clinic->update(['whatsapp_desktop' => true]);
+
+        $this->actingAs($this->user)->get('/notifications')->assertInertia(fn (Assert $page) => $page->where('auth.clinic.whatsapp_desktop', true));
     }
 
     public function test_failed_whatsapp_cannot_be_retried(): void

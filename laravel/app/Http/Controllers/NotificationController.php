@@ -12,6 +12,7 @@ use App\Models\QueueEntry;
 use App\Services\Notifications\NotificationDispatcher;
 use App\Services\Notifications\WhatsAppLinkBuilder;
 use App\Support\Phone;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -65,7 +66,7 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function store(SendNotificationRequest $request): RedirectResponse
+    public function store(SendNotificationRequest $request): RedirectResponse|JsonResponse
     {
         $user = $request->user();
 
@@ -77,11 +78,9 @@ class NotificationController extends Controller
             return back()->with('error', 'The message could not be sent. It is logged as failed and can be resent.');
         }
 
-        if ($log->channel === NotificationChannel::WHATSAPP) {
-            // Staff send it from the clinic's own WhatsApp; the page shows this link to open.
-            return back()
-                ->with('success', 'WhatsApp message ready. Open WhatsApp and press Send.')
-                ->with('whatsapp', $this->whatsApp->forClinic($user->clinic, $log->recipient, $log->body));
+        // WhatsApp goes from the clinic's own account: the page opens this link in one click and staff press Send.
+        if ($log->channel === NotificationChannel::WHATSAPP && $request->expectsJson()) {
+            return response()->json(['url' => $this->whatsApp->forClinic($user->clinic, $log->recipient, $log->body)]);
         }
 
         return back()->with('success', $request->channel()->label().' message queued for delivery.');

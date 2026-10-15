@@ -29,7 +29,7 @@ final class MessageRenderer
             return null;
         }
 
-        return $this->fill($template->body ?? MessageTemplate::defaultBody($type), $this->values($entry));
+        return $this->fill($template->body ?? MessageTemplate::defaultBody($type, $templateChannel), $this->values($entry));
     }
 
     /** @param array<string, string> $values placeholder => text */

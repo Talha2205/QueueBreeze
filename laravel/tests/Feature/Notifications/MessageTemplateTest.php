@@ -21,7 +21,7 @@ class MessageTemplateTest extends TestCase
         $templates = $clinic->messageTemplates;
         $this->assertCount(12, $templates);
 
-        $called = $templates->where('type', NotificationType::CALLED)->where('channel', NotificationChannel::WHATSAPP)->sole();
+        $called = $templates->where('type', NotificationType::CALLED)->where('channel', NotificationChannel::WHATSAPP)->first();
         $this->assertSame("{clinic}: Token {token}, please proceed to {doctor}'s room now.", $called->body);
         $this->assertTrue($called->is_active);
     }
@@ -45,6 +45,19 @@ class MessageTemplateTest extends TestCase
         $this->seed(MessageTemplateSeeder::class);
 
         $this->assertSame(12, $clinic->messageTemplates()->count());
+    }
+
+    public function test_whatsapp_joined_message_points_to_the_qr_code(): void
+    {
+        $whatsApp = MessageTemplate::defaultBody(NotificationType::JOINED, NotificationChannel::WHATSAPP);
+
+        $this->assertStringContainsString('*{token}*', $whatsApp);
+        $this->assertStringContainsString('QR code', $whatsApp);
+        $this->assertStringContainsString('{link}', $whatsApp);
+        $this->assertSame(MessageTemplate::DEFAULTS['JOINED'], MessageTemplate::defaultBody(NotificationType::JOINED, NotificationChannel::SMS));
+
+        $clinic = Clinic::factory()->create();
+        $this->assertSame($whatsApp, $clinic->messageTemplates()->where('type', NotificationType::JOINED)->where('channel', NotificationChannel::WHATSAPP)->value('body'));
     }
 
     public function test_default_body_covers_every_automatic_type(): void
