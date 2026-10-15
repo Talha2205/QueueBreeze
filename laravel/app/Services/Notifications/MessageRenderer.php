@@ -81,13 +81,13 @@ final class MessageRenderer
         ];
     }
 
-    /** Short enough for SMS: "45–60 min". */
+    /** "45-60 min": short, and a plain hyphen keeps SMS in the GSM alphabet (an en dash would make it Unicode, 70 chars per SMS). */
     private function waitText(int $low, int $high): string
     {
         return match (true) {
             $high <= 0 => 'a few min',
             $low === $high => "about {$low} min",
-            default => "{$low}–{$high} min",
+            default => "{$low}-{$high} min",
         };
     }
 }

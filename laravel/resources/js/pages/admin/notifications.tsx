@@ -71,7 +71,7 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
                             <CardHeader className="pb-0">
                                 <CardTitle className="text-base">{group[0].type_label}</CardTitle>
                             </CardHeader>
-                            <CardContent className="grid gap-4 md:grid-cols-2">
+                            <CardContent className="grid gap-4 lg:grid-cols-2">
                                 {group.map((template) => (
                                     <TemplateEditor key={template.id} template={template} placeholders={placeholders} sample={sample} />
                                 ))}

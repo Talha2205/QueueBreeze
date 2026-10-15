@@ -67,8 +67,8 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
     };
 
     return (
-        <form onSubmit={submit} className={cn('grid gap-3 rounded-lg border p-4', !data.is_active && 'bg-muted/40')}>
-            <div className="flex items-center justify-between gap-2">
+        <form onSubmit={submit} className={cn('grid min-w-0 gap-3 rounded-lg border p-4', !data.is_active && 'bg-muted/40')}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label htmlFor={id} className="flex items-center gap-1.5">
                     <Icon className="size-4" /> {channelLabel(template.channel)}
                 </Label>
@@ -105,7 +105,7 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
 
             <div className="bg-muted/60 rounded-md p-3 text-sm">
                 <p className="text-muted-foreground mb-1 text-xs font-medium">Preview with a sample token</p>
-                <p className="break-words whitespace-pre-wrap">{preview || '—'}</p>
+                <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{preview || '—'}</p>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">

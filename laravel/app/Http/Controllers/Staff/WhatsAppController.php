@@ -58,6 +58,25 @@ class WhatsAppController extends Controller
         return response()->json(['messages' => $messages]);
     }
 
+    /** The clinic's messages filled in for this patient, so staff can start from a template on the Notifications page. */
+    public function messages(Request $request, QueueEntry $entry): JsonResponse
+    {
+        $this->authorizeClinic($entry);
+        $channel = NotificationChannel::from($request->validate([
+            'channel' => ['required', Rule::enum(NotificationChannel::class)],
+        ])['channel']);
+
+        $messages = [];
+        foreach (NotificationType::automatic() as $type) {
+            $body = $this->renderer->render($entry, $type, $channel);
+            if ($body !== null) {
+                $messages[] = ['type' => $type->value, 'label' => $type->label(), 'body' => $body];
+            }
+        }
+
+        return response()->json(['messages' => $messages]);
+    }
+
     /** Records a template the receptionist just opened in WhatsApp from the queue table. */
     public function logManual(Request $request, QueueEntry $entry): Response
     {

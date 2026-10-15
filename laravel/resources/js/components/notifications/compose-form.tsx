@@ -11,7 +11,7 @@ import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationChannel, type SharedData } from '@/types';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { ListOrdered, LoaderCircle, MessageCircle, Phone, Send } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface ComposePatient {
@@ -23,6 +23,15 @@ export interface ComposePatient {
     has_phone: boolean;
     has_push: boolean;
 }
+
+interface TemplateMessage {
+    type: string;
+    label: string;
+    body: string;
+}
+
+/** Shown in the template picker for writing a message from scratch. */
+const OWN_MESSAGE = 'OWN';
 
 type ComposeForm = {
     recipient_type: 'entry' | 'phone';
@@ -50,6 +59,51 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
     });
 
     const patient = patients.find((p) => String(p.id) === data.queue_entry_id);
+
+    // Messages for a queued patient start from the clinic's template (token, wait, QR-code link), filled in for them.
+    const [templates, setTemplates] = useState<TemplateMessage[]>([]);
+    const [templateType, setTemplateType] = useState('JOINED');
+    const filledBody = useRef('');
+    const latest = useRef({ body: data.body, templateType });
+    latest.current = { body: data.body, templateType };
+
+    const applyTemplate = (message: TemplateMessage | undefined) => {
+        setTemplateType(message?.type ?? OWN_MESSAGE);
+        filledBody.current = message?.body ?? '';
+        setData('body', message?.body ?? '');
+    };
+
+    useEffect(() => {
+        if (data.recipient_type !== 'entry' || data.queue_entry_id === '') {
+            setTemplates([]);
+            return;
+        }
+
+        const request = new AbortController();
+        fetch(`/entries/${data.queue_entry_id}/messages?channel=${data.channel}`, { headers: { Accept: 'application/json' }, signal: request.signal })
+            .then((response) => (response.ok ? response.json() : Promise.reject(response)))
+            .then(({ messages }: { messages: TemplateMessage[] }) => {
+                setTemplates(messages);
+                // Never overwrite something staff typed themselves.
+                const { body, templateType: current } = latest.current;
+                if (current !== OWN_MESSAGE && (body === '' || body === filledBody.current)) {
+                    applyTemplate(messages.find((message) => message.type === current) ?? messages[0]);
+                }
+            })
+            .catch(() => setTemplates([]));
+
+        return () => request.abort();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the patient or channel changes
+    }, [data.recipient_type, data.queue_entry_id, data.channel]);
+
+    const chooseTemplate = (type: string) => {
+        if (type === OWN_MESSAGE) {
+            setTemplateType(OWN_MESSAGE);
+            if (data.body === filledBody.current) setData('body', '');
+            return;
+        }
+        applyTemplate(templates.find((message) => message.type === type));
+    };
     const pushAvailable = data.recipient_type === 'entry' && !!patient?.has_push;
     const textAvailable = data.recipient_type === 'phone' || !patient || patient.has_phone;
 
@@ -219,6 +273,25 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         </ToggleGroup>
                         <InputError message={errors.channel} />
                     </div>
+
+                    {templates.length > 0 && (
+                        <div className="grid gap-2">
+                            <Label htmlFor="template">Template</Label>
+                            <Select value={templateType} onValueChange={chooseTemplate}>
+                                <SelectTrigger id="template">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {templates.map((message) => (
+                                        <SelectItem key={message.type} value={message.type}>
+                                            {message.type === 'JOINED' ? 'Token details & QR code' : message.label}
+                                        </SelectItem>
+                                    ))}
+                                    <SelectItem value={OWN_MESSAGE}>Write my own message</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
 
                     <div className="grid gap-2">
                         <div className="flex items-baseline justify-between">

@@ -141,6 +141,25 @@ class WhatsAppPanelTest extends TestCase
         $this->assertSame('https://wa.me/923001234567?text='.rawurlencode("City Care: Token A001, please proceed to Dr. Ayesha's room now."), $called['url']);
     }
 
+    public function test_compose_form_gets_each_message_filled_in_for_the_patient(): void
+    {
+        $entry = $this->entry();
+
+        $whatsApp = $this->actingAs($this->user)->getJson("/entries/{$entry->id}/messages?channel=WHATSAPP")->assertOk()->json('messages');
+        $sms = $this->actingAs($this->user)->getJson("/entries/{$entry->id}/messages?channel=SMS")->assertOk()->json('messages');
+
+        $this->assertSame(['JOINED', 'APPROACHING', 'CALLED', 'SKIPPED', 'RECALLED', 'CANCELLED'], array_column($whatsApp, 'type'));
+        $this->assertSame('Joined', $whatsApp[0]['label']);
+        $this->assertStringContainsString('Your QR code and live position: '.route('patient.token', $entry->public_id), $whatsApp[0]['body']);
+        $this->assertStringContainsString('City Care: Your token is A001 for Dr. Ayesha.', $sms[0]['body']);
+    }
+
+    public function test_compose_messages_are_clinic_scoped_and_validate_the_channel(): void
+    {
+        $this->actingAs($this->user)->getJson('/entries/'.$this->entry(Clinic::factory()->create())->id.'/messages?channel=SMS')->assertForbidden();
+        $this->actingAs($this->user)->getJson('/entries/'.$this->entry()->id.'/messages?channel=FAX')->assertUnprocessable();
+    }
+
     public function test_entry_links_are_clinic_scoped_and_need_a_phone(): void
     {
         $this->actingAs($this->user)->getJson('/entries/'.$this->entry(Clinic::factory()->create())->id.'/whatsapp')->assertForbidden();

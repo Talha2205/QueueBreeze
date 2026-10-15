@@ -51,6 +51,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('notifications/{log}/mark-sent', [WhatsAppController::class, 'markSent'])->name('notifications.mark-sent');
     Route::post('notifications/{log}/dismiss', [WhatsAppController::class, 'dismiss'])->name('notifications.dismiss');
     Route::get('entries/{entry}/whatsapp', [WhatsAppController::class, 'links'])->name('entries.whatsapp');
+    Route::get('entries/{entry}/messages', [WhatsAppController::class, 'messages'])->name('entries.messages');
     Route::post('entries/{entry}/whatsapp', [WhatsAppController::class, 'logManual'])->name('entries.whatsapp.log');
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');

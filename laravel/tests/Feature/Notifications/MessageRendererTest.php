@@ -47,10 +47,15 @@ class MessageRendererTest extends TestCase
         $message = $this->renderer()->render($second, NotificationType::JOINED, NotificationChannel::SMS);
 
         $this->assertSame(
-            'City Care: Your token is A002 for Dr. Ayesha. You are 2nd in line. Est. wait 10–15 min. Track live: '.route('patient.token', $second->public_id),
+            'City Care: Your token is A002 for Dr. Ayesha. You are 2nd in line. Est. wait 10-15 min. Track live: '.route('patient.token', $second->public_id),
             $message,
         );
         $this->assertStringStartsWith('http', route('patient.token', $second->public_id));
+    }
+
+    public function test_wait_range_keeps_sms_in_the_plain_gsm_alphabet(): void
+    {
+        $this->assertSame('20-25 min', $this->renderer()->sampleValues($this->clinic)['{wait}']);
     }
 
     public function test_now_serving_and_first_in_line(): void

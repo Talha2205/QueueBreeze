@@ -75,7 +75,7 @@ class QueueServiceTest extends TestCase
         $entry = $this->join('Hina');
 
         $log = NotificationLog::where('queue_entry_id', $entry->id)->where('type', NotificationType::JOINED)->sole();
-        $this->assertStringStartsWith(sprintf('%s: Your token is A002 for Dr. Ayesha Khan. You are 2nd in line. Est. wait 10–15 min.', $this->clinic->name), $log->body);
+        $this->assertStringStartsWith(sprintf('%s: Your token is A002 for Dr. Ayesha Khan. You are 2nd in line. Est. wait 10-15 min.', $this->clinic->name), $log->body);
     }
 
     public function test_join_is_rejected_when_doctor_is_not_taking_tokens(): void
