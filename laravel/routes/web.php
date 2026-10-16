@@ -20,6 +20,7 @@ use App\Http\Controllers\Staff\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::view('sms', 'sms-link')->name('sms-link');
 Route::get('join', [JoinController::class, 'chooseDoctor'])->name('join');
 Route::get('join/details', [JoinController::class, 'details'])->name('join.details');
 Route::post('join', [JoinController::class, 'submit'])->middleware('throttle:join')->name('join.submit');
