@@ -103,12 +103,49 @@ VITE_FIREBASE_APP_ID=
 VITE_FIREBASE_VAPID_KEY=
 ```
 
-Once these are set, patients see a **Turn on** button on their token page. Their browser's push token is then saved against their queue entry. From then on, automatic updates also go out as push, and staff can choose **Push** when messaging that patient. Browsers only allow push on `https://` or `localhost`.
+Once these are set, patients see a **Turn on** button on their token page. Their browser's push token is then saved against their queue entry. From then on, automatic updates also go out as push. Browsers only allow push on `https://` or `localhost`.
 
 ## Background work
 
 - **Queue worker:** `php artisan queue:work --queue=notifications,default` sends SMS (retrying up to 3 times: after 30 s, 2 min and 5 min) and push. Keep it running, e.g. under Supervisor or systemd. `composer run dev` starts it for you. `QUEUE_CONNECTION=sync` sends messages inline without a worker. That is fine with `SMS_DRIVER=log`, but with the Android gateway every SMS then waits for the phone during the staff member's click (up to a few seconds when it is unreachable) and is never retried. Use the `database` queue and a worker in production.
 - **Scheduler:** `php artisan schedule:work` (or a cron entry for `schedule:run`) runs `clinic:close-day` at 23:59. That command cancels tokens still waiting or called at the end of the day.
+
+## Deploying to Laravel Cloud
+
+[Laravel Cloud](https://cloud.laravel.com) runs the app, its database, the scheduler and the queue worker. Its disk is wiped on every deploy, so production uses MySQL or Postgres, not SQLite.
+
+1. Push the branch to GitHub.
+2. In Laravel Cloud: **New application** → pick the `QueueBreeze` repository and the branch. When asked for the app's directory, choose **`laravel`**.
+3. On the environment's canvas, click **Add database** and create a **Laravel MySQL** or **Serverless Postgres** database in the same region. Cloud fills in the `DB_*` settings itself.
+4. **Environment variables** (Settings → Environment variables):
+
+   ```dotenv
+   APP_NAME=QueueBreeze
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_TIMEZONE=Asia/Karachi
+   CACHE_STORE=database
+   SESSION_DRIVER=database
+   QUEUE_CONNECTION=database
+   SMS_DRIVER=log
+   ```
+
+   Cloud sets `APP_URL` and `APP_KEY`. If `APP_KEY` is missing, run `php artisan key:generate --show` locally and paste the result.
+   Firebase is optional: put the whole service-account JSON in `FIREBASE_CREDENTIALS`, and set the `VITE_FIREBASE_*` values *before* deploying, because they are built into the JavaScript.
+5. **Build commands:**
+
+   ```sh
+   composer install --no-dev
+   npm ci --audit false
+   npm run build
+   php artisan optimize
+   ```
+
+6. **Deploy commands:** `php artisan migrate --force`
+7. On the **App cluster**: turn on **Scheduler** (runs `clinic:close-day` at 23:59) and add a background process `php artisan queue:work --queue=notifications,default`.
+8. **Deploy.** Open the `*.laravel.cloud` address and go to `/register` to create the clinic and its admin account. Don't run the seeder in production: it adds demo patients and the public demo passwords.
+
+**SMS from the cloud.** Laravel Cloud can't reach a gateway phone on the clinic Wi-Fi, and it can't join a Tailscale network. Keep `SMS_DRIVER=log` there and use WhatsApp, or switch the gateway app to its **Cloud server** mode. That mode uses a different request format (`POST https://api.sms-gate.app/3rdparty/v1/messages`), so `AndroidGatewaySmsSender` needs a small change first.
 
 ## Tests
 

@@ -104,7 +104,6 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
         }
         applyTemplate(templates.find((message) => message.type === type));
     };
-    const pushAvailable = data.recipient_type === 'entry' && !!patient?.has_push;
     const textAvailable = data.recipient_type === 'phone' || !patient || patient.has_phone;
 
     const choosePatient = (id: string) => {
@@ -112,7 +111,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
         setData((current) => ({
             ...current,
             queue_entry_id: id,
-            channel: chosen?.has_phone ? (chosen.channel ?? 'SMS') : chosen?.has_push ? 'PUSH' : current.channel,
+            channel: chosen?.channel === 'WHATSAPP' ? 'WHATSAPP' : 'SMS',
         }));
         clearErrors('queue_entry_id', 'channel');
     };
@@ -124,7 +123,6 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
             ...current,
             recipient_type: value,
             phone: value === 'phone' ? '' : current.phone,
-            channel: value === 'phone' && current.channel === 'PUSH' ? 'SMS' : current.channel,
         }));
         clearErrors();
     };
@@ -187,7 +185,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
         <Card>
             <CardHeader className="border-b pb-5">
                 <CardTitle>Send a message</CardTitle>
-                <CardDescription>Reach a patient in today's queue, or any mobile number, by SMS, WhatsApp or push.</CardDescription>
+                <CardDescription>Reach a patient in today's queue, or any mobile number, by SMS or WhatsApp.</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
                 <form onSubmit={submit} className="grid gap-5">
@@ -249,21 +247,16 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                             variant="outline"
                             value={data.channel}
                             onValueChange={(value) => value && setData('channel', value as NotificationChannel)}
-                            className="grid w-full grid-cols-3 gap-2"
+                            className="grid w-full grid-cols-2 gap-2"
                         >
-                            {(['SMS', 'WHATSAPP', 'PUSH'] as NotificationChannel[]).map((channel) => {
+                            {(['SMS', 'WHATSAPP'] as NotificationChannel[]).map((channel) => {
                                 const Icon = channelIcon(channel);
                                 return (
                                     <ToggleGroupItem
                                         key={channel}
                                         value={channel}
                                         className="data-[state=on]:border-primary data-[state=on]:ring-primary h-11 rounded-lg data-[state=on]:ring-1"
-                                        disabled={channel === 'PUSH' ? !pushAvailable : !textAvailable}
-                                        title={
-                                            channel === 'PUSH' && !pushAvailable
-                                                ? 'Only for patients who enabled push on their token page'
-                                                : undefined
-                                        }
+                                        disabled={!textAvailable}
                                     >
                                         <Icon />
                                         {channelLabel(channel)}

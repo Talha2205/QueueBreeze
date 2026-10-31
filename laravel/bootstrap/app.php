@@ -17,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // A local tunnel (cloudflared) forwards HTTPS traffic from 127.0.0.1; trust its X-Forwarded-* headers.
+        // Laravel Cloud is left alone: Laravel trusts its load balancer by itself when no proxies are set.
+        if (! laravel_cloud()) {
+            $middleware->trustProxies(at: '127.0.0.1');
+        }
+
         $middleware->web(append: [
             EnsureUserIsActive::class,
             HandleInertiaRequests::class,
