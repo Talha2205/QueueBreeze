@@ -14,7 +14,7 @@ export function BrandMark({ className, inverted = false }: { className?: string;
             <span className="bg-token text-token-foreground flex size-9 items-center justify-center rounded-lg">
                 <AppLogoIcon className="size-6 fill-current" />
             </span>
-            QueueBreeze
+            QueueCinch
         </span>
     );
 }

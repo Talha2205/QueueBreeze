@@ -14,7 +14,7 @@ export default function PublicLayout({ children, bare = false }: { children: Rea
         <div className="bg-background flex min-h-svh flex-col">
             <header className="bg-card/85 sticky top-0 z-30 border-b backdrop-blur">
                 <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                    <Link href="/" aria-label="QueueBreeze home">
+                    <Link href="/" aria-label="QueueCinch home">
                         <BrandMark />
                     </Link>
                     <nav className="flex items-center gap-1 sm:gap-2">

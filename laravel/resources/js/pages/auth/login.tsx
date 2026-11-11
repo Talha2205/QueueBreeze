@@ -98,7 +98,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 </div>
 
                 <div className="bg-card text-muted-foreground rounded-xl border p-4 text-center text-sm">
-                    New to QueueBreeze?{' '}
+                    New to QueueCinch?{' '}
                     <TextLink href={route('register')} tabIndex={5} className="text-primary font-semibold">
                         Register your clinic
                     </TextLink>

@@ -1,4 +1,4 @@
-# QueueBreeze: Laravel + React Migration — Design
+# QueueCinch: Laravel + React Migration — Design
 
 **Date:** 2026-10-14
 **Branch:** `laravel-migration`
@@ -6,7 +6,7 @@
 
 ## 1. Goal
 
-Rebuild QueueBreeze (clinic queue management) on **Laravel 12 + React (Inertia)** using Laravel's official React starter kit UI, and turn notifications into a first-class module that sends **SMS and WhatsApp (Twilio)** plus **push notifications (Firebase Cloud Messaging)**.
+Rebuild QueueCinch (clinic queue management) on **Laravel 12 + React (Inertia)** using Laravel's official React starter kit UI, and turn notifications into a first-class module that sends **SMS and WhatsApp (Twilio)** plus **push notifications (Firebase Cloud Messaging)**.
 
 Success means:
 
@@ -168,7 +168,7 @@ VITE_FIREBASE_API_KEY=  VITE_FIREBASE_PROJECT_ID=  VITE_FIREBASE_MESSAGING_SENDE
 ## 10. Delivery phases
 
 1. **Phase 1: foundation + notifications.**
-   - Node 22, Laravel scaffold, migrations, enums, models, seeders (the same demo logins: `admin@queuebreeze.test / Admin@12345`, `reception@queuebreeze.test / Reception@123`).
+   - Node 22, Laravel scaffold, migrations, enums, models, seeders (the same demo logins: `admin@queuecinch.test / Admin@12345`, `reception@queuecinch.test / Reception@123`).
    - Register-with-clinic, active-user guard, dashboard.
    - The full notifications module and page, plus push wiring.
 2. **Phase 2: queue features.**

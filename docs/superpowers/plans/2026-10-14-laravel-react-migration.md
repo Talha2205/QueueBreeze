@@ -1,8 +1,8 @@
-# QueueBreeze Laravel + React Migration Implementation Plan
+# QueueCinch Laravel + React Migration Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the Symfony QueueBreeze app with a Laravel 12 + Inertia React app that keeps every queue rule and adds a notifications module (Twilio SMS/WhatsApp + Firebase push).
+**Goal:** Replace the Symfony QueueCinch app with a Laravel 12 + Inertia React app that keeps every queue rule and adds a notifications module (Twilio SMS/WhatsApp + Firebase push).
 
 **Architecture:** This is the official `laravel/react-starter-kit` with thin controllers, ported domain services under `app/Services`, and Laravel Notifications with three custom channels that share one `NotificationGateway` (a log driver for dev, a live driver for Twilio REST and FCM).
 
@@ -17,7 +17,7 @@
 - Tests use the PHPUnit class style that the starter kit ships (`class XTest extends TestCase`, `use RefreshDatabase`). This deviates from the spec's "Pest" because the kit has no Pest installed; the behaviour coverage is the same.
 - Phones are stored as E.164 `+923XXXXXXXXX` via `App\Support\PakistaniPhone::normalize()`.
 - Notification wording is copied verbatim from Symfony `NotificationMessageFactory`.
-- Demo logins: `admin@queuebreeze.test / Admin@12345`, `reception@queuebreeze.test / Reception@123`.
+- Demo logins: `admin@queuecinch.test / Admin@12345`, `reception@queuecinch.test / Reception@123`.
 - Default `clinics.notification_mode = 'log'`. Tests never hit the network (`Http::fake`, mocked Firebase messaging).
 - Every staff query is scoped to `auth()->user()->clinic_id`.
 - The Symfony reference copy lives at `$SCRATCH/symfony-ref` (`git archive 3e7c2a4`) for porting.
@@ -40,7 +40,7 @@
 
 - [ ] `git archive HEAD | tar -x -C $SCRATCH/symfony-ref` (reference copy). Move the untracked `tests/Service` into the reference copy too.
 - [ ] Delete the Symfony files, then `cp -a $SCRATCH/kit/. .`
-- [ ] `.env`: `APP_NAME=QueueBreeze`, `DB_CONNECTION=sqlite`, `QUEUE_CONNECTION=database`. Run `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate`.
+- [ ] `.env`: `APP_NAME=QueueCinch`, `DB_CONNECTION=sqlite`, `QUEUE_CONNECTION=database`. Run `php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate`.
 - [ ] Add the script `"types": "tsc --noEmit"` to `package.json`. Run `npm install`, `npm run build`, `npm run types`.
 - [ ] Run `php artisan test`. Expected: the kit's tests pass.
 - [ ] Commit: `chore: replace Symfony app with Laravel React starter kit`.
@@ -138,7 +138,7 @@ final class NotificationDispatcher {
     public function resend(NotificationLog $log): void;
 }
 ```
-- `QueueUpdate implements ShouldQueue` with `$tries = 3`, `$backoff = [10, 60]` and `afterCommit()`. `via()` gives the entry channel's class, plus `FcmChannel::class` when fcm_token is set. The PUSH title is `"QueueBreeze — Token {token}"`.
+- `QueueUpdate implements ShouldQueue` with `$tries = 3`, `$backoff = [10, 60]` and `afterCommit()`. `via()` gives the entry channel's class, plus `FcmChannel::class` when fcm_token is set. The PUSH title is `"QueueCinch — Token {token}"`.
 - `ManualMessage(NotificationChannel $channel, string $body, Clinic, ?QueueEntry, User)`: `via()` gives the one matching channel class.
 - `FcmChannel` uses the same logging. When there is no token, it does nothing.
 - `QueueMessageFactory` takes position and waitText as arguments. It builds the tracking URL with `route('patient.token', $entry->public_id)`; that route is defined in Task 9, and until then a placeholder route with the same name is registered in Task 5 (`GET /q/{publicId}` returning 404) so the URL generator works.

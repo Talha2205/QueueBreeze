@@ -22,8 +22,8 @@ class SeederTest extends TestCase
         $this->seed();
 
         $clinic = Clinic::where('slug', 'city-care')->firstOrFail();
-        $admin = User::where('email', 'admin@queuebreeze.test')->firstOrFail();
-        $reception = User::where('email', 'reception@queuebreeze.test')->firstOrFail();
+        $admin = User::where('email', 'admin@queuecinch.test')->firstOrFail();
+        $reception = User::where('email', 'reception@queuecinch.test')->firstOrFail();
 
         $this->assertSame(UserRole::ADMIN, $admin->role);
         $this->assertSame(UserRole::RECEPTIONIST, $reception->role);

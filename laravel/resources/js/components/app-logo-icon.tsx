@@ -1,6 +1,6 @@
 import { SVGAttributes } from 'react';
 
-/** Three queued figures moving forward: the QueueBreeze mark. */
+/** Three queued figures moving forward: the QueueCinch mark. */
 export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
     return (
         <svg {...props} viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

@@ -36,6 +36,6 @@ export async function listenForForegroundPush(config: FirebaseWebConfig, onMessa
     const app = getApps()[0] ?? initializeApp(appConfig);
 
     return messaging.onMessage(messaging.getMessaging(app), (payload) => {
-        onMessage(payload.notification?.title ?? 'QueueBreeze', payload.notification?.body ?? '');
+        onMessage(payload.notification?.title ?? 'QueueCinch', payload.notification?.body ?? '');
     });
 }

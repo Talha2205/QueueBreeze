@@ -11,7 +11,7 @@ export default function AppLogo() {
                 <AppLogoIcon className="size-6 fill-current" />
             </div>
             <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="font-display truncate text-base leading-none font-bold text-white">QueueBreeze</span>
+                <span className="font-display truncate text-base leading-none font-bold text-white">QueueCinch</span>
                 {auth.clinic && <span className="text-sidebar-foreground/70 mt-1 truncate text-xs">{auth.clinic.name}</span>}
             </div>
         </>

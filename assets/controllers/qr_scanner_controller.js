@@ -24,7 +24,7 @@ export default class extends Controller {
     onScan(text) {
         const url = new URL(text, window.location.origin);
         if (url.origin !== window.location.origin || url.pathname !== SCAN_PATH) {
-            this.showMessage('That QR code is not a QueueBreeze check-in code.');
+            this.showMessage('That QR code is not a QueueCinch check-in code.');
             return;
         }
 

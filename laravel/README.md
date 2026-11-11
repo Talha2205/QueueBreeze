@@ -1,4 +1,4 @@
-# QueueBreeze
+# QueueCinch
 
 Clinic queue management on **Laravel 12 + Inertia React** (the official Laravel React starter kit: TypeScript, Tailwind 4, shadcn/ui).
 
@@ -37,8 +37,8 @@ Then open http://localhost:8000.
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@queuebreeze.test` | `Admin@12345` |
-| Receptionist | `reception@queuebreeze.test` | `Reception@123` |
+| Admin | `admin@queuecinch.test` | `Admin@12345` |
+| Receptionist | `reception@queuecinch.test` | `Reception@123` |
 
 New clinics can also sign up at `/register`. That creates the clinic plus its first admin account.
 
@@ -63,7 +63,7 @@ php artisan db:seed --class=MessageTemplateSeeder   # safe to run again
 
 1. Use a spare Android phone with a SIM that can send SMS. Install **SMS Gateway for Android** (by capcom6) from the Play Store or GitHub.
 2. In the app, turn on **Local server**. Note the address it shows (e.g. `http://192.168.1.50:8080`) and the username/password.
-3. The server running QueueBreeze must be able to reach that address:
+3. The server running QueueCinch must be able to reach that address:
    - **Server in the clinic:** keep the phone on the **same Wi-Fi** as the server. Give the phone a fixed IP (a DHCP reservation in the router), so the address doesn't change.
    - **Server in the cloud:** join the phone and the server to the same **Tailscale** (or another VPN) network, and use the phone's Tailscale IP.
 4. Keep the phone **plugged in and charging**. Turn off **battery optimisation** for the gateway app (*Settings → Apps → SMS Gateway → Battery → Unrestricted*), so Android doesn't put it to sleep.
@@ -115,12 +115,12 @@ Once these are set, patients see a **Turn on** button on their token page. Their
 [Laravel Cloud](https://cloud.laravel.com) runs the app, its database, the scheduler and the queue worker. Its disk is wiped on every deploy, so production uses MySQL or Postgres, not SQLite.
 
 1. Push the branch to GitHub.
-2. In Laravel Cloud: **New application** → pick the `QueueBreeze` repository and the branch. When asked for the app's directory, choose **`laravel`**.
+2. In Laravel Cloud: **New application** → pick the `QueueCinch` repository and the branch. When asked for the app's directory, choose **`laravel`**.
 3. On the environment's canvas, click **Add database** and create a **Laravel MySQL** or **Serverless Postgres** database in the same region. Cloud fills in the `DB_*` settings itself.
 4. **Environment variables** (Settings → Environment variables):
 
    ```dotenv
-   APP_NAME=QueueBreeze
+   APP_NAME=QueueCinch
    APP_ENV=production
    APP_DEBUG=false
    APP_TIMEZONE=Asia/Karachi

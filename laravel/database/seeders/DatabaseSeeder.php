@@ -12,11 +12,11 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    public const ADMIN_EMAIL = 'admin@queuebreeze.test';
+    public const ADMIN_EMAIL = 'admin@queuecinch.test';
 
     public const ADMIN_PASSWORD = 'Admin@12345';
 
-    public const RECEPTIONIST_EMAIL = 'reception@queuebreeze.test';
+    public const RECEPTIONIST_EMAIL = 'reception@queuecinch.test';
 
     public const RECEPTIONIST_PASSWORD = 'Reception@123';
 

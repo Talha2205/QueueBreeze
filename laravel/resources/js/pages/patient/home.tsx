@@ -199,7 +199,7 @@ function MessagePreview() {
                     icon: MessageCircle,
                     channel: 'WhatsApp',
                     time: '10:02',
-                    text: 'QueueBreeze: Token A019 confirmed with Dr. Ayesha Khan. You are 6th in line. Estimated wait: 35–45 minutes.',
+                    text: 'QueueCinch: Token A019 confirmed with Dr. Ayesha Khan. You are 6th in line. Estimated wait: 35–45 minutes.',
                 },
                 {
                     icon: MessageCircle,

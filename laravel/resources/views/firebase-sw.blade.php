@@ -1,5 +1,5 @@
 /*
- * Firebase Cloud Messaging service worker. QueueBreeze sends "notification" messages, which the
+ * Firebase Cloud Messaging service worker. QueueCinch sends "notification" messages, which the
  * Firebase SDK displays by itself while the token page is closed, so no background-message handler
  * is registered here (one would show every alert twice).
  */

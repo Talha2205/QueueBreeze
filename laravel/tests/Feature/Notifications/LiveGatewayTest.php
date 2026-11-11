@@ -42,13 +42,13 @@ class LiveGatewayTest extends TestCase
             $payload = $message->jsonSerialize();
 
             return $payload['token'] === 'fcm-token'
-                && $payload['notification']['title'] === 'QueueBreeze'
+                && $payload['notification']['title'] === 'QueueCinch'
                 && $payload['notification']['body'] === 'You are next';
         })->andReturn(['name' => 'projects/demo/messages/1']);
         $this->app->instance(Messaging::class, $messaging);
 
         try {
-            $this->assertSame('projects/demo/messages/1', app(LiveGateway::class)->sendPush('fcm-token', 'QueueBreeze', 'You are next'));
+            $this->assertSame('projects/demo/messages/1', app(LiveGateway::class)->sendPush('fcm-token', 'QueueCinch', 'You are next'));
         } finally {
             unlink($credentials);
         }
