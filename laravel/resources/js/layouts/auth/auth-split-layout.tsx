@@ -1,3 +1,4 @@
+import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { BrandMark } from '@/components/brand-mark';
 import { TokenTicket } from '@/components/brand/token-ticket';
 import { cn } from '@/lib/utils';
@@ -66,9 +67,12 @@ export default function AuthSplitLayout({ children, title, description, wide = f
             </aside>
 
             <div className="flex flex-col px-4 py-8 sm:px-8 lg:px-12">
-                <Link href="/" className="lg:hidden">
-                    <BrandMark />
-                </Link>
+                <div className="flex items-center justify-between">
+                    <Link href="/" className="lg:hidden">
+                        <BrandMark />
+                    </Link>
+                    <AppearanceToggleDropdown className="ml-auto" />
+                </div>
                 <div className={cn('mx-auto my-auto w-full py-10', wide ? 'max-w-xl' : 'max-w-md')}>
                     <div className="mb-8">
                         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>

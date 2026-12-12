@@ -1,3 +1,4 @@
+import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { BrandMark } from '@/components/brand-mark';
 import { FlashToaster } from '@/components/flash-toaster';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ export default function PublicLayout({ children, bare = false }: { children: Rea
                         <BrandMark />
                     </Link>
                     <nav className="flex items-center gap-1 sm:gap-2">
+                        <AppearanceToggleDropdown />
                         <Button variant="ghost" asChild className="hidden sm:inline-flex">
                             <Link href="/join">Get a token</Link>
                         </Button>

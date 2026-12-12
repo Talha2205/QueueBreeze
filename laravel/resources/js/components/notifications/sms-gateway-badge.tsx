@@ -22,13 +22,13 @@ const STATES: Record<SmsGatewayStatus, { label: string; className: string; dot: 
     },
 };
 
-export function SmsGatewayBadge({ status }: { status: SmsGatewayStatus }) {
+export function SmsGatewayBadge({ status, compact = false }: { status: SmsGatewayStatus; compact?: boolean }) {
     const state = STATES[status];
 
     return (
         <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', state.className)} title={state.title}>
             <span aria-hidden className={cn('size-2 rounded-full', state.dot)} />
-            SMS gateway: {state.label}
+            {compact ? state.label : `SMS gateway: ${state.label}`}
         </span>
     );
 }
