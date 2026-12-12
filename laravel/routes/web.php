@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\NotificationSettingsController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Patient\HomeController;
@@ -24,6 +25,8 @@ Route::view('sms', 'sms-link')->name('sms-link');
 Route::get('join', [JoinController::class, 'chooseDoctor'])->name('join');
 Route::get('join/details', [JoinController::class, 'details'])->name('join.details');
 Route::post('join', [JoinController::class, 'submit'])->middleware('throttle:join')->name('join.submit');
+Route::get('cron/close-day', [CronController::class, 'closeDay'])->name('cron.close-day');
+Route::post('cron/migrate', [CronController::class, 'migrate'])->name('cron.migrate');
 Route::get('firebase-messaging-sw.js', [TokenController::class, 'serviceWorker'])->name('firebase.sw');
 
 Route::prefix('q/{publicId}')->where(['publicId' => '[a-f0-9]{40}'])->group(function () {

@@ -18,9 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         // A local tunnel (cloudflared) forwards HTTPS traffic from 127.0.0.1; trust its X-Forwarded-* headers.
+        // Behind Vercel's edge set TRUSTED_PROXIES=* so HTTPS and the client IP are detected.
         // Laravel Cloud is left alone: Laravel trusts its load balancer by itself when no proxies are set.
         if (! laravel_cloud()) {
-            $middleware->trustProxies(at: '127.0.0.1');
+            $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
         }
 
         $middleware->web(append: [
@@ -30,6 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
+
+        // /cron/* is called by Vercel Cron or curl with a Bearer secret, not from a browser form.
+        $middleware->validateCsrfTokens(except: ['cron/*']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Broken queue rules (wrong status, doctor paused, ...) go back to the page as a flash error.

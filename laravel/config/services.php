@@ -54,4 +54,9 @@ return [
         'timeout' => 10,
     ],
 
+    // Shared secret for /cron/* endpoints (Vercel Cron sends it as a Bearer token).
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
 ];

@@ -147,6 +147,43 @@ Once these are set, patients see a **Turn on** button on their token page. Their
 
 **SMS from the cloud.** Laravel Cloud can't reach a gateway phone on the clinic Wi-Fi, and it can't join a Tailscale network. Keep `SMS_DRIVER=log` there and use WhatsApp, or switch the gateway app to its **Cloud server** mode. That mode uses a different request format (`POST https://api.sms-gate.app/3rdparty/v1/messages`), so `AndroidGatewaySmsSender` needs a small change first.
 
+## Deploying to Vercel
+
+Vercel runs the app from the `Dockerfile` with its **Container Runtime** (FrankenPHP, PHP 8.4). The files are `Dockerfile`, `Caddyfile`, `.dockerignore` and `vercel.json`. Vercel has no shell, worker or scheduler, so:
+
+- the queue runs inline (`QUEUE_CONNECTION=sync`, set in the image). Fine with `SMS_DRIVER=log` + WhatsApp. The Android gateway is unreachable from Vercel anyway.
+- **Vercel Cron** calls `GET /cron/close-day` at 18:59 UTC (23:59 in Karachi), authenticated with `CRON_SECRET`.
+- migrations run with `POST /cron/migrate` (same secret) after a deploy that adds them.
+- the disk isn't kept, so use a hosted database (Neon Postgres from the Vercel Marketplace works).
+
+1. In Vercel: **Add New → Project**, import the GitHub repository and set **Root Directory** to **`laravel`**. The framework preset should show *Container*. If it doesn't, pick it.
+2. **Storage → Create Database → Neon (Postgres)** and connect it to the project. Copy its pooled connection string.
+3. **Environment variables** (Production):
+
+   ```dotenv
+   APP_NAME=QueueCinch
+   APP_KEY=base64:...            # php artisan key:generate --show
+   APP_URL=https://<project>.vercel.app
+   APP_TIMEZONE=Asia/Karachi
+   TRUSTED_PROXIES=*
+   DB_CONNECTION=pgsql
+   DB_URL=postgresql://...       # the Neon connection string (keep ?sslmode=require)
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   SMS_DRIVER=log
+   CRON_SECRET=<long random string>   # openssl rand -hex 32
+   ```
+
+4. **Deploy**, then create the tables once:
+
+   ```bash
+   curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<project>.vercel.app/cron/migrate
+   ```
+
+5. Open `/register` to create the clinic and its admin account.
+
+Alternatively, from this folder with the CLI: `npx vercel link`, `npx vercel env add <NAME> production` for each variable, then `npx vercel --prod`.
+
 ## Tests
 
 ```bash
