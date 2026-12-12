@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button';
+import { WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { cn } from '@/lib/utils';
 import { MessageCircle } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 interface WhatsAppButtonProps {
-    /** wa.me or whatsapp:// link with the message already filled in. */
+    /** web.whatsapp.com or whatsapp:// link with the message already filled in. */
     href: string;
     /** Called as WhatsApp opens, to record that staff sent the message. */
     onOpen?: () => void;
@@ -16,7 +17,8 @@ interface WhatsAppButtonProps {
 
 /**
  * Opens WhatsApp (web or desktop app) with the message typed in, from the clinic's own account.
- * It is a real link, so the browser never treats the new tab as a pop-up.
+ * It is a real link, so the browser never treats the tab as a pop-up. The tab is named, so it is reused
+ * on the next send instead of opening another one (no rel=noopener: that would force a new tab each time).
  */
 export function WhatsAppButton({ href, onOpen, size = 'default', className, disabled = false, children = 'Send on WhatsApp' }: WhatsAppButtonProps) {
     return (
@@ -25,7 +27,7 @@ export function WhatsAppButton({ href, onOpen, size = 'default', className, disa
             size={size}
             className={cn('bg-success hover:bg-success/90 text-white', disabled && 'pointer-events-none opacity-50', className)}
         >
-            <a href={href} target="_blank" rel="noopener noreferrer" onClick={onOpen} aria-disabled={disabled}>
+            <a href={href} target={WHATSAPP_TARGET} onClick={onOpen} aria-disabled={disabled}>
                 <MessageCircle className="size-4" />
                 {children}
             </a>

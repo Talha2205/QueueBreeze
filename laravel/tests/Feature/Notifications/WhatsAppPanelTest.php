@@ -115,7 +115,7 @@ class WhatsAppPanelTest extends TestCase
             ->where('whatsappQueue.0.type', 'APPROACHING')
             ->where('whatsappQueue.0.type_label', 'Turn approaching')
             ->where('whatsappQueue.0.recipient', '+92 3XX XXXX567')
-            ->where('whatsappQueue.0.url', 'https://wa.me/923001234567?text='.rawurlencode($approaching->body))
+            ->where('whatsappQueue.0.url', 'https://web.whatsapp.com/send?phone=923001234567&text='.rawurlencode($approaching->body))
             ->where('whatsappQueue.0.token_number', $approaching->queueEntry->token_number));
     }
 
@@ -138,7 +138,7 @@ class WhatsAppPanelTest extends TestCase
         $this->assertSame(['JOINED', 'APPROACHING', 'CALLED', 'RECALLED', 'CANCELLED'], array_column($response->json('messages'), 'type'));
         $called = collect($response->json('messages'))->firstWhere('type', 'CALLED');
         $this->assertSame('Called in', $called['label']);
-        $this->assertSame('https://wa.me/923001234567?text='.rawurlencode("City Care: Token A001, please proceed to Dr. Ayesha's room now."), $called['url']);
+        $this->assertSame('https://web.whatsapp.com/send?phone=923001234567&text='.rawurlencode("City Care: Token A001, please proceed to Dr. Ayesha's room now."), $called['url']);
     }
 
     public function test_compose_form_gets_each_message_filled_in_for_the_patient(): void

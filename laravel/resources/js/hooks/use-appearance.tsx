@@ -2,45 +2,52 @@ import { useEffect, useState } from 'react';
 
 export type Appearance = 'light' | 'dark' | 'system';
 
-const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+const STORAGE_KEY = 'appearance';
+
+const mediaQuery = () => window.matchMedia('(prefers-color-scheme: dark)');
+
+const stored = (): Appearance => {
+    try {
+        const value = localStorage.getItem(STORAGE_KEY);
+
+        return value === 'light' || value === 'dark' || value === 'system' ? value : 'system';
+    } catch {
+        return 'system';
+    }
+};
 
 const applyTheme = (appearance: Appearance) => {
-    const isDark = appearance === 'dark' || (appearance === 'system' && prefersDark());
+    const isDark = appearance === 'dark' || (appearance === 'system' && mediaQuery().matches);
 
     document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 };
 
-const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-const handleSystemThemeChange = () => {
-    const currentAppearance = localStorage.getItem('appearance') as Appearance;
-    applyTheme(currentAppearance || 'light');
-};
+const handleSystemThemeChange = () => applyTheme(stored());
 
 export function initializeTheme() {
-    const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'light';
+    applyTheme(stored());
 
-    applyTheme(savedAppearance);
-
-    // Add the event listener for system theme changes...
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
+    // Follow the operating system while the choice is "system".
+    mediaQuery().addEventListener('change', handleSystemThemeChange);
 }
 
 export function useAppearance() {
-    const [appearance, setAppearance] = useState<Appearance>('light');
+    const [appearance, setAppearance] = useState<Appearance>(stored);
 
     const updateAppearance = (mode: Appearance) => {
         setAppearance(mode);
-        localStorage.setItem('appearance', mode);
+        try {
+            localStorage.setItem(STORAGE_KEY, mode);
+        } catch {
+            // Private mode: the choice just won't be remembered.
+        }
         applyTheme(mode);
     };
 
     useEffect(() => {
-        const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
-        updateAppearance(savedAppearance || 'light');
-
-        return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
-    }, []);
+        applyTheme(appearance);
+    }, [appearance]);
 
     return { appearance, updateAppearance };
 }

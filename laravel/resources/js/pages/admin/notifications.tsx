@@ -10,9 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { cn } from '@/lib/utils';
 import { type SharedData, type SmsGatewayStatus } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { LoaderCircle, MessageCircle, Send } from 'lucide-react';
+import { BellRing, ChevronDown, LoaderCircle, MessageCircle, MessageSquareText, Send } from 'lucide-react';
 import { type FormEventHandler, type ReactNode } from 'react';
 
 interface Props {
@@ -26,7 +27,12 @@ interface Props {
 }
 
 export default function NotificationSettings({ clinic, templates, placeholders, sample, gateway, firebase, notification_modes }: Props) {
-    const byType = templates.reduce<Record<string, MessageTemplateRow[]>>((groups, template) => {
+    // Only channels that are actually set up are shown. WhatsApp needs no server setup.
+    const smsOn = gateway.driver === 'android';
+    const pushOn = firebase;
+
+    const visible = templates.filter((template) => template.channel !== 'SMS' || smsOn);
+    const byType = visible.reduce<Record<string, MessageTemplateRow[]>>((groups, template) => {
         (groups[template.type] ??= []).push(template);
         return groups;
     }, {});
@@ -34,57 +40,79 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
     return (
         <AppLayout breadcrumbs={[{ title: 'Patient messages', href: '/admin/notifications' }]}>
             <Head title="Patient messages" />
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
-                <PageHeader title="Patient messages" description="What patients are told as the queue moves, and how it reaches them." />
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-4 sm:p-6 lg:p-8">
+                <PageHeader title="Patient messages" description="Choose when patients are told about their turn, and what the message says." />
 
-                <div className="grid items-start gap-6 lg:grid-cols-2">
-                    <SettingsCard clinic={clinic} firebase={firebase} modes={notification_modes} />
-                    <GatewayCard gateway={gateway} />
+                <section aria-label="Active channels" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <ChannelTile icon={MessageCircle} name="WhatsApp" hint="Sent from the reception computer" tone="success" />
+                    {smsOn && (
+                        <ChannelTile icon={MessageSquareText} name="SMS" hint="Sent from the clinic's Android phone" tone="primary">
+                            <SmsGatewayBadge status={gateway.status} compact />
+                        </ChannelTile>
+                    )}
+                    {pushOn && <ChannelTile icon={BellRing} name="Browser alerts" hint="Pop-ups on the patient's phone" tone="token" />}
+                </section>
+
+                <div className={cn('grid items-start gap-6', smsOn && 'lg:grid-cols-2')}>
+                    <SettingsCard clinic={clinic} showPush={pushOn} modes={notification_modes} />
+                    {smsOn && <SmsCard gateway={gateway} />}
                 </div>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <MessageCircle className="text-success size-5" /> WhatsApp
-                        </CardTitle>
-                        <CardDescription>
-                            WhatsApp messages are sent from the WhatsApp account logged in on this computer. Link the clinic's WhatsApp Business
-                            number to WhatsApp Web/Desktop on the reception PC.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="text-muted-foreground text-sm">
-                        Patients who chose WhatsApp appear in the dashboard's “WhatsApp to send” list. The receptionist presses{' '}
-                        <span className="text-foreground font-medium">Send on WhatsApp</span>, WhatsApp opens with the message typed in, and they
-                        press Send.
-                    </CardContent>
-                </Card>
 
                 <section className="space-y-4">
                     <div>
-                        <h2 className="text-lg font-semibold">Message templates</h2>
+                        <h2 className="text-xl font-semibold">What patients receive</h2>
                         <p className="text-muted-foreground text-sm">
-                            Click a placeholder to insert it. SMS longer than 160 characters (70 with Urdu) is sent as several messages.
+                            Tap a message to edit it. Tap a tag like <span className="text-foreground font-mono font-medium">{'{token}'}</span> to drop in the patient's
+                            name, token or wait time.
                         </p>
                     </div>
-                    {Object.entries(byType).map(([type, group]) => (
-                        <Card key={type}>
-                            <CardHeader className="pb-0">
-                                <CardTitle className="text-base">{group[0].type_label}</CardTitle>
-                            </CardHeader>
-                            <CardContent className="grid gap-4 lg:grid-cols-2">
-                                {group.map((template) => (
-                                    <TemplateEditor key={template.id} template={template} placeholders={placeholders} sample={sample} />
-                                ))}
-                            </CardContent>
-                        </Card>
-                    ))}
+
+                    <div className="space-y-3">
+                        {Object.entries(byType).map(([type, group], index) => (
+                            <details key={type} open={index === 0} className="group bg-card rounded-xl border shadow-xs">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                                    <span className="font-medium">{group[0].type_label}</span>
+                                    <span className="text-muted-foreground flex items-center gap-3 text-xs">
+                                        {group.some((template) => !template.is_active) && <span>Some messages are off</span>}
+                                        <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+                                    </span>
+                                </summary>
+                                <div className={cn('grid gap-4 border-t p-5', group.length > 1 && 'lg:grid-cols-2')}>
+                                    {group.map((template) => (
+                                        <TemplateEditor key={template.id} template={template} placeholders={placeholders} sample={sample} />
+                                    ))}
+                                </div>
+                            </details>
+                        ))}
+                    </div>
                 </section>
             </div>
         </AppLayout>
     );
 }
 
-function SettingsCard({ clinic, firebase, modes }: { clinic: Props['clinic']; firebase: boolean; modes: Props['notification_modes'] }) {
+const TONES = {
+    success: 'bg-success-soft text-success',
+    primary: 'bg-accent text-accent-foreground',
+    token: 'bg-token-soft text-token-foreground dark:text-token',
+} as const;
+
+function ChannelTile({ icon: Icon, name, hint, tone, children }: { icon: typeof BellRing; name: string; hint: string; tone: keyof typeof TONES; children?: ReactNode }) {
+    return (
+        <div className="bg-card flex items-center gap-3 rounded-xl border p-4 shadow-xs">
+            <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TONES[tone])}>
+                <Icon className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+                <p className="font-medium">{name}</p>
+                <p className="text-muted-foreground truncate text-xs">{hint}</p>
+            </div>
+            {children ?? <span className="bg-success-soft text-success rounded-full px-2.5 py-1 text-xs font-medium">On</span>}
+        </div>
+    );
+}
+
+function SettingsCard({ clinic, showPush, modes }: { clinic: Props['clinic']; showPush: boolean; modes: Props['notification_modes'] }) {
     const { data, setData, put, processing, errors } = useForm(clinic);
 
     const submit: FormEventHandler = (e) => {
@@ -95,12 +123,13 @@ function SettingsCard({ clinic, firebase, modes }: { clinic: Props['clinic']; fi
     return (
         <Card>
             <CardHeader>
-                <CardTitle>When and how</CardTitle>
+                <CardTitle>Timing and options</CardTitle>
+                <CardDescription>These apply to every doctor in your clinic.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={submit} className="grid gap-4">
+                <form onSubmit={submit} className="grid gap-5">
                     <div className="grid gap-2">
-                        <Label htmlFor="notify_threshold">Send “turn approaching” when within this many places</Label>
+                        <Label htmlFor="notify_threshold">Tell a patient their turn is near when they are this many places away</Label>
                         <Input
                             id="notify_threshold"
                             type="number"
@@ -108,39 +137,43 @@ function SettingsCard({ clinic, firebase, modes }: { clinic: Props['clinic']; fi
                             max={20}
                             value={data.notify_threshold}
                             onChange={(e) => setData('notify_threshold', Number(e.target.value))}
-                            className="w-28"
+                            className="w-24"
                         />
                         <InputError message={errors.notify_threshold} />
                     </div>
+
                     <CheckField
                         id="whatsapp_desktop"
-                        label="Use WhatsApp Desktop app"
-                        hint="Open links in the installed WhatsApp app (whatsapp://) instead of WhatsApp Web in the browser."
+                        label="Open the WhatsApp app instead of WhatsApp Web"
+                        hint="Turn this on if reception uses the WhatsApp desktop app."
                         checked={data.whatsapp_desktop}
                         onChange={(value) => setData('whatsapp_desktop', value)}
                     />
-                    <div className="grid gap-2">
-                        <Label htmlFor="notification_mode">Browser push</Label>
-                        <Select
-                            value={data.notification_mode}
-                            onValueChange={(value) => setData('notification_mode', value as Props['clinic']['notification_mode'])}
-                        >
-                            <SelectTrigger id="notification_mode">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {modes.map((mode) => (
-                                    <SelectItem key={mode.value} value={mode.value}>
-                                        {mode.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <p className="text-muted-foreground text-xs">Firebase credentials {firebase ? 'found' : 'not configured in .env'}.</p>
-                        <InputError message={errors.notification_mode} />
-                    </div>
+
+                    {showPush && (
+                        <div className="grid gap-2">
+                            <Label htmlFor="notification_mode">Browser alerts</Label>
+                            <Select
+                                value={data.notification_mode}
+                                onValueChange={(value) => setData('notification_mode', value as Props['clinic']['notification_mode'])}
+                            >
+                                <SelectTrigger id="notification_mode">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {modes.map((mode) => (
+                                        <SelectItem key={mode.value} value={mode.value}>
+                                            {mode.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <InputError message={errors.notification_mode} />
+                        </div>
+                    )}
+
                     <Button type="submit" disabled={processing} className="justify-self-start">
-                        Save settings
+                        Save
                     </Button>
                 </form>
             </CardContent>
@@ -148,7 +181,7 @@ function SettingsCard({ clinic, firebase, modes }: { clinic: Props['clinic']; fi
     );
 }
 
-function GatewayCard({ gateway }: { gateway: Props['gateway'] }) {
+function SmsCard({ gateway }: { gateway: Props['gateway'] }) {
     const { auth } = usePage<SharedData>().props;
     const { setData, post, processing, errors } = useForm({ phone: '' });
 
@@ -160,23 +193,12 @@ function GatewayCard({ gateway }: { gateway: Props['gateway'] }) {
     return (
         <Card>
             <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle>SMS gateway phone</CardTitle>
-                    <SmsGatewayBadge status={gateway.status} />
-                </div>
-                <CardDescription>
-                    An Android phone running “SMS Gateway for Android” sends SMS from its own SIM. These values come from the server's .env file.
-                </CardDescription>
+                <CardTitle>Check the SMS phone</CardTitle>
+                <CardDescription>Send yourself a test message to make sure the clinic's Android phone is working.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-5">
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                    <Row label="SMS_DRIVER">{gateway.driver}</Row>
-                    <Row label="ANDROID_SMS_URL">{gateway.url || <Missing />}</Row>
-                    <Row label="ANDROID_SMS_USERNAME">{gateway.username || <Missing />}</Row>
-                    <Row label="ANDROID_SMS_PASSWORD">{gateway.password_set ? '••••••••' : <Missing />}</Row>
-                </dl>
-                <form onSubmit={submit} className="grid gap-2 border-t pt-4">
-                    <Label htmlFor="test_phone">Send test SMS</Label>
+                <form onSubmit={submit} className="grid gap-2">
+                    <Label htmlFor="test_phone">Your mobile number</Label>
                     <div className="flex flex-col gap-2 sm:flex-row">
                         <div className="flex-1">
                             <PhoneInput
@@ -188,11 +210,20 @@ function GatewayCard({ gateway }: { gateway: Props['gateway'] }) {
                         </div>
                         <Button type="submit" variant="outline" disabled={processing}>
                             {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
-                            Send test SMS
+                            Send test
                         </Button>
                     </div>
                     <InputError message={errors.phone} />
                 </form>
+
+                <details className="text-sm">
+                    <summary className="text-muted-foreground hover:text-foreground cursor-pointer">Connection details</summary>
+                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+                        <Row label="Address">{gateway.url || <Missing />}</Row>
+                        <Row label="Username">{gateway.username || <Missing />}</Row>
+                        <Row label="Password">{gateway.password_set ? '••••••••' : <Missing />}</Row>
+                    </dl>
+                </details>
             </CardContent>
         </Card>
     );
@@ -201,7 +232,7 @@ function GatewayCard({ gateway }: { gateway: Props['gateway'] }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
     return (
         <>
-            <dt className="text-muted-foreground font-mono text-xs leading-5">{label}</dt>
+            <dt className="text-muted-foreground text-xs leading-5">{label}</dt>
             <dd className="truncate font-mono text-xs leading-5">{children}</dd>
         </>
     );

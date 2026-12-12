@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationChannel, type SharedData } from '@/types';
+import { isBlankTab, WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { ListOrdered, LoaderCircle, MessageCircle, Phone, Send } from 'lucide-react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
@@ -133,7 +134,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
      */
     const sendOnWhatsApp = async () => {
         const desktopApp = !!auth.clinic?.whatsapp_desktop;
-        const tab = desktopApp ? null : window.open('', '_blank');
+        const tab = desktopApp ? null : window.open('', WHATSAPP_TARGET);
         setOpeningWhatsApp(true);
         clearErrors();
 
@@ -145,7 +146,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
             });
 
             if (response.status === 422) {
-                tab?.close();
+                if (isBlankTab(tab)) tab?.close();
                 const { errors: invalid } = await response.json();
                 for (const [field, messages] of Object.entries(invalid as Record<string, string[]>)) {
                     setError(field as keyof ComposeForm, messages[0]);
@@ -156,8 +157,8 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
 
             const { url } = await response.json();
             if (tab) {
-                tab.opener = null;
                 tab.location.href = url;
+                tab.focus();
             } else {
                 window.location.href = url;
             }
@@ -165,7 +166,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
             toast.success('WhatsApp opened with your message. Press Send there.');
             router.reload({ only: ['logs'] });
         } catch {
-            tab?.close();
+            if (isBlankTab(tab)) tab?.close();
             toast.error('Could not prepare the WhatsApp message. Please try again.');
         } finally {
             setOpeningWhatsApp(false);

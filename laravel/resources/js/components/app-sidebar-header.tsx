@@ -1,3 +1,4 @@
+import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -14,13 +15,16 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
-            {auth.clinic && (
-                <Button variant="outline" size="sm" asChild>
-                    <a href={`/join?clinic=${auth.clinic.slug}`} target="_blank" rel="noreferrer">
-                        <ExternalLink className="size-4" /> <span className="hidden sm:inline">Patient page</span>
-                    </a>
-                </Button>
-            )}
+            <div className="flex items-center gap-2">
+                <AppearanceToggleDropdown />
+                {auth.clinic && (
+                    <Button variant="outline" size="sm" asChild>
+                        <a href={`/join?clinic=${auth.clinic.slug}`} target="_blank" rel="noreferrer">
+                            <ExternalLink className="size-4" /> <span className="hidden sm:inline">Patient page</span>
+                        </a>
+                    </Button>
+                )}
+            </div>
         </header>
     );
 }
