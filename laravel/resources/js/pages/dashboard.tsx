@@ -77,7 +77,7 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                     </div>
                 </div>
 
-                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+                <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
                     <section className="space-y-4">
                         <div className="flex items-baseline justify-between gap-3">
                             <h2 className="text-lg font-semibold">Doctors today</h2>
@@ -101,7 +101,7 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                                 )}
                             </Card>
                         ) : (
-                            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                                 {doctors.map((doctor) => (
                                     <DoctorCard key={doctor.id} doctor={doctor} />
                                 ))}
@@ -109,10 +109,12 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                         )}
                     </section>
 
-                    <div className="space-y-6">
-                        <WhatsAppPanel rows={whatsappQueue} />
+                    <aside className="flex flex-col gap-6 xl:sticky xl:top-22 xl:max-h-[calc(100svh-7rem)]">
+                        <div className="shrink-0">
+                            <WhatsAppPanel rows={whatsappQueue} />
+                        </div>
 
-                        <section className="space-y-4">
+                        <section className="flex min-h-56 flex-1 flex-col gap-3">
                             <div className="flex items-baseline justify-between gap-3">
                                 <h2 className="text-lg font-semibold">Recent notifications</h2>
                                 <Link
@@ -122,38 +124,40 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                                     View all <ArrowRight className="size-3.5" />
                                 </Link>
                             </div>
-                            <Card className="overflow-hidden">
+                            <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
                                 {recentNotifications.length === 0 ? (
                                     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
                                         <BellRing className="text-muted-foreground size-5" />
                                         <p className="text-muted-foreground text-sm">No messages yet today.</p>
                                     </div>
                                 ) : (
-                                    <ul className="divide-y">
+                                    <ul className="max-h-[26rem] min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain xl:max-h-none">
                                         {recentNotifications.map((log) => (
-                                            <li key={log.id} className="flex gap-3 px-4 py-3">
-                                                <div className="min-w-0 flex-1 space-y-1">
+                                            <li key={log.id} className="flex items-start gap-3 px-4 py-2.5">
+                                                <ChannelBadge channel={log.channel} iconOnly />
+                                                <div className="min-w-0 flex-1">
                                                     <div className="flex items-center justify-between gap-2">
-                                                        <ChannelBadge channel={log.channel} />
+                                                        <p className="text-muted-foreground min-w-0 truncate text-xs">
+                                                            {log.token_number ? (
+                                                                <>
+                                                                    <span className="font-display text-foreground font-semibold tabular-nums">
+                                                                        {log.token_number}
+                                                                    </span>{' '}
+                                                                    · {log.patient_name}
+                                                                </>
+                                                            ) : (
+                                                                log.recipient
+                                                            )}{' '}
+                                                            · <span className="tabular-nums">{timeFormat.format(new Date(log.created_at))}</span>
+                                                        </p>
                                                         <NotificationStatusBadge
                                                             status={log.status}
                                                             title={log.provider_response}
                                                             loggedOnly={log.logged_only}
                                                         />
                                                     </div>
-                                                    <p className="line-clamp-2 text-sm">{log.body}</p>
-                                                    <p className="text-muted-foreground truncate text-xs">
-                                                        {log.token_number ? (
-                                                            <>
-                                                                <span className="font-display text-foreground font-semibold tabular-nums">
-                                                                    {log.token_number}
-                                                                </span>{' '}
-                                                                · {log.patient_name}
-                                                            </>
-                                                        ) : (
-                                                            log.recipient
-                                                        )}{' '}
-                                                        · {timeFormat.format(new Date(log.created_at))}
+                                                    <p className="mt-0.5 truncate text-sm" title={log.body}>
+                                                        {log.body}
                                                     </p>
                                                 </div>
                                             </li>
@@ -162,7 +166,7 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                                 )}
                             </Card>
                         </section>
-                    </div>
+                    </aside>
                 </div>
             </div>
         </AppLayout>

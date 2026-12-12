@@ -52,7 +52,7 @@ export function WhatsAppPanel({ rows }: { rows: WhatsAppQueueRow[] }) {
                         <p className="text-muted-foreground text-sm">No WhatsApp messages waiting. New ones appear here as the queue moves.</p>
                     </div>
                 ) : (
-                    <ul className="divide-y">
+                    <ul className="max-h-[22rem] divide-y overflow-y-auto overscroll-contain xl:max-h-[min(22rem,40svh)]">
                         {visible.map((row) => (
                             <li
                                 key={row.id}

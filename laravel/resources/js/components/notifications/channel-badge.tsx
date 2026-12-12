@@ -13,8 +13,17 @@ export const channelLabel = (channel: NotificationChannel) => CHANNELS[channel].
 
 export const channelIcon = (channel: NotificationChannel) => CHANNELS[channel].icon;
 
-export function ChannelBadge({ channel }: { channel: NotificationChannel }) {
+export function ChannelBadge({ channel, iconOnly = false }: { channel: NotificationChannel; iconOnly?: boolean }) {
     const { label, icon: Icon, className } = CHANNELS[channel];
+
+    if (iconOnly) {
+        return (
+            <span title={label} className={cn('flex size-8 shrink-0 items-center justify-center rounded-full border', className)}>
+                <Icon className="size-4" />
+                <span className="sr-only">{label}</span>
+            </span>
+        );
+    }
 
     return (
         <Badge variant="outline" className={cn('gap-1 font-medium', className)}>

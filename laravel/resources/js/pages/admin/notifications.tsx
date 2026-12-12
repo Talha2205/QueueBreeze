@@ -43,7 +43,7 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-4 sm:p-6 lg:p-8">
                 <PageHeader title="Patient messages" description="Choose when patients are told about their turn, and what the message says." />
 
-                <section aria-label="Active channels" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <section aria-label="Active channels" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <ChannelTile icon={MessageCircle} name="WhatsApp" hint="Sent from the reception computer" tone="success" />
                     {smsOn && (
                         <ChannelTile icon={MessageSquareText} name="SMS" hint="Sent from the clinic's Android phone" tone="primary">
@@ -53,7 +53,7 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
                     {pushOn && <ChannelTile icon={BellRing} name="Browser alerts" hint="Pop-ups on the patient's phone" tone="token" />}
                 </section>
 
-                <div className={cn('grid items-start gap-6', smsOn && 'lg:grid-cols-2')}>
+                <div className={cn('grid grid-cols-1 items-start gap-6', smsOn && 'lg:grid-cols-2')}>
                     <SettingsCard clinic={clinic} showPush={pushOn} modes={notification_modes} />
                     {smsOn && <SmsCard gateway={gateway} />}
                 </div>
@@ -77,7 +77,7 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
                                         <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
                                     </span>
                                 </summary>
-                                <div className={cn('grid gap-4 border-t p-5', group.length > 1 && 'lg:grid-cols-2')}>
+                                <div className={cn('grid grid-cols-1 gap-4 border-t p-4 sm:p-5', group.length > 1 && 'lg:grid-cols-2')}>
                                     {group.map((template) => (
                                         <TemplateEditor key={template.id} template={template} placeholders={placeholders} sample={sample} />
                                     ))}

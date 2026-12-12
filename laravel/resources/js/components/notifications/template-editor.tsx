@@ -96,7 +96,7 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
                         type="button"
                         onClick={() => insert(placeholder)}
                         disabled={!data.is_active}
-                        className="bg-accent text-accent-foreground hover:bg-accent/70 rounded-md px-1.5 py-0.5 font-mono text-xs disabled:opacity-50"
+                        className="bg-accent text-accent-foreground hover:bg-accent/70 rounded-md px-2 py-1.5 font-mono text-xs disabled:opacity-50 sm:px-1.5 sm:py-0.5"
                     >
                         {placeholder}
                     </button>

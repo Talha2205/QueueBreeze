@@ -65,7 +65,7 @@ export default function DoctorQueue({ doctor, summary, rows }: Props) {
                         caption={serving ? serving.patient_name : summary.nowServing ? 'With the doctor' : 'Call the first patient to begin'}
                         className="flex flex-col justify-center"
                     />
-                    <Card className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                    <Card className="grid grid-cols-1 divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
                         <SummaryCell icon={Hourglass} label="Waiting">
                             <span className="font-display text-4xl leading-none font-bold tabular-nums">{summary.waitingCount}</span>
                             <span className="text-muted-foreground ml-1.5 text-sm">{summary.waitingCount === 1 ? 'patient' : 'patients'}</span>

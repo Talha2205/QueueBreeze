@@ -53,8 +53,8 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
                 </div>
             </div>
 
-            <div className="mt-auto flex gap-2">
-                <Button asChild className="flex-1">
+            <div className="mt-auto flex flex-wrap gap-2">
+                <Button asChild className="min-w-32 flex-1">
                     <Link href={`/doctors/${doctor.id}/queue`}>
                         Open queue <ArrowRight className="size-4" />
                     </Link>
