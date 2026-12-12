@@ -1,3 +1,4 @@
+import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import InputError from '@/components/input-error';
 import { channelIcon, channelLabel } from '@/components/notifications/channel-badge';
 import { PhoneInput } from '@/components/phone-input';
@@ -7,9 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { isBlankTab, WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationChannel, type SharedData } from '@/types';
-import { isBlankTab, WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { ListOrdered, LoaderCircle, MessageCircle, Phone, Send } from 'lucide-react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
@@ -49,13 +50,14 @@ const SEGMENT =
     'h-9 flex-1 rounded-md border-transparent hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm';
 
 export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, smsAvailable } = usePage<SharedData>().props;
+    const textDefault: NotificationChannel = smsAvailable ? 'SMS' : 'WHATSAPP';
     const [openingWhatsApp, setOpeningWhatsApp] = useState(false);
     const { data, setData, post, processing, errors, setError, reset, clearErrors } = useForm<ComposeForm>({
         recipient_type: patients.length > 0 ? 'entry' : 'phone',
         queue_entry_id: '',
         phone: '',
-        channel: 'SMS',
+        channel: textDefault,
         body: '',
     });
 
@@ -112,7 +114,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
         setData((current) => ({
             ...current,
             queue_entry_id: id,
-            channel: chosen?.channel === 'WHATSAPP' ? 'WHATSAPP' : 'SMS',
+            channel: chosen?.channel === 'WHATSAPP' ? 'WHATSAPP' : textDefault,
         }));
         clearErrors('queue_entry_id', 'channel');
     };
@@ -257,10 +259,11 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                                         key={channel}
                                         value={channel}
                                         className="data-[state=on]:border-primary data-[state=on]:ring-primary h-11 rounded-lg data-[state=on]:ring-1"
-                                        disabled={!textAvailable}
+                                        disabled={!textAvailable || (channel === 'SMS' && !smsAvailable)}
                                     >
                                         <Icon />
                                         {channelLabel(channel)}
+                                        {channel === 'SMS' && !smsAvailable && <ComingSoonBadge />}
                                     </ToggleGroupItem>
                                 );
                             })}

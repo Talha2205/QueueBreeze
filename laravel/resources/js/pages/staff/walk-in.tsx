@@ -1,3 +1,4 @@
+import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import AppLayout from '@/layouts/app-layout';
-import { Head, useForm } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -18,7 +20,15 @@ type WalkInForm = {
 };
 
 export default function WalkIn({ doctor, priority }: { doctor: { id: number; name: string; specialty: string | null }; priority: boolean }) {
-    const { data, setData, post, processing, errors } = useForm<WalkInForm>({ name: '', phone: '', channel: '', priority, priority_reason: '' });
+    const { smsAvailable } = usePage<SharedData>().props;
+    // While SMS is coming soon WhatsApp is the only choice, so pick it for staff.
+    const { data, setData, post, processing, errors } = useForm<WalkInForm>({
+        name: '',
+        phone: '',
+        channel: smsAvailable ? '' : 'WHATSAPP',
+        priority,
+        priority_reason: '',
+    });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -38,7 +48,10 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                     <CardHeader>
                         <CardTitle>{priority ? 'Add a priority patient' : 'Add a walk-in'}</CardTitle>
                         <CardDescription>
-                            For {doctor.name}. {priority ? 'They are placed ahead in line using your clinic’s priority rule.' : 'They join the end of the line, already checked in.'}
+                            For {doctor.name}.{' '}
+                            {priority
+                                ? 'They are placed ahead in line using your clinic’s priority rule.'
+                                : 'They join the end of the line, already checked in.'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -52,18 +65,31 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                                 <Label htmlFor="phone">
                                     Mobile number <span className="text-muted-foreground font-normal">(optional, for updates)</span>
                                 </Label>
-                                <Input id="phone" inputMode="tel" placeholder="0300 1234567" value={data.phone} onChange={(e) => setData('phone', e.target.value)} />
+                                <Input
+                                    id="phone"
+                                    inputMode="tel"
+                                    placeholder="0300 1234567"
+                                    value={data.phone}
+                                    onChange={(e) => setData('phone', e.target.value)}
+                                />
                                 <InputError message={errors.phone} />
                             </div>
                             {data.phone.trim() !== '' && (
                                 <div className="grid gap-2">
                                     <Label>Send updates by</Label>
-                                    <ToggleGroup type="single" variant="outline" className="w-full" value={data.channel} onValueChange={(v) => setData('channel', v as WalkInForm['channel'])}>
+                                    <ToggleGroup
+                                        type="single"
+                                        variant="outline"
+                                        className="w-full"
+                                        value={data.channel}
+                                        onValueChange={(v) => setData('channel', (v || (smsAvailable ? '' : 'WHATSAPP')) as WalkInForm['channel'])}
+                                    >
                                         <ToggleGroupItem value="WHATSAPP" className="flex-1">
                                             WhatsApp
                                         </ToggleGroupItem>
-                                        <ToggleGroupItem value="SMS" className="flex-1">
+                                        <ToggleGroupItem value="SMS" className="flex-1 gap-2" disabled={!smsAvailable}>
                                             SMS
+                                            {!smsAvailable && <ComingSoonBadge />}
                                         </ToggleGroupItem>
                                     </ToggleGroup>
                                     <InputError message={errors.channel} />

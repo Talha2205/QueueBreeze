@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\NotificationChannel;
+use App\Rules\SmsAvailable;
 use App\Models\QueueEntry;
 use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +16,7 @@ class SendNotificationRequest extends FormRequest
     {
         return [
             'recipient_type' => ['required', Rule::in(['entry', 'phone'])],
-            'channel' => ['required', Rule::enum(NotificationChannel::class)],
+            'channel' => ['required', Rule::enum(NotificationChannel::class), new SmsAvailable],
             'body' => ['required', 'string', 'max:480'],
             'queue_entry_id' => [
                 'required_if:recipient_type,entry',

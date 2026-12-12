@@ -52,6 +52,8 @@ return [
         'password' => env('ANDROID_SMS_PASSWORD'),
         'driver' => env('SMS_DRIVER', 'log'),  // 'android' or 'log'
         'timeout' => 10,
+        // SMS shows as "coming soon" until a real gateway is configured.
+        'available' => (bool) env('SMS_AVAILABLE', env('SMS_DRIVER', 'log') === 'android'),
     ],
 
     // Shared secret for /cron/* endpoints (Vercel Cron sends it as a Bearer token).

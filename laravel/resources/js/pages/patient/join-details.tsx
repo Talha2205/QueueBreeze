@@ -1,3 +1,4 @@
+import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import InputError from '@/components/input-error';
 import { PhoneInput } from '@/components/phone-input';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
 import { cn } from '@/lib/utils';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { ArrowLeft, LoaderCircle, MessageCircle, MessageSquareText, Stethoscope } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -37,6 +39,7 @@ const NEXT = [
 ];
 
 export default function JoinDetails({ doctor }: { doctor: Doctor }) {
+    const { smsAvailable } = usePage<SharedData>().props;
     const { data, setData, post, processing, errors } = useForm<JoinForm>({
         doctor_id: doctor.id,
         name: '',
@@ -91,29 +94,43 @@ export default function JoinDetails({ doctor }: { doctor: Doctor }) {
                         <fieldset className="grid gap-2">
                             <legend className="mb-2 text-sm font-medium">Send my updates by</legend>
                             <div className="grid gap-3 sm:grid-cols-2">
-                                {CHANNELS.map(({ value, label, hint, icon: Icon }) => (
-                                    <label
-                                        key={value}
-                                        className={cn(
-                                            'flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-colors',
-                                            data.channel === value ? 'border-primary bg-accent' : 'hover:border-input bg-muted border-transparent',
-                                        )}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="channel"
-                                            value={value}
-                                            checked={data.channel === value}
-                                            onChange={() => setData('channel', value)}
-                                            className="sr-only"
-                                        />
-                                        <Icon className={cn('size-6', data.channel === value ? 'text-primary' : 'text-muted-foreground')} />
-                                        <span>
-                                            <span className="block font-semibold">{label}</span>
-                                            <span className="text-muted-foreground block text-sm">{hint}</span>
-                                        </span>
-                                    </label>
-                                ))}
+                                {CHANNELS.map(({ value, label, hint, icon: Icon }) => {
+                                    const soon = value === 'SMS' && !smsAvailable;
+                                    return (
+                                        <label
+                                            key={value}
+                                            aria-disabled={soon || undefined}
+                                            className={cn(
+                                                'flex items-center gap-3 rounded-xl border-2 p-4 transition-colors',
+                                                soon
+                                                    ? 'bg-muted cursor-not-allowed border-transparent opacity-60'
+                                                    : data.channel === value
+                                                      ? 'border-primary bg-accent cursor-pointer'
+                                                      : 'hover:border-input bg-muted cursor-pointer border-transparent',
+                                            )}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="channel"
+                                                value={value}
+                                                checked={data.channel === value}
+                                                disabled={soon}
+                                                onChange={() => setData('channel', value)}
+                                                className="sr-only"
+                                            />
+                                            <Icon
+                                                className={cn('size-6 shrink-0', data.channel === value ? 'text-primary' : 'text-muted-foreground')}
+                                            />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="flex flex-wrap items-center gap-2 font-semibold">
+                                                    {label}
+                                                    {soon && <ComingSoonBadge />}
+                                                </span>
+                                                <span className="text-muted-foreground block text-sm">{hint}</span>
+                                            </span>
+                                        </label>
+                                    );
+                                })}
                             </div>
                             <InputError message={errors.channel} />
                         </fieldset>

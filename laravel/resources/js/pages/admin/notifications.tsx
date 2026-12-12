@@ -1,4 +1,5 @@
 import { CheckField } from '@/components/check-field';
+import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import InputError from '@/components/input-error';
 import { SmsGatewayBadge } from '@/components/notifications/sms-gateway-badge';
 import { TemplateEditor, type MessageTemplateRow } from '@/components/notifications/template-editor';
@@ -45,9 +46,13 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
 
                 <section aria-label="Active channels" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <ChannelTile icon={MessageCircle} name="WhatsApp" hint="Sent from the reception computer" tone="success" />
-                    {smsOn && (
+                    {smsOn ? (
                         <ChannelTile icon={MessageSquareText} name="SMS" hint="Sent from the clinic's Android phone" tone="primary">
                             <SmsGatewayBadge status={gateway.status} compact />
+                        </ChannelTile>
+                    ) : (
+                        <ChannelTile icon={MessageSquareText} name="SMS" hint="Automatic text messages" tone="primary">
+                            <ComingSoonBadge />
                         </ChannelTile>
                     )}
                     {pushOn && <ChannelTile icon={BellRing} name="Browser alerts" hint="Pop-ups on the patient's phone" tone="token" />}
@@ -62,8 +67,8 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
                     <div>
                         <h2 className="text-xl font-semibold">What patients receive</h2>
                         <p className="text-muted-foreground text-sm">
-                            Tap a message to edit it. Tap a tag like <span className="text-foreground font-mono font-medium">{'{token}'}</span> to drop in the patient's
-                            name, token or wait time.
+                            Tap a message to edit it. Tap a tag like <span className="text-foreground font-mono font-medium">{'{token}'}</span> to
+                            drop in the patient's name, token or wait time.
                         </p>
                     </div>
 
@@ -97,7 +102,19 @@ const TONES = {
     token: 'bg-token-soft text-token-foreground dark:text-token',
 } as const;
 
-function ChannelTile({ icon: Icon, name, hint, tone, children }: { icon: typeof BellRing; name: string; hint: string; tone: keyof typeof TONES; children?: ReactNode }) {
+function ChannelTile({
+    icon: Icon,
+    name,
+    hint,
+    tone,
+    children,
+}: {
+    icon: typeof BellRing;
+    name: string;
+    hint: string;
+    tone: keyof typeof TONES;
+    children?: ReactNode;
+}) {
     return (
         <div className="bg-card flex items-center gap-3 rounded-xl border p-4 shadow-xs">
             <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TONES[tone])}>

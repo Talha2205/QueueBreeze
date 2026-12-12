@@ -1,4 +1,5 @@
 import { TokenTicket } from '@/components/brand/token-ticket';
+import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/public-layout';
 import { cn } from '@/lib/utils';
@@ -14,7 +15,7 @@ const BOARD = [
 
 const STEPS = [
     { title: 'Pick your doctor', text: 'See who is seeing patients today, the token being served and how long the line is.' },
-    { title: 'Leave your number', text: 'Your name and mobile, from any country. Choose SMS or WhatsApp for updates.' },
+    { title: 'Leave your number', text: 'Your name and mobile, from any country. We send your updates on WhatsApp.' },
     { title: 'Come back on time', text: 'Your token page moves with the line, and we message you when you are nearly up.' },
 ];
 
@@ -28,7 +29,12 @@ const DESK = [
 ];
 
 export default function Home() {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, smsAvailable } = usePage<SharedData>().props;
+    const steps = smsAvailable
+        ? STEPS.map((step, index) =>
+              index === 1 ? { ...step, text: 'Your name and mobile, from any country. Choose SMS or WhatsApp for updates.' } : step,
+          )
+        : STEPS;
 
     return (
         <PublicLayout bare>
@@ -58,6 +64,7 @@ export default function Home() {
                         <ul className="text-muted-foreground mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
                             <li className="flex items-center gap-2">
                                 <MessageSquareText className="text-primary size-4" /> SMS updates
+                                {!smsAvailable && <ComingSoonBadge />}
                             </li>
                             <li className="flex items-center gap-2">
                                 <MessageCircle className="text-success size-4" /> WhatsApp updates
@@ -79,7 +86,7 @@ export default function Home() {
                         <p className="text-muted-foreground mt-4 text-lg">No app to install and no account to make. It works in any phone browser.</p>
                     </div>
                     <ol className="grid gap-px overflow-hidden rounded-2xl border bg-[var(--border)] sm:grid-cols-3">
-                        {STEPS.map((step, index) => (
+                        {steps.map((step, index) => (
                             <li key={step.title} className="bg-card p-7">
                                 <span className="font-display text-primary text-5xl font-extrabold tabular-nums">{index + 1}</span>
                                 <h3 className="mt-5 text-lg font-bold">{step.title}</h3>

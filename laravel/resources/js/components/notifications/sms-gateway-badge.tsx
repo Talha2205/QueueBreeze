@@ -15,10 +15,10 @@ const STATES: Record<SmsGatewayStatus, { label: string; className: string; dot: 
         title: 'The Android gateway phone did not answer. Check it is on, charging and on the same network.',
     },
     log: {
-        label: 'log only',
+        label: 'coming soon',
         className: 'bg-muted text-muted-foreground',
         dot: 'bg-muted-foreground/50',
-        title: 'SMS_DRIVER=log: messages are recorded, not sent.',
+        title: 'SMS is not set up yet. Patients get their updates on WhatsApp.',
     },
 };
 
@@ -28,7 +28,7 @@ export function SmsGatewayBadge({ status, compact = false }: { status: SmsGatewa
     return (
         <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', state.className)} title={state.title}>
             <span aria-hidden className={cn('size-2 rounded-full', state.dot)} />
-            {compact ? state.label : `SMS gateway: ${state.label}`}
+            {compact ? state.label : status === 'log' ? `SMS: ${state.label}` : `SMS gateway: ${state.label}`}
         </span>
     );
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SmsAvailability;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -47,6 +48,7 @@ class HandleInertiaRequests extends Middleware
                 'clinic' => $request->user()?->clinic?->only(['id', 'name', 'slug', 'country', 'whatsapp_desktop']),
             ],
             'firebase' => fn () => $this->firebaseWebConfig(),
+            'smsAvailable' => SmsAvailability::enabled(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

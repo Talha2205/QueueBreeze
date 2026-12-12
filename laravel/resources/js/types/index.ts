@@ -33,6 +33,8 @@ export interface SharedData {
     auth: Auth;
     flash: Flash;
     firebase: FirebaseWebConfig | null;
+    /** False while SMS is "coming soon" (no gateway configured). */
+    smsAvailable: boolean;
     [key: string]: unknown;
 }
 

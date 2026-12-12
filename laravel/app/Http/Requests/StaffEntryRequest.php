@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\NotificationChannel;
+use App\Rules\SmsAvailable;
 use App\Rules\MobileNumber;
 use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +16,7 @@ class StaffEntryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', new MobileNumber($this->user()->clinic->country, 'Enter a valid mobile number with its country, or leave it empty.')],
-            'channel' => ['nullable', 'required_with:phone', Rule::in([NotificationChannel::SMS->value, NotificationChannel::WHATSAPP->value])],
+            'channel' => ['nullable', 'required_with:phone', Rule::in([NotificationChannel::SMS->value, NotificationChannel::WHATSAPP->value]), new SmsAvailable],
             'priority' => ['boolean'],
             'priority_reason' => ['nullable', 'required_if_accepted:priority', 'string', 'max:255'],
         ];
