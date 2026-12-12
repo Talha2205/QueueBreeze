@@ -15,10 +15,10 @@ final class WhatsAppLinkBuilder
 
         return $desktop
             ? 'whatsapp://send?phone='.$digits.'&text='.rawurlencode($message)
-            : 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
+            : 'https://web.whatsapp.com/send?phone='.$digits.'&text='.rawurlencode($message);
     }
 
-    /** Uses the clinic's choice between WhatsApp Web (wa.me) and the desktop app. */
+    /** Uses the clinic's choice between WhatsApp Web (web.whatsapp.com, straight to the chat with no landing page) and the desktop app. */
     public function forClinic(Clinic $clinic, string $phone, string $message): string
     {
         return $this->build($phone, $message, $clinic->whatsapp_desktop);

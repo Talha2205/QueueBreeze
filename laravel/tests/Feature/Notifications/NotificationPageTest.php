@@ -107,7 +107,7 @@ class NotificationPageTest extends TestCase
             'queue_entry_id' => $entry->id,
             'channel' => 'WHATSAPP',
             'body' => 'Doctor is running 15 minutes late.',
-        ])->assertOk()->assertExactJson(['url' => 'https://wa.me/923007654321?text='.rawurlencode('Doctor is running 15 minutes late.')]);
+        ])->assertOk()->assertExactJson(['url' => 'https://web.whatsapp.com/send?phone=923007654321&text='.rawurlencode('Doctor is running 15 minutes late.')]);
 
         $log = NotificationLog::sole();
         $this->assertSame($entry->id, $log->queue_entry_id);

@@ -82,7 +82,7 @@ The request format lives only in `app/Services/Sms/AndroidGatewaySmsSender.php` 
 
 ### WhatsApp on the reception PC
 
-WhatsApp messages are sent from the WhatsApp account logged in on the computer where the receptionist clicks **Send on WhatsApp**. Link the clinic's **WhatsApp Business** number to **WhatsApp Web** (web.whatsapp.com) or **WhatsApp Desktop** on the reception PC. If WhatsApp Desktop is installed, turn on **Use WhatsApp Desktop app** under Patient messages. Links then open the app (`whatsapp://`) instead of the browser (`wa.me`).
+WhatsApp messages are sent from the WhatsApp account logged in on the computer where the receptionist clicks **Send on WhatsApp**. Link the clinic's **WhatsApp Business** number to **WhatsApp Web** (web.whatsapp.com) or **WhatsApp Desktop** on the reception PC. If WhatsApp Desktop is installed, turn on **Use WhatsApp Desktop app** under Patient messages. Links then open the app (`whatsapp://`) instead of the browser (`web.whatsapp.com`). Every send reuses one named browser tab, so WhatsApp Web is not reopened for each patient.
 
 The doctor's queue page also has a WhatsApp button on every patient with a phone. It sends any template at any time.
 
