@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Clinic;
 use App\Models\User;
 use App\Support\Phone;
+use App\Support\RegistrationLimit;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,10 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (RegistrationLimit::signupFull()) {
+            throw ValidationException::withMessages(['clinic_name' => RegistrationLimit::MESSAGE]);
+        }
+
         $request->validate([
             'clinic_name' => 'required|string|max:120',
             'country' => ['required', Rule::in(Phone::regions())],

@@ -12,6 +12,7 @@ use App\Models\Doctor;
 use App\Services\Queue\QueueDateProvider;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
+use App\Support\RegistrationLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -73,6 +74,10 @@ class JoinController extends Controller
 
     public function submit(JoinQueueRequest $request): RedirectResponse
     {
+        if (RegistrationLimit::patientsFull()) {
+            return to_route('join')->with('error', RegistrationLimit::MESSAGE);
+        }
+
         $doctor = Doctor::with('clinic')->findOrFail($request->integer('doctor_id'));
 
         try {
