@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Enums\PriorityRule;
+use App\Enums\RecallPlacement;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class SettingsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function payload(array $overrides = []): array
+    {
+        return $overrides + [
+            'name' => 'City Care Clinic',
+            'address' => '12 Main Boulevard',
+            'phone' => '+92 42 3500 0000',
+            'country' => 'PK',
+            'priority_rule' => 'AFTER_N',
+            'priority_after_n' => 2,
+            'recall_placement' => 'AFTER_CURRENT',
+            'prefer_checked_in' => false,
+            'wait_range_buffer_percent' => 30,
+        ];
+    }
+
+    public function test_settings_page_shows_current_values(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get('/admin/settings')->assertInertia(fn (Assert $page) => $page
+            ->component('admin/settings')
+            ->where('clinic.priority_rule', 'NEXT_IN_LINE')
+            ->missing('clinic.notification_mode'));
+    }
+
+    public function test_admin_updates_settings(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->put('/admin/settings', $this->payload())->assertRedirect('/admin/settings')->assertSessionHas('success', 'Clinic settings saved.');
+
+        $clinic = $admin->clinic->fresh();
+        $this->assertSame(PriorityRule::AFTER_N, $clinic->priority_rule);
+        $this->assertSame(RecallPlacement::AFTER_CURRENT, $clinic->recall_placement);
+        $this->assertFalse($clinic->prefer_checked_in);
+    }
+
+    public function test_settings_are_validated(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->put('/admin/settings', $this->payload(['priority_after_n' => -1, 'wait_range_buffer_percent' => 101]))
+            ->assertSessionHasErrors(['priority_after_n', 'wait_range_buffer_percent']);
+    }
+
+    public function test_receptionist_cannot_change_settings(): void
+    {
+        $this->actingAs(User::factory()->create())->put('/admin/settings', $this->payload())->assertForbidden();
+    }
+}

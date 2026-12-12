@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}QueueBreeze{% endblock %} · QueueBreeze</title>
+        <title>{% block title %}QueueCinch{% endblock %} · QueueCinch</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%230d9488%22/><text x=%2264%22 y=%2290%22 font-size=%2272%22 font-family=%22sans-serif%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22white%22>Q</text></svg>">
         {% block stylesheets %}{% endblock %}
 
@@ -14,7 +14,7 @@
     <body class="{% block body_class %}patient-page{% endblock %} min-h-screen bg-slate-50">
         <header class="site-header no-print">
             <div class="site-header-inner">
-                <a class="site-brand" href="{{ is_granted('ROLE_RECEPTIONIST') ? path('staff_dashboard') : path('home') }}">QueueBreeze</a>
+                <a class="site-brand" href="{{ is_granted('ROLE_RECEPTIONIST') ? path('staff_dashboard') : path('home') }}">QueueCinch</a>
                 <nav class="staff-nav">
                     {% if is_granted('ROLE_RECEPTIONIST') %}
                         <a class="nav-link" href="{{ path('staff_dashboard') }}">Dashboard</a>

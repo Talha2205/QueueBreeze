@@ -22,7 +22,7 @@ final class NotificationMessageFactory
 
         return match ($type) {
             NotificationType::JOINED => \sprintf(
-                'QueueBreeze: Token %s confirmed with %s. You are %s in line. Estimated wait: %s. Track your token: %s',
+                'QueueCinch: Token %s confirmed with %s. You are %s in line. Estimated wait: %s. Track your token: %s',
                 $entry->getTokenNumber(),
                 $doctorName,
                 $this->ordinal($status['position'] ?? 0),
