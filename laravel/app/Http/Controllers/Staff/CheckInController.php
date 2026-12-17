@@ -6,7 +6,6 @@ use App\Exceptions\Queue\InvalidQueueTransition;
 use App\Http\Controllers\Controller;
 use App\Models\QueueEntry;
 use App\Models\User;
-use App\Services\Notifications\WhatsAppOutbox;
 use App\Services\QrSigner;
 use App\Services\Queue\QueueDateProvider;
 use App\Services\Queue\QueueReader;
@@ -24,19 +23,15 @@ class CheckInController extends Controller
         private readonly QueueService $queue,
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
-        private readonly WhatsAppOutbox $outbox,
     ) {}
 
     /** The page only shows data; checking in is a POST, so refreshing never checks anyone in. */
     public function index(Request $request): Response
     {
-        $clinicId = $request->user()->clinic_id;
-
         return Inertia::render('staff/check-in', [
             'token' => $this->normalize($request->query('token')),
             'result' => fn () => $request->session()->get('check_in'),
-            'patients' => fn () => $this->patients($clinicId),
-            'whatsappQueue' => fn () => $this->outbox->pending($clinicId),
+            'patients' => fn () => $this->patients($request->user()->clinic_id),
         ]);
     }
 

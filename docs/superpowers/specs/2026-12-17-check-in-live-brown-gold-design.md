@@ -11,11 +11,11 @@ Reception works from the check-in page without refreshing it, and patients get W
 - Official WhatsApp API: automatic, but needs Meta setup and messages may cost money. Can be added later.
 
 ## Design
-- **Check-in page:** search by token or name, counts, today's patients, last check-in, "WhatsApp to send".
+- **Check-in page:** search by token or name, counts, today's patients, last check-in.
 - `POST /check-in {token}` checks in and returns JSON. `GET /check-in?token=` only prefills, so a refresh never checks anyone in.
 - The signed QR link still checks in, then redirects to `/check-in`.
 - A token that is skipped, completed or cancelled gives an error instead of "Checked in".
-- **WhatsApp to send** also shows on the check-in page (whole clinic) and the doctor queue (that doctor's patients).
+- **WhatsApp to send** shows on the dashboard (whole clinic) and the doctor queue (that doctor's patients), not on the check-in page.
 - **Live updates:** check-in, doctor queue, dashboard and patient token pages reload their data every 5 seconds and when the tab regains focus. Polling, not WebSockets: Vercel has no always-on worker.
 - **Theme:** brown for actions, mustard gold for tokens, dark brown sidebar, cream pages. Green stays for success and WhatsApp, red for errors.
 

@@ -1,6 +1,5 @@
 import { TokenTicket } from '@/components/brand/token-ticket';
 import { StatCard } from '@/components/dashboard/stat-card';
-import { WhatsAppPanel } from '@/components/notifications/whatsapp-panel';
 import { PageHeader } from '@/components/page-header';
 import { QueueStatusBadge } from '@/components/queue/status-badge';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +11,7 @@ import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
-import { type QueueStatus, type WhatsAppQueueRow } from '@/types';
+import { type QueueStatus } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { AlertCircle, CheckCircle2, Footprints, Info, LoaderCircle, QrCode, Search, Star, Stethoscope, UserCheck } from 'lucide-react';
 import { FormEventHandler, useRef, useState } from 'react';
@@ -44,14 +43,13 @@ interface Props {
     token: string;
     result: CheckInResult | null;
     patients: Patient[];
-    whatsappQueue: WhatsAppQueueRow[];
 }
 
 const isQueued = (patient: Patient) => patient.status === 'WAITING' || patient.status === 'CALLED';
 const isExpected = (patient: Patient) => isQueued(patient) && !patient.checked_in;
 
-export default function CheckIn({ token, result, patients, whatsappQueue }: Props) {
-    useLiveReload(['patients', 'whatsappQueue']);
+export default function CheckIn({ token, result, patients }: Props) {
+    useLiveReload(['patients']);
 
     const [search, setSearch] = useState(token);
     const [last, setLast] = useState(result);
@@ -84,7 +82,7 @@ export default function CheckIn({ token, result, patients, whatsappQueue }: Prop
 
             setLast(await response.json());
             setSearch('');
-            router.reload({ only: ['patients', 'whatsappQueue'] });
+            router.reload({ only: ['patients'] });
         } catch {
             setError('Could not check the patient in. Check the connection, or reload the page if you were signed out.');
         } finally {
@@ -169,7 +167,7 @@ export default function CheckIn({ token, result, patients, whatsappQueue }: Prop
                     />
                 </div>
 
-                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+                <div className={cn('grid items-start gap-6', last && 'xl:grid-cols-[minmax(0,1fr)_24rem]')}>
                     <Card className="order-2 overflow-hidden xl:order-1">
                         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4">
                             <h2 className="text-lg font-semibold">Today's patients</h2>
@@ -198,10 +196,11 @@ export default function CheckIn({ token, result, patients, whatsappQueue }: Prop
                         )}
                     </Card>
 
-                    <div className="order-1 grid min-w-0 gap-6 xl:order-2">
-                        {last && <LastCheckIn result={last} patient={patients.find((patient) => patient.id === last.id)} />}
-                        <WhatsAppPanel rows={whatsappQueue} />
-                    </div>
+                    {last && (
+                        <div className="order-1 min-w-0 xl:order-2">
+                            <LastCheckIn result={last} patient={patients.find((patient) => patient.id === last.id)} />
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

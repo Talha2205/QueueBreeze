@@ -104,12 +104,12 @@ class CheckInTest extends TestCase
             ->where('patients.1.checked_in_at', null));
     }
 
-    public function test_page_shows_whatsapp_messages_to_send(): void
+    public function test_page_leaves_whatsapp_messages_to_the_dashboard_and_doctor_queue(): void
     {
         app(QueueService::class)->joinOnline($this->entry->doctor, 'Hina Javed', '+923000000002', NotificationChannel::WHATSAPP);
 
-        $this->actingAs($this->user)->get('/check-in')->assertInertia(fn (Assert $page) => $page
-            ->where('whatsappQueue', fn ($rows) => collect($rows)->pluck('token_number')->unique()->all() === ['A002']));
+        $this->actingAs($this->user)->get('/check-in')->assertInertia(fn (Assert $page) => $page->missing('whatsappQueue'));
+        $this->actingAs($this->user)->get('/dashboard')->assertInertia(fn (Assert $page) => $page->has('whatsappQueue.0'));
     }
 
     public function test_valid_qr_scan_checks_in(): void

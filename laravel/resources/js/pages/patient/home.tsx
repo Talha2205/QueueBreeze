@@ -1,6 +1,7 @@
 import { ClinicBackdrop } from '@/components/brand/clinic-backdrop';
 import { TokenTicket } from '@/components/brand/token-ticket';
 import { ComingSoonBadge } from '@/components/coming-soon-badge';
+import { Reveal } from '@/components/reveal';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/public-layout';
 import { cn } from '@/lib/utils';
@@ -81,16 +82,18 @@ export default function Home() {
 
             <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
                 <div className="grid gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">
-                    <div>
+                    <Reveal>
                         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Three steps for patients</h2>
                         <p className="text-muted-foreground mt-4 text-lg">No app to install and no account to make. It works in any phone browser.</p>
-                    </div>
+                    </Reveal>
                     <ol className="grid gap-px overflow-hidden rounded-2xl border bg-[var(--border)] sm:grid-cols-3">
                         {steps.map((step, index) => (
                             <li key={step.title} className="bg-card p-7">
-                                <span className="font-display text-primary text-5xl font-extrabold tabular-nums">{index + 1}</span>
-                                <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
-                                <p className="text-muted-foreground mt-2">{step.text}</p>
+                                <Reveal delay={index * 150}>
+                                    <span className="font-display text-primary text-5xl font-extrabold tabular-nums">{index + 1}</span>
+                                    <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
+                                    <p className="text-muted-foreground mt-2">{step.text}</p>
+                                </Reveal>
                             </li>
                         ))}
                     </ol>
@@ -100,13 +103,15 @@ export default function Home() {
             <section className="bg-card border-y">
                 <div className="mx-auto grid w-full max-w-7xl gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
                     <div>
-                        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">The whole front desk on one screen</h2>
-                        <p className="text-muted-foreground mt-4 max-w-lg text-lg">
-                            Receptionists run every doctor’s line, and patients get their updates without anyone picking up a phone.
-                        </p>
+                        <Reveal>
+                            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">The whole front desk on one screen</h2>
+                            <p className="text-muted-foreground mt-4 max-w-lg text-lg">
+                                Receptionists run every doctor’s line, and patients get their updates without anyone picking up a phone.
+                            </p>
+                        </Reveal>
                         <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
-                            {DESK.map(({ icon: Icon, title, text }) => (
-                                <div key={title} className="flex gap-4">
+                            {DESK.map(({ icon: Icon, title, text }, index) => (
+                                <Reveal key={title} delay={(index % 2) * 120} className="flex gap-4">
                                     <dt className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
                                         <Icon className="size-5" />
                                         <span className="sr-only">{title}</span>
@@ -115,7 +120,7 @@ export default function Home() {
                                         <p className="font-semibold">{title}</p>
                                         <p className="text-muted-foreground mt-0.5 text-sm">{text}</p>
                                     </dd>
-                                </div>
+                                </Reveal>
                             ))}
                         </dl>
                     </div>
@@ -125,9 +130,8 @@ export default function Home() {
 
             {!auth.user && (
                 <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-                    <div className="bg-sidebar relative overflow-hidden rounded-3xl px-8 py-14 text-white sm:px-14">
-                        <ClinicBackdrop className="opacity-20" />
-                        <div className="relative flex flex-wrap items-center justify-between gap-8">
+                    <Reveal className="bg-sidebar rounded-3xl px-8 py-14 text-white sm:px-14">
+                        <div className="flex flex-wrap items-center justify-between gap-8">
                             <div className="max-w-xl">
                                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Set up your clinic in two minutes</h2>
                                 <p className="mt-3 text-lg text-white/70">
@@ -143,7 +147,7 @@ export default function Home() {
                                 </Button>
                             </div>
                         </div>
-                    </div>
+                    </Reveal>
                 </section>
             )}
         </PublicLayout>
@@ -212,13 +216,17 @@ function MessagePreview() {
                     text: 'Your turn is approaching. You are currently 3rd in line. Please return to the clinic. Token A019.',
                 },
                 { icon: BellRing, channel: 'Push', time: '10:44', text: 'It’s your turn. Please go to Dr. Ayesha Khan’s room now.' },
-            ].map((message) => (
-                <div key={message.time} className="bg-card max-w-md rounded-2xl rounded-tl-sm border p-4 shadow-xs odd:self-start even:ml-8">
+            ].map((message, index) => (
+                <Reveal
+                    key={message.time}
+                    delay={index * 200}
+                    className="bg-card max-w-md rounded-2xl rounded-tl-sm border p-4 shadow-xs odd:self-start even:ml-8"
+                >
                     <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                         <message.icon className="size-3.5" /> {message.channel} · {message.time}
                     </p>
                     <p className="mt-1.5 text-sm">{message.text}</p>
-                </div>
+                </Reveal>
             ))}
         </div>
     );
