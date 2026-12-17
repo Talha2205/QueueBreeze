@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -57,6 +58,18 @@ class User extends Authenticatable
     public function clinic(): BelongsTo
     {
         return $this->belongsTo(Clinic::class);
+    }
+
+    /** @return HasOne<UserAvatar, $this> */
+    public function avatarImage(): HasOne
+    {
+        return $this->hasOne(UserAvatar::class);
+    }
+
+    /** The user's own picture, or null when they haven't added one. Only the user themselves can open it. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_hash ? route('profile.avatar.show', ['v' => $this->avatar_hash], absolute: false) : null;
     }
 
     public function isAdmin(): bool

@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
         return array_merge(parent::share($request), [
@@ -44,8 +45,8 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
-                'clinic' => $request->user()?->clinic?->only(['id', 'name', 'slug', 'country', 'whatsapp_desktop']),
+                'user' => $user ? [...$user->toArray(), 'avatar' => $user->avatarUrl()] : null,
+                'clinic' => $user?->clinic?->only(['id', 'name', 'slug', 'country', 'whatsapp_desktop']),
             ],
             'firebase' => fn () => $this->firebaseWebConfig(),
             'smsAvailable' => SmsAvailability::enabled(),

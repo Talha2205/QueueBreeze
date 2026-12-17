@@ -42,7 +42,7 @@ export interface User {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
+    avatar?: string | null;
     email_verified_at: string | null;
     role: 'admin' | 'receptionist';
     is_active: boolean;
