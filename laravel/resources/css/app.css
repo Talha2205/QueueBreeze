@@ -196,6 +196,21 @@
         radial-gradient(circle at right center, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
 }
 
+/* The torn edge between a ticket and its stub: a row of half-round holes. Stacked on phones, side by side from lg. */
+@utility ticket-edge-end {
+    mask: radial-gradient(circle at bottom, transparent 0.375rem, #000 calc(0.375rem + 0.5px)) left / 1.25rem 100% round;
+    @variant lg {
+        mask: radial-gradient(circle at right, transparent 0.375rem, #000 calc(0.375rem + 0.5px)) top / 100% 1.25rem round;
+    }
+}
+
+@utility ticket-edge-start {
+    mask: radial-gradient(circle at top, transparent 0.375rem, #000 calc(0.375rem + 0.5px)) left / 1.25rem 100% round;
+    @variant lg {
+        mask: radial-gradient(circle at left, transparent 0.375rem, #000 calc(0.375rem + 0.5px)) top / 100% 1.25rem round;
+    }
+}
+
 /* Token slips print on their own, without the app chrome around them. */
 @media print {
     body * {

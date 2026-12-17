@@ -30,6 +30,8 @@ const DESK = [
     { icon: BarChart3, title: 'Daily reports', text: 'Patients seen, average wait and no-shows per doctor.' },
 ];
 
+const SETUP = ['Create your admin account', 'Add your doctors', 'Share the link with patients'];
+
 export default function Home() {
     const { auth, smsAvailable } = usePage<SharedData>().props;
     const steps = smsAvailable
@@ -42,7 +44,8 @@ export default function Home() {
         <PublicLayout bare>
             <Head title="Wait from anywhere" />
 
-            <section className="relative overflow-hidden border-b">
+            {/* Fills the first screen under the sticky header (4rem plus its border). */}
+            <section className="relative flex min-h-[calc(100svh-4rem-1px)] items-center overflow-hidden border-b">
                 <ClinicBackdrop />
                 {/* Solid enough under the text to read it, clearer towards the board. */}
                 <div aria-hidden className="from-background via-background/90 to-background/55 absolute inset-0 bg-linear-to-r" />
@@ -86,17 +89,19 @@ export default function Home() {
                         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Three steps for patients</h2>
                         <p className="text-muted-foreground mt-4 text-lg">No app to install and no account to make. It works in any phone browser.</p>
                     </Reveal>
-                    <ol className="grid gap-px overflow-hidden rounded-2xl border bg-[var(--border)] sm:grid-cols-3">
-                        {steps.map((step, index) => (
-                            <li key={step.title} className="bg-card p-7">
-                                <Reveal delay={index * 150}>
-                                    <span className="font-display text-primary text-5xl font-extrabold tabular-nums">{index + 1}</span>
-                                    <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
-                                    <p className="text-muted-foreground mt-2">{step.text}</p>
-                                </Reveal>
-                            </li>
-                        ))}
-                    </ol>
+                    <Reveal>
+                        <ol className="grid gap-px overflow-hidden rounded-2xl border bg-[var(--border)] sm:grid-cols-3">
+                            {steps.map((step, index) => (
+                                <li key={step.title} className="bg-card p-7">
+                                    <Reveal delay={index * 150}>
+                                        <span className="font-display text-primary text-5xl font-extrabold tabular-nums">{index + 1}</span>
+                                        <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
+                                        <p className="text-muted-foreground mt-2">{step.text}</p>
+                                    </Reveal>
+                                </li>
+                            ))}
+                        </ol>
+                    </Reveal>
                 </div>
             </section>
 
@@ -130,24 +135,7 @@ export default function Home() {
 
             {!auth.user && (
                 <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-                    <Reveal className="bg-sidebar rounded-3xl px-8 py-14 text-white sm:px-14">
-                        <div className="flex flex-wrap items-center justify-between gap-8">
-                            <div className="max-w-xl">
-                                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Set up your clinic in two minutes</h2>
-                                <p className="mt-3 text-lg text-white/70">
-                                    Create an admin account, add your doctors, and share the link with patients.
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap gap-3">
-                                <Button size="lg" className="bg-token text-token-foreground hover:bg-token/90 shadow-none" asChild>
-                                    <Link href="/register">Register your clinic</Link>
-                                </Button>
-                                <Button size="lg" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" asChild>
-                                    <Link href="/login">Log in</Link>
-                                </Button>
-                            </div>
-                        </div>
-                    </Reveal>
+                    <SetupTicket />
                 </section>
             )}
         </PublicLayout>
@@ -197,10 +185,56 @@ function LiveBoard() {
     );
 }
 
+/** The invitation to register, as a token ticket whose stub tears off when it scrolls into view. */
+function SetupTicket() {
+    return (
+        <Reveal className="text-token-foreground flex flex-col lg:flex-row">
+            <div className="bg-token ticket-edge-end flex-1 rounded-t-3xl px-7 pt-10 pb-12 sm:px-12 lg:rounded-l-3xl lg:rounded-tr-none lg:py-14 lg:pr-16">
+                <h2 className="max-w-lg text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl">
+                    Set up your clinic in two minutes
+                </h2>
+                <ol className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-3">
+                    {SETUP.map((step, index) => (
+                        <li key={step} className="border-token-foreground/30 flex items-baseline gap-3 border-t-2 pt-3 font-semibold">
+                            <span className="font-display text-2xl font-extrabold tabular-nums">{index + 1}</span>
+                            {step}
+                        </li>
+                    ))}
+                </ol>
+                <div className="mt-9 flex flex-wrap items-center gap-3">
+                    <Button
+                        size="lg"
+                        className="bg-token-foreground text-token hover:bg-token-foreground/85 focus-visible:ring-token-foreground ring-offset-token shadow-none"
+                        asChild
+                    >
+                        <Link href="/register">Register your clinic</Link>
+                    </Button>
+                    <Button
+                        size="lg"
+                        variant="ghost"
+                        className="hover:bg-token-foreground/10 hover:text-token-foreground focus-visible:ring-token-foreground ring-offset-token"
+                        asChild
+                    >
+                        <Link href="/login">Log in</Link>
+                    </Button>
+                </div>
+            </div>
+            <div
+                aria-hidden
+                className="bg-token ticket-edge-start flex flex-col items-center justify-center rounded-b-3xl px-10 pt-12 pb-10 text-center transition-[rotate,translate] delay-300 duration-700 ease-out group-data-[shown=true]/reveal:translate-y-2 group-data-[shown=true]/reveal:rotate-1 motion-reduce:transition-none lg:w-80 lg:origin-bottom-left lg:rounded-r-3xl lg:rounded-bl-none lg:group-data-[shown=true]/reveal:translate-x-2 lg:group-data-[shown=true]/reveal:translate-y-0 lg:group-data-[shown=true]/reveal:rotate-3"
+            >
+                <p className="font-medium">Your first token</p>
+                <p className="font-display mt-2 text-7xl leading-none font-extrabold tracking-tight tabular-nums">A001</p>
+                <p className="mt-4 font-medium">Ready for your first patient</p>
+            </div>
+        </Reveal>
+    );
+}
+
 /** What the patient receives on WhatsApp while they wait. */
 function MessagePreview() {
     return (
-        <div className="bg-background flex flex-col justify-center gap-4 rounded-2xl border p-6 sm:p-10">
+        <Reveal className="bg-background flex flex-col justify-center gap-4 rounded-2xl border p-6 sm:p-10">
             <p className="text-muted-foreground text-sm font-medium">What patients receive</p>
             {[
                 {
@@ -228,6 +262,6 @@ function MessagePreview() {
                     <p className="mt-1.5 text-sm">{message.text}</p>
                 </Reveal>
             ))}
-        </div>
+        </Reveal>
     );
 }
