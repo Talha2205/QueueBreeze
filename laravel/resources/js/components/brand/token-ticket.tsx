@@ -11,7 +11,7 @@ interface TokenTicketProps {
 
 const NUMBER_SIZES = { sm: 'text-4xl', md: 'text-6xl', lg: 'text-7xl sm:text-8xl' };
 
-/** The saffron token slip: QueueCinch's signature element, used wherever a token number is the point. */
+/** The mustard token slip: QueueCinch's signature element, used wherever a token number is the point. */
 export function TokenTicket({ number, label = 'Your token', caption, size = 'md', className }: TokenTicketProps) {
     return (
         <div className={cn('ticket-notch bg-token text-token-foreground relative rounded-2xl px-8 py-6 text-center', className)}>

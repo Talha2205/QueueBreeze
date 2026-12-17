@@ -38,6 +38,7 @@ Route::prefix('q/{publicId}')->where(['publicId' => '[a-f0-9]{40}'])->group(func
 
 Route::middleware(['auth'])->group(function () {
     Route::get('check-in', [CheckInController::class, 'index'])->name('check-in');
+    Route::post('check-in', [CheckInController::class, 'store'])->name('check-in.store');
     Route::get('check-in/scan', [CheckInController::class, 'scan'])->name('check-in.scan');
 
     Route::get('doctors/{doctor}/queue', [DoctorQueueController::class, 'show'])->name('doctors.queue');

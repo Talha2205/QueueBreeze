@@ -1,5 +1,6 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { BrandMark } from '@/components/brand-mark';
+import { ClinicBackdrop } from '@/components/brand/clinic-backdrop';
 import { TokenTicket } from '@/components/brand/token-ticket';
 import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import { cn } from '@/lib/utils';
@@ -19,26 +20,23 @@ const QUEUE = [
     { token: 'A014', name: 'Called', tone: 'bg-token text-token-foreground' },
     { token: 'A015', name: 'Next', tone: 'bg-white/15 text-white' },
     { token: 'A016', name: '2nd', tone: 'bg-white/10 text-white/80' },
-    { token: 'A017', name: '3rd', tone: 'bg-white/10 text-white/70' },
+    { token: 'A017', name: '3rd', tone: 'bg-white/10 text-white/80' },
 ];
 
-/** Landscape sign-in: a navy panel showing the product on the left, the form on the right. */
+/** Landscape sign-in: a dark brown panel showing the product on the left, the form on the right. */
 export default function AuthSplitLayout({ children, title, description, wide = false }: AuthLayoutProps) {
     const { smsAvailable } = usePage<SharedData>().props;
     return (
-        <div className="bg-background grid min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <aside className="relative hidden overflow-hidden bg-[#0e1b33] p-10 text-white lg:flex lg:flex-col xl:p-14">
-                <div
-                    aria-hidden
-                    className="pointer-events-none absolute -top-40 -right-40 size-[32rem] rounded-full bg-[radial-gradient(circle,rgba(51,70,211,0.55),transparent_65%)]"
-                />
+        <div className="bg-background relative isolate grid min-h-svh overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <ClinicBackdrop className="-z-10" />
+            <aside className="bg-sidebar/85 relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col xl:p-14">
                 <Link href="/" className="relative z-10">
                     <BrandMark inverted />
                 </Link>
 
                 <div className="relative z-10 my-auto max-w-md py-12">
                     <h2 className="text-4xl leading-[1.1] font-bold tracking-tight xl:text-5xl">Your waiting room, on every patient's phone.</h2>
-                    <p className="mt-5 text-lg text-white/70">
+                    <p className="mt-5 text-lg text-white/80">
                         Patients take a token online, follow the line live and come back when they're nearly up. Your front desk runs the queue from
                         one screen.
                     </p>
@@ -56,7 +54,7 @@ export default function AuthSplitLayout({ children, title, description, wide = f
                     </div>
                 </div>
 
-                <ul className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
+                <ul className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
                     <li className="flex items-center gap-2">
                         <MessageSquareText className="size-4" /> SMS updates
                         {!smsAvailable && <ComingSoonBadge className="bg-white/15 text-white" />}
@@ -70,14 +68,14 @@ export default function AuthSplitLayout({ children, title, description, wide = f
                 </ul>
             </aside>
 
-            <div className="flex flex-col px-4 py-8 sm:px-8 lg:px-12">
-                <div className="flex items-center justify-between">
+            <div className="bg-background/70 flex min-w-0 flex-col px-4 py-8 sm:px-8 lg:px-12">
+                <div className="mb-8 flex items-center justify-between">
                     <Link href="/" className="lg:hidden">
                         <BrandMark />
                     </Link>
                     <AppearanceToggleDropdown className="ml-auto" />
                 </div>
-                <div className={cn('mx-auto my-auto w-full py-10', wide ? 'max-w-xl' : 'max-w-md')}>
+                <div className={cn('bg-card mx-auto my-auto w-full rounded-2xl border p-6 shadow-xl sm:p-8', wide ? 'max-w-2xl' : 'max-w-lg')}>
                     <div className="mb-8">
                         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
                         {description && <p className="text-muted-foreground mt-2">{description}</p>}

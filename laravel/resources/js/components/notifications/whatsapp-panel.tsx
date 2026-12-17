@@ -2,11 +2,10 @@ import { WhatsAppButton } from '@/components/notifications/whatsapp-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useWhatsAppOutbox } from '@/hooks/use-whatsapp-outbox';
 import { cn } from '@/lib/utils';
 import { type WhatsAppQueueRow } from '@/types';
-import { router } from '@inertiajs/react';
 import { CheckCircle2, MessageCircle, X } from 'lucide-react';
-import { useState } from 'react';
 
 const URGENT: Partial<Record<WhatsAppQueueRow['type'], string>> = {
     APPROACHING: 'border-l-token bg-token-soft/60',
@@ -17,31 +16,16 @@ const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute:
 
 /** WhatsApp messages waiting for the receptionist to send from the clinic's own WhatsApp. */
 export function WhatsAppPanel({ rows }: { rows: WhatsAppQueueRow[] }) {
-    // Hide a row as soon as it is handled; the next poll confirms it from the server.
-    const [handled, setHandled] = useState<number[]>([]);
-    const visible = rows.filter((row) => !handled.includes(row.id));
-
-    const close = (row: WhatsAppQueueRow, action: 'mark-sent' | 'dismiss') => {
-        setHandled((ids) => [...ids, row.id]);
-        router.post(
-            `/notifications/${row.id}/${action}`,
-            {},
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onError: () => setHandled((ids) => ids.filter((id) => id !== row.id)),
-            },
-        );
-    };
+    const { visible, close } = useWhatsAppOutbox(rows);
 
     return (
-        <section className="space-y-4">
+        <section className="@container space-y-4">
             <div className="flex items-baseline justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
                     WhatsApp to send
-                    {visible.length > 0 && <Badge className="bg-success text-white tabular-nums">{visible.length}</Badge>}
+                    {visible.length > 0 && <Badge className="bg-success text-success-foreground tabular-nums">{visible.length}</Badge>}
                 </h2>
-                <p className="text-muted-foreground text-sm">
+                <p className={cn('text-muted-foreground text-sm', visible.length > 0 && 'hidden @md:block')}>
                     {visible.length === 0 ? 'All caught up' : `${visible.length} WhatsApp ${visible.length === 1 ? 'message' : 'messages'} to send`}
                 </p>
             </div>
@@ -57,7 +41,7 @@ export function WhatsAppPanel({ rows }: { rows: WhatsAppQueueRow[] }) {
                             <li
                                 key={row.id}
                                 className={cn(
-                                    'flex flex-col gap-3 border-l-4 border-l-transparent px-4 py-3 sm:flex-row sm:items-center',
+                                    'flex flex-col gap-3 border-l-4 border-l-transparent px-4 py-3 @md:flex-row @md:items-center',
                                     URGENT[row.type],
                                 )}
                             >
@@ -78,7 +62,7 @@ export function WhatsAppPanel({ rows }: { rows: WhatsAppQueueRow[] }) {
                                     </p>
                                 </div>
                                 <div className="flex shrink-0 gap-2">
-                                    <WhatsAppButton href={row.url} onOpen={() => close(row, 'mark-sent')} className="flex-1 sm:flex-none" />
+                                    <WhatsAppButton href={row.url} onOpen={() => close(row, 'mark-sent')} className="flex-1 @md:flex-none" />
                                     <Button
                                         variant="ghost"
                                         size="icon"

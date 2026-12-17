@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Exceptions\Queue\InvalidQueueTransition;
 use App\Http\Controllers\Controller;
 use App\Models\QueueEntry;
 use App\Models\User;
+use App\Services\Notifications\WhatsAppOutbox;
 use App\Services\QrSigner;
 use App\Services\Queue\QueueDateProvider;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
+use App\Support\Phone;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,14 +24,25 @@ class CheckInController extends Controller
         private readonly QueueService $queue,
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
+        private readonly WhatsAppOutbox $outbox,
     ) {}
 
+    /** The page only shows data; checking in is a POST, so refreshing never checks anyone in. */
     public function index(Request $request): Response
     {
-        $token = strtoupper(trim((string) $request->query('token', '')));
-        if ($token === '') {
-            return $this->render($token, null);
-        }
+        $clinicId = $request->user()->clinic_id;
+
+        return Inertia::render('staff/check-in', [
+            'token' => $this->normalize($request->query('token')),
+            'result' => fn () => $request->session()->get('check_in'),
+            'patients' => fn () => $this->patients($clinicId),
+            'whatsappQueue' => fn () => $this->outbox->pending($clinicId),
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $token = $this->normalize($request->validate(['token' => ['required', 'string', 'max:100']])['token']);
 
         $entry = QueueEntry::where('clinic_id', $request->user()->clinic_id)
             ->where('queue_date', $this->dates->today()->toDateString())
@@ -35,13 +50,14 @@ class CheckInController extends Controller
             ->first();
 
         if ($entry === null) {
-            return $this->render($token, null, sprintf('No token %s was issued today.', $token));
+            return response()->json(['message' => sprintf('No token %s was issued today.', $token)], 422);
         }
 
-        return $this->checkIn($entry, $request->user(), $token);
+        return response()->json($this->checkIn($entry, $request->user()));
     }
 
-    public function scan(Request $request, QrSigner $signer): Response|RedirectResponse
+    /** Opened by a camera app from the QR code on the patient's phone. */
+    public function scan(Request $request, QrSigner $signer): RedirectResponse
     {
         $entry = QueueEntry::where('public_id', (string) $request->query('token'))->first();
 
@@ -56,34 +72,56 @@ class CheckInController extends Controller
             return to_route('check-in')->with('error', sprintf('Token %s was issued for %s, not today.', $entry->token_number, $entry->queue_date->format('d M Y')));
         }
 
-        return $this->checkIn($entry, $request->user(), $entry->token_number);
+        try {
+            return to_route('check-in')->with('check_in', $this->checkIn($entry, $request->user()));
+        } catch (InvalidQueueTransition $exception) {
+            return to_route('check-in')->with('error', $exception->getMessage());
+        }
     }
 
-    private function checkIn(QueueEntry $entry, User $user, string $token): Response
+    /** @return array{id: int, token_number: string, patient_name: string, already_checked_in: bool} */
+    private function checkIn(QueueEntry $entry, User $user): array
     {
         $alreadyCheckedIn = $entry->checked_in;
-        $this->queue->checkIn($entry, $user);
-        $entry->refresh();
-        $status = $this->reader->patientStatus($entry);
 
-        return $this->render($token, [
+        if ($entry->status->isActive()) {
+            $this->queue->checkIn($entry, $user);
+            $entry->refresh();
+        }
+
+        if (! $entry->status->isActive()) {
+            throw new InvalidQueueTransition(sprintf('Token %s is %s, so it cannot be checked in.', $entry->token_number, $entry->status->label()));
+        }
+
+        return [
             'id' => $entry->id,
             'token_number' => $entry->token_number,
             'patient_name' => $entry->patient_name,
-            'doctor_id' => $entry->doctor_id,
-            'doctor_name' => $entry->doctor->name,
-            'status' => $entry->status->value,
-            'checked_in' => $entry->checked_in,
             'already_checked_in' => $alreadyCheckedIn,
-            'position' => $status['position'],
-            'ahead' => $status['ahead'],
-            'wait_text' => $status['waitText'],
-        ]);
+        ];
     }
 
-    /** @param array<string, mixed>|null $result */
-    private function render(string $token, ?array $result, ?string $error = null): Response
+    /** @return list<array<string, mixed>> */
+    private function patients(int $clinicId): array
     {
-        return Inertia::render('staff/check-in', ['token' => $token, 'result' => $result, 'error' => $error]);
+        return array_map(fn (array $row) => [
+            'id' => $row['entry']->id,
+            'token_number' => $row['entry']->token_number,
+            'patient_name' => $row['entry']->patient_name,
+            'phone' => $row['entry']->patient_phone === null ? null : Phone::mask($row['entry']->patient_phone),
+            'doctor_id' => $row['entry']->doctor_id,
+            'doctor_name' => $row['entry']->doctor->name,
+            'status' => $row['entry']->status->value,
+            'is_priority' => $row['entry']->is_priority,
+            'checked_in' => $row['entry']->checked_in,
+            'checked_in_at' => $row['entry']->checked_in_at?->format('H:i'),
+            'position' => $row['position'],
+            'wait_text' => $row['waitText'],
+        ], $this->reader->openRows($clinicId, $this->dates->today()));
+    }
+
+    private function normalize(mixed $token): string
+    {
+        return is_string($token) ? strtoupper(trim($token)) : '';
     }
 }

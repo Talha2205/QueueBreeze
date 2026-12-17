@@ -1,11 +1,14 @@
 import { TokenTicket } from '@/components/brand/token-ticket';
+import { WhatsAppDock } from '@/components/notifications/whatsapp-dock';
 import { PageHeader } from '@/components/page-header';
 import { QueueTable, type QueueRow } from '@/components/queue/queue-table';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
-import { Head, Link, router, usePoll } from '@inertiajs/react';
+import { type WhatsAppQueueRow } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
 import { Hourglass, Megaphone, Radio, Star, Timer, UserPlus, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
@@ -13,15 +16,20 @@ interface Props {
     doctor: { id: number; name: string; specialty: string | null; token_prefix: string; is_available_today: boolean };
     summary: { nowServing: string | null; waitingCount: number; waitText: string };
     rows: QueueRow[];
+    whatsappQueue: WhatsAppQueueRow[];
 }
 
-export default function DoctorQueue({ doctor, summary, rows }: Props) {
-    usePoll(10000, { only: ['summary', 'rows', 'doctor'] });
+export default function DoctorQueue({ doctor, summary, rows, whatsappQueue }: Props) {
+    useLiveReload(['summary', 'rows', 'doctor', 'whatsappQueue']);
 
     // A second click while the first call is in flight would call the next patient too.
     const [calling, setCalling] = useState(false);
     const callNext = () =>
-        router.post(`/doctors/${doctor.id}/call-next`, {}, { preserveScroll: true, onStart: () => setCalling(true), onFinish: () => setCalling(false) });
+        router.post(
+            `/doctors/${doctor.id}/call-next`,
+            {},
+            { preserveScroll: true, onStart: () => setCalling(true), onFinish: () => setCalling(false) },
+        );
 
     const serving = summary.nowServing ? rows.find((row) => row.token_number === summary.nowServing) : undefined;
     const completed = rows.filter((row) => row.status === 'COMPLETED').length;
@@ -34,7 +42,7 @@ export default function DoctorQueue({ doctor, summary, rows }: Props) {
             ]}
         >
             <Head title={`${doctor.name} · Queue`} />
-            <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+            <div className={cn('flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8', whatsappQueue.length > 0 && 'pb-56 sm:pb-56 lg:pb-56')}>
                 <PageHeader
                     title={doctor.name}
                     description={`${doctor.specialty ?? 'General'} · tokens ${doctor.token_prefix}001 onwards`}
@@ -80,7 +88,10 @@ export default function DoctorQueue({ doctor, summary, rows }: Props) {
                                     doctor.is_available_today ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground',
                                 )}
                             >
-                                <span aria-hidden className={cn('size-2 rounded-full', doctor.is_available_today ? 'bg-success' : 'bg-muted-foreground/50')} />
+                                <span
+                                    aria-hidden
+                                    className={cn('size-2 rounded-full', doctor.is_available_today ? 'bg-success' : 'bg-muted-foreground/50')}
+                                />
                                 {doctor.is_available_today ? 'Open to patients' : 'Paused'}
                             </span>
                         </SummaryCell>
@@ -99,6 +110,7 @@ export default function DoctorQueue({ doctor, summary, rows }: Props) {
                     </div>
                 </Card>
             </div>
+            <WhatsAppDock rows={whatsappQueue} />
         </AppLayout>
     );
 }

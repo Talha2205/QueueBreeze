@@ -85,7 +85,7 @@ export default function Join({ clinics, clinic, doctors }: { clinics: ClinicOpti
                             </div>
 
                             <div className="mt-6 grid grid-cols-2 gap-3">
-                                <div className="bg-token-soft text-token-foreground rounded-xl p-4 dark:text-amber-100">
+                                <div className="bg-token-soft text-token-foreground dark:text-foreground rounded-xl p-4">
                                     <p className="text-sm font-medium opacity-80">Now serving</p>
                                     <p className="font-display mt-1 text-3xl font-extrabold tabular-nums">{doctor.now_serving ?? '—'}</p>
                                 </div>

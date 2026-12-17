@@ -310,7 +310,11 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
 
                     <div className="flex justify-end border-t pt-5">
                         {data.channel === 'WHATSAPP' ? (
-                            <Button type="submit" disabled={openingWhatsApp} className="bg-success hover:bg-success/90 w-full text-white sm:w-auto">
+                            <Button
+                                type="submit"
+                                disabled={openingWhatsApp}
+                                className="bg-success hover:bg-success/90 text-success-foreground w-full sm:w-auto"
+                            >
                                 {openingWhatsApp ? <LoaderCircle className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
                                 Send on WhatsApp
                             </Button>

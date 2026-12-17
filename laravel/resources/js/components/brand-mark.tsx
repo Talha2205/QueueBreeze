@@ -1,7 +1,7 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { cn } from '@/lib/utils';
 
-/** The saffron logo tile plus the wordmark. */
+/** The mustard logo tile plus the wordmark. */
 export function BrandMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
     return (
         <span

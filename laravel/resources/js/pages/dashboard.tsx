@@ -7,9 +7,10 @@ import { WhatsAppPanel } from '@/components/notifications/whatsapp-panel';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type NotificationLogRow, type SharedData, type SmsGatewayStatus, type WhatsAppQueueRow } from '@/types';
-import { Head, Link, usePage, usePoll } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, BellRing, CheckCircle2, Hourglass, MessageSquareWarning, Send, Stethoscope, UserPlus } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
@@ -27,7 +28,7 @@ const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute:
 
 export default function Dashboard({ today, stats, doctors, recentNotifications, whatsappQueue, smsGateway }: Props) {
     const { auth } = usePage<SharedData>().props;
-    usePoll(10000);
+    useLiveReload();
 
     const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(today + 'T00:00:00'));
     const activeDoctors = doctors.filter((doctor) => doctor.is_available_today).length;

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
-import { WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { cn } from '@/lib/utils';
+import { WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { MessageCircle } from 'lucide-react';
 import { type ReactNode } from 'react';
 
@@ -25,7 +25,7 @@ export function WhatsAppButton({ href, onOpen, size = 'default', className, disa
         <Button
             asChild
             size={size}
-            className={cn('bg-success hover:bg-success/90 text-white', disabled && 'pointer-events-none opacity-50', className)}
+            className={cn('bg-success hover:bg-success/90 text-success-foreground', disabled && 'pointer-events-none opacity-50', className)}
         >
             <a href={href} target={WHATSAPP_TARGET} onClick={onOpen} aria-disabled={disabled}>
                 <MessageCircle className="size-4" />

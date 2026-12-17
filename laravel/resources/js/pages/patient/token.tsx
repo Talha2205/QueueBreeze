@@ -2,11 +2,12 @@ import { TokenTicket } from '@/components/brand/token-ticket';
 import { PushOptIn } from '@/components/patient/push-opt-in';
 import { QueueStatusBadge } from '@/components/queue/status-badge';
 import { Button } from '@/components/ui/button';
+import { useLiveReload } from '@/hooks/use-live-reload';
 import PublicLayout from '@/layouts/public-layout';
 import { listenForForegroundPush } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 import { type QueueStatus, type SharedData } from '@/types';
-import { Head, router, usePage, usePoll } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
@@ -69,7 +70,7 @@ export default function Token({ entry, status }: { entry: TokenEntry; status: Pa
     const isQueued = entry.status === 'WAITING' || entry.status === 'CALLED';
     const isActive = isQueued || entry.status === 'IN_PROGRESS';
 
-    usePoll(10000, { only: ['entry', 'status'] });
+    useLiveReload(['entry', 'status']);
 
     useEffect(() => {
         if (entry.status === 'CALLED' && previousStatus.current !== 'CALLED') alertCalled();

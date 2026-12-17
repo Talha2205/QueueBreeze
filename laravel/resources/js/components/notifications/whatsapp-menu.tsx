@@ -7,6 +7,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationType } from '@/types';
 import { LoaderCircle, MessageCircle } from 'lucide-react';
@@ -68,7 +69,7 @@ export function WhatsAppMenu({ entryId, token }: { entryId: number; token: strin
                 {messages?.length === 0 && <p className="text-muted-foreground px-2 py-1.5 text-sm">All WhatsApp templates are switched off.</p>}
                 {messages?.map((message) => (
                     <DropdownMenuItem key={message.type} asChild>
-                        <a href={message.url} target="_blank" rel="noopener noreferrer" onClick={() => record(message.type)}>
+                        <a href={message.url} target={WHATSAPP_TARGET} onClick={() => record(message.type)}>
                             {message.label}
                         </a>
                     </DropdownMenuItem>

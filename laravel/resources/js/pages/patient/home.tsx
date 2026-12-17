@@ -1,3 +1,4 @@
+import { ClinicBackdrop } from '@/components/brand/clinic-backdrop';
 import { TokenTicket } from '@/components/brand/token-ticket';
 import { ComingSoonBadge } from '@/components/coming-soon-badge';
 import { Button } from '@/components/ui/button';
@@ -41,10 +42,9 @@ export default function Home() {
             <Head title="Wait from anywhere" />
 
             <section className="relative overflow-hidden border-b">
-                <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_-10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent)]"
-                />
+                <ClinicBackdrop />
+                {/* Solid enough under the text to read it, clearer towards the board. */}
+                <div aria-hidden className="from-background via-background/90 to-background/55 absolute inset-0 bg-linear-to-r" />
                 <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_minmax(0,34rem)] lg:px-8 lg:py-24">
                     <div className="max-w-xl">
                         <h1 className="text-5xl leading-[1.04] font-extrabold tracking-tight text-balance sm:text-6xl">
@@ -125,11 +125,8 @@ export default function Home() {
 
             {!auth.user && (
                 <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-                    <div className="relative overflow-hidden rounded-3xl bg-[#0e1b33] px-8 py-14 text-white sm:px-14">
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute -right-24 -bottom-32 size-[28rem] rounded-full bg-[radial-gradient(circle,rgba(242,169,59,0.35),transparent_65%)]"
-                        />
+                    <div className="bg-sidebar relative overflow-hidden rounded-3xl px-8 py-14 text-white sm:px-14">
+                        <ClinicBackdrop className="opacity-20" />
                         <div className="relative flex flex-wrap items-center justify-between gap-8">
                             <div className="max-w-xl">
                                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Set up your clinic in two minutes</h2>
@@ -157,7 +154,7 @@ export default function Home() {
 function LiveBoard() {
     return (
         <div className="relative pb-24">
-            <div className="bg-card overflow-hidden rounded-2xl border shadow-[0_24px_60px_-24px_rgba(14,27,51,0.35)]">
+            <div className="bg-card overflow-hidden rounded-2xl border shadow-[0_24px_60px_-24px_rgba(32,19,11,0.45)]">
                 <div className="flex items-center justify-between border-b px-6 py-4">
                     <div>
                         <p className="font-display font-bold">City Care Clinic</p>

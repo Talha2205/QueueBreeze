@@ -58,10 +58,7 @@ export default function DoctorsIndex({ doctors }: { doctors: AdminDoctor[] }) {
                                                 {!doctor.is_active ? (
                                                     <Badge variant="outline">Inactive</Badge>
                                                 ) : doctor.is_available_today ? (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
-                                                    >
+                                                    <Badge variant="outline" className="border-success/30 bg-success-soft text-success">
                                                         Taking tokens
                                                     </Badge>
                                                 ) : (

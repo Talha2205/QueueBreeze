@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\NotificationChannel;
 use App\Enums\NotificationStatus;
-use App\Enums\NotificationType;
 use App\Enums\QueueStatus;
 use App\Http\Controllers\Concerns\ScopesToClinic;
-use App\Http\Controllers\Staff\WhatsAppController;
 use App\Models\Doctor;
 use App\Models\NotificationLog;
 use App\Models\QueueEntry;
-use App\Services\Notifications\WhatsAppLinkBuilder;
+use App\Services\Notifications\WhatsAppOutbox;
 use App\Services\Queue\QueueDateProvider;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
@@ -28,7 +25,7 @@ class DashboardController extends Controller
     public function __construct(
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
-        private readonly WhatsAppLinkBuilder $links,
+        private readonly WhatsAppOutbox $outbox,
         private readonly SmsGatewayHealth $smsGateway,
     ) {}
 
@@ -76,18 +73,6 @@ class DashboardController extends Controller
             ->get()
             ->map(fn (NotificationLog $log) => NotificationController::present($log));
 
-        // Turn reminders go first: they lose their point if they wait behind "you joined" messages.
-        $whatsappQueue = NotificationLog::with(['queueEntry:id,token_number,patient_name', 'clinic'])
-            ->where('clinic_id', $clinic->id)
-            ->where('channel', NotificationChannel::WHATSAPP)
-            ->where('status', NotificationStatus::PENDING_MANUAL)
-            ->whereHas('queueEntry', fn ($query) => $query->where('queue_date', $today->toDateString()))
-            ->latest('id')
-            ->get()
-            ->sortBy(fn (NotificationLog $log) => in_array($log->type, [NotificationType::APPROACHING, NotificationType::CALLED], true) ? 0 : 1)
-            ->values()
-            ->map(fn (NotificationLog $log) => WhatsAppController::present($log, $this->links));
-
         return Inertia::render('dashboard', [
             'today' => $today->toDateString(),
             'stats' => [
@@ -99,7 +84,7 @@ class DashboardController extends Controller
             ],
             'doctors' => $doctors,
             'recentNotifications' => $recent,
-            'whatsappQueue' => $whatsappQueue,
+            'whatsappQueue' => $this->outbox->pending($clinic->id),
             'smsGateway' => $this->smsGateway->status(),
         ]);
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Concerns\ScopesToClinic;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
+use App\Services\Notifications\WhatsAppOutbox;
 use App\Services\Queue\QueueDateProvider;
 use App\Services\Queue\QueueReader;
 use App\Services\Queue\QueueService;
@@ -22,6 +23,7 @@ class DoctorQueueController extends Controller
         private readonly QueueService $queue,
         private readonly QueueReader $reader,
         private readonly QueueDateProvider $dates,
+        private readonly WhatsAppOutbox $outbox,
     ) {}
 
     public function show(Doctor $doctor): Response
@@ -48,6 +50,7 @@ class DoctorQueueController extends Controller
             'doctor' => $doctor->only(['id', 'name', 'specialty', 'token_prefix', 'is_available_today']),
             'summary' => $this->reader->doctorSummary($doctor, $date),
             'rows' => $rows,
+            'whatsappQueue' => $this->outbox->pending($doctor->clinic_id, $doctor->id),
         ]);
     }
 

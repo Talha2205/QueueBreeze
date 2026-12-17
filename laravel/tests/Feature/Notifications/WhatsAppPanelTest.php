@@ -238,4 +238,17 @@ class WhatsAppPanelTest extends TestCase
     {
         $this->actingAs($this->user)->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('smsGateway', 'log'));
     }
+
+    public function test_doctor_queue_shows_only_that_doctors_messages(): void
+    {
+        $mine = $this->pending(NotificationType::CALLED);
+        $otherDoctor = Doctor::factory()->for($this->user->clinic)->create(['token_prefix' => 'B']);
+        $this->pending(NotificationType::CALLED, QueueEntry::factory()->for($otherDoctor)->create([
+            'patient_phone' => '+923001234568', 'notification_channel' => NotificationChannel::WHATSAPP,
+        ]));
+
+        $this->actingAs($this->user)->get("/doctors/{$mine->queueEntry->doctor_id}/queue")->assertInertia(fn (Assert $page) => $page
+            ->has('whatsappQueue', 1)
+            ->where('whatsappQueue.0.id', $mine->id));
+    }
 }

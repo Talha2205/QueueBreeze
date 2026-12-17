@@ -156,7 +156,7 @@ export default function JoinDetails({ doctor }: { doctor: Doctor }) {
                     </form>
                 </section>
 
-                <aside className="rounded-2xl bg-[#0e1b33] p-8 text-white lg:sticky lg:top-24">
+                <aside className="bg-sidebar rounded-2xl p-8 text-white lg:sticky lg:top-24">
                     <p className="text-sm text-white/60">Your token is with</p>
                     <div className="mt-3 flex items-center gap-4">
                         <span className="bg-token text-token-foreground flex size-12 shrink-0 items-center justify-center rounded-xl">

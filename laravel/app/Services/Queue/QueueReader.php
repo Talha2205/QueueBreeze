@@ -73,6 +73,41 @@ final class QueueReader
         return $all->map(fn (QueueEntry $entry) => ['entry' => $entry, 'position' => $positions[$entry->id] ?? null])->values()->all();
     }
 
+    /**
+     * Everyone in the clinic who is not finished for the day, in the order they joined.
+     *
+     * @return list<array{entry: QueueEntry, position: ?int, waitText: ?string}>
+     */
+    public function openRows(int $clinicId, CarbonInterface $date): array
+    {
+        $entries = QueueEntry::with('doctor.clinic')
+            ->where('clinic_id', $clinicId)
+            ->where('queue_date', $date->toDateString())
+            ->whereNotIn('status', [QueueStatus::COMPLETED, QueueStatus::CANCELLED])
+            ->orderBy('id')
+            ->get();
+
+        $positions = [];
+        foreach ($entries->filter(fn (QueueEntry $entry) => $entry->status->isQueued())->groupBy('doctor_id') as $line) {
+            // Same order as QueueEntry::queuedFor(), without one query per doctor.
+            foreach ($line->sortBy([['sort_order', 'asc'], ['id', 'asc']])->values() as $index => $entry) {
+                $positions[$entry->id] = $index + 1;
+            }
+        }
+
+        return $entries->map(function (QueueEntry $entry) use ($positions): array {
+            $position = $positions[$entry->id] ?? null;
+            if ($position === null) {
+                return ['entry' => $entry, 'position' => null, 'waitText' => null];
+            }
+
+            $doctor = $entry->doctor;
+            [$low, $high] = $this->waitTimes->range($position - 1, $doctor->avg_consultation_minutes, $doctor->clinic->wait_range_buffer_percent);
+
+            return ['entry' => $entry, 'position' => $position, 'waitText' => $this->waitTimes->format($low, $high)];
+        })->all();
+    }
+
     /** @param list<QueueEntry> $queued */
     private function nowServingToken(Doctor $doctor, CarbonInterface $date, array $queued): ?string
     {
