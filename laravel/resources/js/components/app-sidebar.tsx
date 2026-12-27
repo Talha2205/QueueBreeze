@@ -1,6 +1,8 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { useLocale } from '@/lib/locale';
+import { tr } from '@/lib/tr';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { BarChart3, BellRing, LayoutGrid, MessageSquareText, QrCode, Settings2, Stethoscope, Users } from 'lucide-react';
@@ -22,9 +24,10 @@ const adminNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
+    const { dir } = useLocale();
 
     return (
-        <Sidebar collapsible="icon" variant="sidebar">
+        <Sidebar side={dir === 'rtl' ? 'right' : 'left'} collapsible="icon" variant="sidebar">
             <SidebarHeader className="border-sidebar-border border-b py-3">
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -39,7 +42,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
-                {auth.user.role === 'admin' && <NavMain label="Administration" items={adminNavItems} />}
+                {auth.user.role === 'admin' && <NavMain label={tr('Administration')} items={adminNavItems} />}
             </SidebarContent>
 
             <SidebarFooter>

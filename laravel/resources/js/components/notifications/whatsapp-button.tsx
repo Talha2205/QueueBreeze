@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { MessageCircle } from 'lucide-react';
@@ -20,7 +21,14 @@ interface WhatsAppButtonProps {
  * It is a real link, so the browser never treats the tab as a pop-up. The tab is named, so it is reused
  * on the next send instead of opening another one (no rel=noopener: that would force a new tab each time).
  */
-export function WhatsAppButton({ href, onOpen, size = 'default', className, disabled = false, children = 'Send on WhatsApp' }: WhatsAppButtonProps) {
+export function WhatsAppButton({
+    href,
+    onOpen,
+    size = 'default',
+    className,
+    disabled = false,
+    children = tr('Send on WhatsApp'),
+}: WhatsAppButtonProps) {
     return (
         <Button
             asChild

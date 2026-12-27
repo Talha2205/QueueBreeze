@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { tr } from '@/lib/tr';
 import { isBlankTab, WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationChannel, type SharedData } from '@/types';
@@ -165,11 +166,11 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                 window.location.href = url;
             }
             reset('body');
-            toast.success('WhatsApp opened with your message. Press Send there.');
+            toast.success(tr('WhatsApp opened with your message. Press Send there.'));
             router.reload({ only: ['logs'] });
         } catch {
             if (isBlankTab(tab)) tab?.close();
-            toast.error('Could not prepare the WhatsApp message. Please try again.');
+            toast.error(tr('Could not prepare the WhatsApp message. Please try again.'));
         } finally {
             setOpeningWhatsApp(false);
         }
@@ -187,13 +188,13 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
     return (
         <Card>
             <CardHeader className="border-b pb-5">
-                <CardTitle>Send a message</CardTitle>
-                <CardDescription>Reach a patient in today's queue, or any mobile number, by SMS or WhatsApp.</CardDescription>
+                <CardTitle>{tr('Send a message')}</CardTitle>
+                <CardDescription>{tr("Reach a patient in today's queue, or any mobile number, by SMS or WhatsApp.")}</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
                 <form onSubmit={submit} className="grid gap-5">
                     <div className="grid gap-2">
-                        <Label>Recipient</Label>
+                        <Label>{tr('Recipient')}</Label>
                         <ToggleGroup
                             type="single"
                             variant="outline"
@@ -203,21 +204,21 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         >
                             <ToggleGroupItem value="entry" className={SEGMENT} disabled={patients.length === 0}>
                                 <ListOrdered />
-                                Patient in queue
+                                {tr('Patient in queue')}
                             </ToggleGroupItem>
                             <ToggleGroupItem value="phone" className={SEGMENT}>
                                 <Phone />
-                                Phone number
+                                {tr('Phone number')}
                             </ToggleGroupItem>
                         </ToggleGroup>
                     </div>
 
                     {data.recipient_type === 'entry' ? (
                         <div className="grid gap-2">
-                            <Label htmlFor="queue_entry_id">Patient</Label>
+                            <Label htmlFor="queue_entry_id">{tr('Patient')}</Label>
                             <Select value={data.queue_entry_id} onValueChange={choosePatient}>
                                 <SelectTrigger id="queue_entry_id">
-                                    <SelectValue placeholder="Choose a patient from today's queue" />
+                                    <SelectValue placeholder={tr("Choose a patient from today's queue")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {patients.map((p) => (
@@ -232,7 +233,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                         </div>
                     ) : (
                         <div className="grid gap-2">
-                            <Label htmlFor="phone">Mobile number</Label>
+                            <Label htmlFor="phone">{tr('Mobile number')}</Label>
                             <PhoneInput
                                 id="phone"
                                 defaultCountry={auth.clinic?.country}
@@ -244,7 +245,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                     )}
 
                     <div className="grid gap-2">
-                        <Label>Channel</Label>
+                        <Label>{tr('Channel')}</Label>
                         <ToggleGroup
                             type="single"
                             variant="outline"
@@ -273,7 +274,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
 
                     {templates.length > 0 && (
                         <div className="grid gap-2">
-                            <Label htmlFor="template">Template</Label>
+                            <Label htmlFor="template">{tr('Template')}</Label>
                             <Select value={templateType} onValueChange={chooseTemplate}>
                                 <SelectTrigger id="template">
                                     <SelectValue />
@@ -281,10 +282,10 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                                 <SelectContent>
                                     {templates.map((message) => (
                                         <SelectItem key={message.type} value={message.type}>
-                                            {message.type === 'JOINED' ? 'Token details & QR code' : message.label}
+                                            {message.type === 'JOINED' ? tr('Token details & QR code') : tr(message.label)}
                                         </SelectItem>
                                     ))}
-                                    <SelectItem value={OWN_MESSAGE}>Write my own message</SelectItem>
+                                    <SelectItem value={OWN_MESSAGE}>{tr('Write my own message')}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -292,7 +293,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
 
                     <div className="grid gap-2">
                         <div className="flex items-baseline justify-between">
-                            <Label htmlFor="body">Message</Label>
+                            <Label htmlFor="body">{tr('Message')}</Label>
                             <span className={`text-xs tabular-nums ${data.body.length > MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
                                 {data.body.length}/{MAX_LENGTH}
                             </span>
@@ -301,7 +302,7 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                             id="body"
                             rows={5}
                             className="resize-y"
-                            placeholder="e.g. Dr. Ayesha is running 15 minutes late. Thank you for your patience."
+                            placeholder={tr('e.g. Dr. Ayesha is running 15 minutes late. Thank you for your patience.')}
                             value={data.body}
                             onChange={(e) => setData('body', e.target.value)}
                         />
@@ -316,12 +317,12 @@ export function ComposeForm({ patients }: { patients: ComposePatient[] }) {
                                 className="bg-success hover:bg-success/90 text-success-foreground w-full sm:w-auto"
                             >
                                 {openingWhatsApp ? <LoaderCircle className="size-4 animate-spin" /> : <MessageCircle className="size-4" />}
-                                Send on WhatsApp
+                                {tr('Send on WhatsApp')}
                             </Button>
                         ) : (
                             <Button type="submit" disabled={processing} className="w-full sm:w-auto">
                                 {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
-                                Send {channelLabel(data.channel)}
+                                {tr('Send {0}', channelLabel(data.channel))}
                             </Button>
                         )}
                     </div>

@@ -7,6 +7,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { tr } from '@/lib/tr';
 import { WHATSAPP_TARGET } from '@/lib/whatsapp';
 import { xsrfToken } from '@/lib/xsrf';
 import { type NotificationType } from '@/types';
@@ -51,26 +52,28 @@ export function WhatsAppMenu({ entryId, token }: { entryId: number; token: strin
                     size="sm"
                     variant="ghost"
                     className="text-success hover:text-success"
-                    title={`WhatsApp ${token}`}
-                    aria-label={`WhatsApp ${token}`}
+                    title={tr('WhatsApp {0}', token)}
+                    aria-label={tr('WhatsApp {0}', token)}
                 >
                     <MessageCircle className="size-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>WhatsApp {token}</DropdownMenuLabel>
+                <DropdownMenuLabel>{tr('WhatsApp {0}', token)}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {error && <p className="text-destructive px-2 py-1.5 text-sm">{error}</p>}
                 {!error && messages === null && (
                     <p className="text-muted-foreground flex items-center gap-2 px-2 py-1.5 text-sm">
-                        <LoaderCircle className="size-3.5 animate-spin" /> Preparing…
+                        <LoaderCircle className="size-3.5 animate-spin" /> {tr('Preparing…')}
                     </p>
                 )}
-                {messages?.length === 0 && <p className="text-muted-foreground px-2 py-1.5 text-sm">All WhatsApp templates are switched off.</p>}
+                {messages?.length === 0 && (
+                    <p className="text-muted-foreground px-2 py-1.5 text-sm">{tr('All WhatsApp templates are switched off.')}</p>
+                )}
                 {messages?.map((message) => (
                     <DropdownMenuItem key={message.type} asChild>
                         <a href={message.url} target={WHATSAPP_TARGET} onClick={() => record(message.type)}>
-                            {message.label}
+                            {tr(message.label)}
                         </a>
                     </DropdownMenuItem>
                 ))}

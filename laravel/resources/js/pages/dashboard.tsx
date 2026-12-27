@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
+import { dateLocale, ltr, tr } from '@/lib/tr';
 import { type BreadcrumbItem, type NotificationLogRow, type SharedData, type SmsGatewayStatus, type WhatsAppQueueRow } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, BellRing, CheckCircle2, Hourglass, MessageSquareWarning, Send, Stethoscope, UserPlus } from 'lucide-react';
@@ -24,28 +25,28 @@ interface Props {
     smsGateway: SmsGatewayStatus;
 }
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+const formatTime = (iso: string) => new Intl.DateTimeFormat(dateLocale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 export default function Dashboard({ today, stats, doctors, recentNotifications, whatsappQueue, smsGateway }: Props) {
     const { auth } = usePage<SharedData>().props;
     useLiveReload();
 
-    const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(today + 'T00:00:00'));
+    const dateLabel = new Intl.DateTimeFormat(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(today + 'T00:00:00'));
     const activeDoctors = doctors.filter((doctor) => doctor.is_available_today).length;
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard" />
+            <Head title={tr('Dashboard')} />
             <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 <PageHeader
-                    title={auth.clinic?.name ?? 'Your clinic'}
+                    title={auth.clinic?.name ?? tr('Your clinic')}
                     description={
                         <>
                             {dateLabel}
                             {doctors.length > 0 && (
                                 <>
-                                    {' · '}
-                                    {activeDoctors} of {doctors.length} {doctors.length === 1 ? 'doctor' : 'doctors'} taking tokens
+                                    {' '}
+                                    {tr('· {0} of {1} {2} taking tokens', activeDoctors, doctors.length, doctors.length === 1 ? 'doctor' : 'doctors')}
                                 </>
                             )}
                         </>
@@ -55,7 +56,7 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                             <SmsGatewayBadge status={smsGateway} />
                             <Button asChild>
                                 <Link href="/notifications">
-                                    <Send className="size-4" /> Send a notification
+                                    <Send className="size-4" /> {tr('Send a notification')}
                                 </Link>
                             </Button>
                         </>
@@ -63,13 +64,13 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                 />
 
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-                    <StatCard label="Waiting" value={stats.waiting} icon={Hourglass} tone="info" />
-                    <StatCard label="With doctor" value={stats.in_progress} icon={Stethoscope} />
-                    <StatCard label="Completed" value={stats.completed} icon={CheckCircle2} tone="success" />
-                    <StatCard label="Messages sent" value={stats.notifications_sent} icon={BellRing} href="/notifications?status=SENT" />
+                    <StatCard label={tr('Waiting')} value={stats.waiting} icon={Hourglass} tone="info" />
+                    <StatCard label={tr('With doctor')} value={stats.in_progress} icon={Stethoscope} />
+                    <StatCard label={tr('Completed')} value={stats.completed} icon={CheckCircle2} tone="success" />
+                    <StatCard label={tr('Messages sent')} value={stats.notifications_sent} icon={BellRing} href="/notifications?status=SENT" />
                     <div className="col-span-2 lg:col-span-1">
                         <StatCard
-                            label="Messages failed"
+                            label={tr('Messages failed')}
                             value={stats.notifications_failed}
                             icon={MessageSquareWarning}
                             tone={stats.notifications_failed > 0 ? 'danger' : 'default'}
@@ -81,22 +82,22 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                 <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
                     <section className="space-y-4">
                         <div className="flex items-baseline justify-between gap-3">
-                            <h2 className="text-lg font-semibold">Doctors today</h2>
-                            <p className="text-muted-foreground text-sm">Updates every 10 seconds</p>
+                            <h2 className="text-lg font-semibold">{tr('Doctors today')}</h2>
+                            <p className="text-muted-foreground text-sm">{tr('Updates every 10 seconds')}</p>
                         </div>
                         {doctors.length === 0 ? (
                             <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                                 <div className="bg-accent text-accent-foreground flex size-11 items-center justify-center rounded-full">
                                     <Stethoscope className="size-5" />
                                 </div>
-                                <p className="font-medium">No active doctors yet</p>
+                                <p className="font-medium">{tr('No active doctors yet')}</p>
                                 <p className="text-muted-foreground max-w-sm text-sm">
-                                    Doctors appear here with their live queue once an admin adds them.
+                                    {tr('Doctors appear here with their live queue once an admin adds them.')}
                                 </p>
                                 {auth.user.role === 'admin' && (
                                     <Button asChild variant="outline" size="sm">
                                         <Link href="/admin/doctors/create">
-                                            <UserPlus className="size-4" /> Add a doctor
+                                            <UserPlus className="size-4" /> {tr('Add a doctor')}
                                         </Link>
                                     </Button>
                                 )}
@@ -117,19 +118,19 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
 
                         <section className="flex min-h-56 flex-1 flex-col gap-3">
                             <div className="flex items-baseline justify-between gap-3">
-                                <h2 className="text-lg font-semibold">Recent notifications</h2>
+                                <h2 className="text-lg font-semibold">{tr('Recent notifications')}</h2>
                                 <Link
                                     href="/notifications"
                                     className="text-primary inline-flex items-center gap-1 text-sm font-medium hover:underline"
                                 >
-                                    View all <ArrowRight className="size-3.5" />
+                                    {tr('View all')} <ArrowRight className="size-3.5 rtl:rotate-180" />
                                 </Link>
                             </div>
                             <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
                                 {recentNotifications.length === 0 ? (
                                     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
                                         <BellRing className="text-muted-foreground size-5" />
-                                        <p className="text-muted-foreground text-sm">No messages yet today.</p>
+                                        <p className="text-muted-foreground text-sm">{tr('No messages yet today.')}</p>
                                     </div>
                                 ) : (
                                     <ul className="max-h-[26rem] min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain xl:max-h-none">
@@ -147,9 +148,9 @@ export default function Dashboard({ today, stats, doctors, recentNotifications, 
                                                                     · {log.patient_name}
                                                                 </>
                                                             ) : (
-                                                                log.recipient
+                                                                ltr(log.recipient)
                                                             )}{' '}
-                                                            · <span className="tabular-nums">{timeFormat.format(new Date(log.created_at))}</span>
+                                                            · <span className="tabular-nums">{formatTime(log.created_at)}</span>
                                                         </p>
                                                         <NotificationStatusBadge
                                                             status={log.status}

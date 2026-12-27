@@ -1,7 +1,8 @@
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 
 /** Marks a feature that is shown but not working yet (e.g. SMS before a gateway is set up). */
-export function ComingSoonBadge({ className, label = 'Coming soon' }: { className?: string; label?: string }) {
+export function ComingSoonBadge({ className, label = tr('Coming soon') }: { className?: string; label?: string }) {
     return (
         <span
             className={cn(

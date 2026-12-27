@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type NotificationStatus } from '@/types';
 
@@ -33,9 +34,9 @@ export function NotificationStatusBadge({ status, title, loggedOnly = false }: N
             <Badge
                 variant="outline"
                 className="border-border bg-muted text-muted-foreground border-dashed font-medium"
-                title="Log driver: recorded, not sent to the phone"
+                title={tr('Log driver: recorded, not sent to the phone')}
             >
-                Logged only
+                {tr('Logged only')}
             </Badge>
         );
     }
@@ -43,7 +44,7 @@ export function NotificationStatusBadge({ status, title, loggedOnly = false }: N
     return (
         <Badge variant="outline" className={cn('gap-1.5', STYLES[status])} title={title ?? undefined}>
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {NOTIFICATION_STATUS_LABELS[status]}
+            {tr(NOTIFICATION_STATUS_LABELS[status])}
         </Badge>
     );
 }

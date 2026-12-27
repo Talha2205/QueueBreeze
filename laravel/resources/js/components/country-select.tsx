@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { getCountries, getCountryCallingCode, type CountryCode } from 'libphonenumber-js';
 
@@ -28,7 +29,7 @@ export function CountrySelect({ id, value, onChange, display = 'name', className
 
     return (
         <Select value={value} onValueChange={(next) => onChange(next as CountryCode)} disabled={disabled}>
-            <SelectTrigger id={id} className={cn(display === 'dial' && 'w-auto gap-2', className)} aria-label="Country">
+            <SelectTrigger id={id} className={cn(display === 'dial' && 'w-auto gap-2', className)} aria-label={tr('Country')}>
                 <SelectValue>
                     {selected &&
                         (display === 'dial' ? (

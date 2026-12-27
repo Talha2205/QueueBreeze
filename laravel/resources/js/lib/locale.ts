@@ -17,7 +17,13 @@ const stored = (): Locale => {
 };
 
 let current: Locale | undefined;
-const snapshot = () => (current ??= stored());
+/** For code outside components; components re-render through useLocale at the app root. */
+export const getLocale = (): Locale => (current ??= stored());
+
+const applyLocale = () => {
+    document.documentElement.lang = getLocale();
+    document.documentElement.dir = getLocale() === 'ur' ? 'rtl' : 'ltr';
+};
 
 export function setLocale(locale: Locale) {
     current = locale;
@@ -26,23 +32,26 @@ export function setLocale(locale: Locale) {
     } catch {
         // Private mode: the choice just won't be remembered.
     }
+    applyLocale();
     listeners.forEach((listener) => listener());
 }
+
+export const initializeLocale = applyLocale;
 
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
 };
 
-/** The language of the patient-facing pages (the staff side is English only), and its texts. */
+/** The chosen language, and the texts of the patient-facing pages. The staff side uses tr() from lib/tr.ts. */
 export function useLocale() {
-    const locale = useSyncExternalStore<Locale>(subscribe, snapshot, () => 'en');
+    const locale = useSyncExternalStore<Locale>(subscribe, getLocale, () => 'en');
 
     return { locale, dir: locale === 'ur' ? ('rtl' as const) : ('ltr' as const), t: MESSAGES[locale] };
 }
 
 /** The server words waits in English ("40–50 minutes", "about 10 minutes", "You're next"); this puts them in the page's language. */
-export function localizeWait(text: string, locale: Locale): string {
+export function localizeWait(text: string, locale: Locale = getLocale()): string {
     if (locale === 'en') return text;
     const [low, high] = text.match(/\d+/g) ?? [];
     if (low === undefined) return ur.token.next;

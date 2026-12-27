@@ -1,8 +1,9 @@
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { BrandMark } from '@/components/brand-mark';
 import { FlashToaster } from '@/components/flash-toaster';
+import { LanguageToggle } from '@/components/language-toggle';
 import { Button } from '@/components/ui/button';
-import { setLocale, useLocale } from '@/lib/locale';
+import { useLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -21,14 +22,7 @@ export default function PublicLayout({ children, bare = false }: { children: Rea
                         <BrandMark />
                     </Link>
                     <nav className="flex shrink-0 items-center gap-0.5 sm:gap-2">
-                        <Button
-                            variant="ghost"
-                            lang={locale === 'en' ? 'ur' : 'en'}
-                            className="px-2.5 sm:px-3"
-                            onClick={() => setLocale(locale === 'en' ? 'ur' : 'en')}
-                        >
-                            {locale === 'en' ? 'اردو' : 'English'}
-                        </Button>
+                        <LanguageToggle />
                         <AppearanceToggleDropdown />
                         <Button variant="ghost" asChild className="hidden sm:inline-flex">
                             <Link href="/join">{t.layout.getToken}</Link>

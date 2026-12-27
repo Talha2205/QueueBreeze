@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type QueueStatus } from '@/types';
 
@@ -33,7 +34,7 @@ export function QueueStatusBadge({ status, label, className }: { status: QueueSt
     return (
         <Badge variant="outline" className={cn('gap-1.5 font-medium', STYLES[status], className)}>
             <span aria-hidden className={cn('size-1.5 rounded-full', DOTS[status], status === 'CALLED' && 'animate-pulse')} />
-            {label ?? QUEUE_STATUS_LABELS[status]}
+            {label ?? tr(QUEUE_STATUS_LABELS[status])}
         </Badge>
     );
 }

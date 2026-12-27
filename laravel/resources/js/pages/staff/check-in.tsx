@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
+import { localizeWait } from '@/lib/locale';
+import { ltr, tr, trServer } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 import { type QueueStatus } from '@/types';
@@ -75,7 +77,7 @@ export default function CheckIn({ token, result, patients }: Props) {
                 body: JSON.stringify({ token: tokenNumber }),
             });
             if (response.status === 422) {
-                setError((await response.json()).message);
+                setError(trServer((await response.json()).message));
                 return;
             }
             if (!response.ok) throw new Error(String(response.status));
@@ -84,7 +86,7 @@ export default function CheckIn({ token, result, patients }: Props) {
             setSearch('');
             router.reload({ only: ['patients'] });
         } catch {
-            setError('Could not check the patient in. Check the connection, or reload the page if you were signed out.');
+            setError(tr('Could not check the patient in. Check the connection, or reload the page if you were signed out.'));
         } finally {
             setCheckingIn(null);
             input.current?.focus();
@@ -98,7 +100,7 @@ export default function CheckIn({ token, result, patients }: Props) {
         const exact = patients.find((patient) => patient.token_number.toLowerCase() === term);
         const expected = matches.filter(isExpected);
         if (!exact && expected.length > 1) {
-            setError('Several patients match. Press Check in next to the right one.');
+            setError(tr('Several patients match. Press Check in next to the right one.'));
             return;
         }
         // Anything unknown still goes to the server, which says exactly what is wrong with it.
@@ -107,23 +109,23 @@ export default function CheckIn({ token, result, patients }: Props) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Check-in', href: '/check-in' }]}>
-            <Head title="Check-in" />
+            <Head title={tr('Check-in')} />
             <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
-                <PageHeader title="Check-in" description="Mark patients as arrived. This page updates by itself." />
+                <PageHeader title={tr('Check-in')} description={tr('Mark patients as arrived. This page updates by itself.')} />
 
                 <Card className="border-t-token border-t-4 p-5 sm:p-6">
                     <form onSubmit={submit} className="grid gap-2">
-                        <Label htmlFor="token">Token number or patient name</Label>
+                        <Label htmlFor="token">{tr('Token number or patient name')}</Label>
                         <div className="flex flex-col gap-3 sm:flex-row">
                             <div className="relative flex-1">
-                                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" />
+                                <Search className="text-muted-foreground pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2" />
                                 <Input
                                     ref={input}
                                     id="token"
                                     autoFocus
                                     autoComplete="off"
-                                    placeholder="A012 or Usman"
-                                    className="h-12 pl-12 text-lg md:text-lg"
+                                    placeholder={tr('A012 or Usman')}
+                                    className="h-12 ps-12 text-lg md:text-lg"
                                     value={search}
                                     onChange={(e) => {
                                         setSearch(e.target.value);
@@ -134,7 +136,7 @@ export default function CheckIn({ token, result, patients }: Props) {
                                 />
                             </div>
                             <Button type="submit" size="lg" className="h-12 px-8 text-base" disabled={checkingIn !== null || !term}>
-                                {checkingIn ? <LoaderCircle className="size-5 animate-spin" /> : <UserCheck className="size-5" />} Check in
+                                {checkingIn ? <LoaderCircle className="size-5 animate-spin" /> : <UserCheck className="size-5" />} {tr('Check in')}
                             </Button>
                         </div>
                         <div id="check-in-help" aria-live="polite">
@@ -144,7 +146,8 @@ export default function CheckIn({ token, result, patients }: Props) {
                                 </p>
                             ) : (
                                 <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                                    <QrCode className="size-4 shrink-0" /> You can also scan the QR code on the patient's phone with any camera app.
+                                    <QrCode className="size-4 shrink-0" />{' '}
+                                    {tr("You can also scan the QR code on the patient's phone with any camera app.")}
                                 </p>
                             )}
                         </div>
@@ -152,15 +155,15 @@ export default function CheckIn({ token, result, patients }: Props) {
                 </Card>
 
                 <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
-                    <StatCard label="Still to arrive" value={patients.filter(isExpected).length} icon={Footprints} />
+                    <StatCard label={tr('Still to arrive')} value={patients.filter(isExpected).length} icon={Footprints} />
                     <StatCard
-                        label="Checked in, waiting"
+                        label={tr('Checked in, waiting')}
                         value={patients.filter((patient) => isQueued(patient) && patient.checked_in).length}
                         icon={UserCheck}
                         tone="success"
                     />
                     <StatCard
-                        label="With a doctor"
+                        label={tr('With a doctor')}
                         value={patients.filter((patient) => patient.status === 'IN_PROGRESS').length}
                         icon={Stethoscope}
                         tone="info"
@@ -170,16 +173,16 @@ export default function CheckIn({ token, result, patients }: Props) {
                 <div className={cn('grid items-start gap-6', last && 'xl:grid-cols-[minmax(0,1fr)_24rem]')}>
                     <Card className="order-2 overflow-hidden xl:order-1">
                         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4">
-                            <h2 className="text-lg font-semibold">Today's patients</h2>
+                            <h2 className="text-lg font-semibold">{tr("Today's patients")}</h2>
                             <p className="text-muted-foreground text-sm">
-                                {term ? `${visible.length} of ${patients.length}` : `${patients.length} in all`}
+                                {term ? tr('{0} of {1}', visible.length, patients.length) : tr('{0} in all', patients.length)}
                             </p>
                         </div>
                         {visible.length === 0 ? (
                             <p className="text-muted-foreground px-6 py-12 text-center text-sm">
                                 {term
-                                    ? `No open token matches “${search.trim()}”.`
-                                    : 'No patients in line right now. New tokens appear here by themselves.'}
+                                    ? tr('No open token matches “{0}”.', search.trim())
+                                    : tr('No patients in line right now. New tokens appear here by themselves.')}
                             </p>
                         ) : (
                             <ul className="divide-y">
@@ -216,35 +219,35 @@ function PatientRow({ patient, highlighted, busy, onCheckIn }: { patient: Patien
                     {patient.patient_name}
                     {patient.is_priority && (
                         <Badge variant="outline" className="bg-destructive/10 text-destructive gap-1 border-transparent">
-                            <Star className="size-3" /> Priority
+                            <Star className="size-3" /> {tr('Priority')}
                         </Badge>
                     )}
                 </p>
                 <p className="text-muted-foreground text-sm">
                     {patient.doctor_name}
-                    {patient.phone && <span className="tabular-nums"> · {patient.phone}</span>}
+                    {patient.phone && <span className="tabular-nums"> · {ltr(patient.phone)}</span>}
                 </p>
             </div>
             <div className="flex flex-col items-start gap-1 sm:w-40">
                 <QueueStatusBadge status={patient.status} />
                 {patient.position !== null && (
                     <span className="text-muted-foreground text-xs">
-                        No. {patient.position} in line · {patient.wait_text}
+                        {tr('No. {0} in line · {1}', patient.position, localizeWait(patient.wait_text ?? ''))}
                     </span>
                 )}
             </div>
-            <div className="ml-auto flex w-28 justify-end">
+            <div className="ms-auto flex w-28 justify-end">
                 {patient.checked_in ? (
                     <span className="text-success inline-flex items-center gap-1.5 text-sm font-medium tabular-nums">
-                        <CheckCircle2 className="size-4" /> {patient.checked_in_at ?? 'Arrived'}
+                        <CheckCircle2 className="size-4" /> {patient.checked_in_at ?? tr('Arrived')}
                     </span>
                 ) : isExpected(patient) ? (
-                    <Button size="sm" disabled={busy} onClick={onCheckIn} aria-label={`Check in ${patient.token_number}`}>
-                        Check in
+                    <Button size="sm" disabled={busy} onClick={onCheckIn} aria-label={tr('Check in {0}', patient.token_number)}>
+                        {tr('Check in')}
                     </Button>
                 ) : (
                     <Button size="sm" variant="outline" asChild>
-                        <Link href={`/doctors/${patient.doctor_id}/queue`}>Open queue</Link>
+                        <Link href={`/doctors/${patient.doctor_id}/queue`}>{tr('Open queue')}</Link>
                     </Button>
                 )}
             </div>
@@ -259,7 +262,7 @@ function LastCheckIn({ result, patient }: { result: CheckInResult; patient?: Pat
     return (
         <section aria-live="polite" className="space-y-3">
             <h2 className={cn('flex items-center gap-2 text-lg font-semibold', !result.already_checked_in && 'text-success')}>
-                <Icon className="size-5" /> {result.already_checked_in ? 'Already checked in' : 'Checked in'}
+                <Icon className="size-5" /> {result.already_checked_in ? tr('Already checked in') : tr('Checked in')}
             </h2>
             <TokenTicket
                 size="sm"
@@ -267,15 +270,15 @@ function LastCheckIn({ result, patient }: { result: CheckInResult; patient?: Pat
                 number={result.token_number}
                 caption={
                     patient?.position != null
-                        ? `No. ${patient.position} in line · ${patient.wait_text}`
+                        ? tr('No. {0} in line · {1}', patient.position, localizeWait(patient.wait_text ?? ''))
                         : patient?.status === 'IN_PROGRESS'
-                          ? 'With the doctor'
+                          ? tr('With the doctor')
                           : undefined
                 }
             />
             {patient && (
                 <Button variant="outline" className="w-full" asChild>
-                    <Link href={`/doctors/${patient.doctor_id}/queue`}>Open {patient.doctor_name}'s queue</Link>
+                    <Link href={`/doctors/${patient.doctor_id}/queue`}>{tr("Open {0}'s queue", patient.doctor_name)}</Link>
                 </Button>
             )}
         </section>

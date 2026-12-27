@@ -11,6 +11,10 @@
                     var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                     document.documentElement.classList.toggle('dark', dark);
                     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+                    if (localStorage.getItem('locale') === 'ur') {
+                        document.documentElement.lang = 'ur';
+                        document.documentElement.dir = 'rtl';
+                    }
                 } catch (e) {}
             })();
         </script>
@@ -18,7 +22,7 @@
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=bricolage-grotesque:500,600,700,800|instrument-sans:400,500,600,700|noto-nastaliq-urdu:400,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=bricolage-grotesque:500,600,700,800|instrument-sans:400,500,600,700|noto-nastaliq-urdu:400,700|noto-naskh-arabic:400,500,600,700&display=swap" rel="stylesheet" />
 
         @routes
         @viteReactRefresh

@@ -3,6 +3,7 @@ import { QueueStatusBadge } from '@/components/queue/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ltr, tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type QueueStatus } from '@/types';
 import { Link, router } from '@inertiajs/react';
@@ -46,12 +47,12 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
     // Lock every row action while one is in flight, so a double click cannot act twice.
     const [busy, setBusy] = useState(false);
     const act = (row: QueueRow, action: string) => {
-        if (busy || (action === 'cancel' && !confirm(`Cancel token ${row.token_number}?`))) return;
+        if (busy || (action === 'cancel' && !confirm(tr('Cancel token {0}?', row.token_number)))) return;
         router.post(`/entries/${row.id}/${action}`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     };
 
     if (rows.length === 0) {
-        return <p className="text-muted-foreground py-12 text-center text-sm">No patients yet today.</p>;
+        return <p className="text-muted-foreground py-12 text-center text-sm">{tr('No patients yet today.')}</p>;
     }
 
     return (
@@ -59,12 +60,12 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
             <TableHeader>
                 <TableRow>
                     <TableHead className="w-10">#</TableHead>
-                    <TableHead>Token</TableHead>
-                    <TableHead>Patient</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Source</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{tr('Token')}</TableHead>
+                    <TableHead>{tr('Patient')}</TableHead>
+                    <TableHead>{tr('Status')}</TableHead>
+                    <TableHead>{tr('Source')}</TableHead>
+                    <TableHead>{tr('Joined')}</TableHead>
+                    <TableHead className="text-end">{tr('Actions')}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -73,7 +74,7 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                         key={row.id}
                         className={cn(
                             (row.status === 'COMPLETED' || row.status === 'CANCELLED') && 'opacity-55',
-                            row.status === 'IN_PROGRESS' && 'bg-success-soft/60 hover:bg-success-soft',
+                            row.status === 'IN_PROGRESS' && 'bg-success-soft/40 hover:bg-success-soft',
                             row.status === 'CALLED' && 'bg-next-soft/50 hover:bg-next-soft',
                         )}
                     >
@@ -88,21 +89,21 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                                         className="bg-destructive/10 text-destructive gap-1 border-transparent font-medium"
                                         title={row.priority_reason ?? undefined}
                                     >
-                                        <Star className="size-3" /> Priority
+                                        <Star className="size-3" /> {tr('Priority')}
                                     </Badge>
                                 )}
                                 {row.checked_in && (
                                     <span className="text-success inline-flex items-center gap-1 text-xs font-medium">
-                                        <CheckCircle2 className="size-3.5" /> Checked in
+                                        <CheckCircle2 className="size-3.5" /> {tr('Checked in')}
                                     </span>
                                 )}
                             </div>
-                            {row.phone && <div className="text-muted-foreground text-xs">{row.phone}</div>}
+                            {row.phone && <div className="text-muted-foreground text-xs">{ltr(row.phone)}</div>}
                         </TableCell>
                         <TableCell>
                             <QueueStatusBadge status={row.status} />
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{row.source === 'WALK_IN' ? 'Walk-in' : 'Online'}</TableCell>
+                        <TableCell className="text-muted-foreground">{row.source === 'WALK_IN' ? tr('Walk-in') : tr('Online')}</TableCell>
                         <TableCell className="text-muted-foreground tabular-nums">{row.joined_at}</TableCell>
                         <TableCell>
                             <div className="flex flex-wrap justify-end gap-1.5">
@@ -114,21 +115,21 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                                         disabled={busy}
                                         onClick={() => act(row, action)}
                                     >
-                                        {label}
+                                        {tr(label)}
                                     </Button>
                                 ))}
                                 {(row.status === 'WAITING' || row.status === 'CALLED') && !row.checked_in && (
                                     <Button size="sm" variant="outline" disabled={busy} onClick={() => act(row, 'check-in')}>
-                                        Check in
+                                        {tr('Check in')}
                                     </Button>
                                 )}
                                 {row.status === 'WAITING' && !row.is_priority && (
                                     <Button size="sm" variant="outline" asChild>
-                                        <Link href={`/entries/${row.id}/priority`}>Priority</Link>
+                                        <Link href={`/entries/${row.id}/priority`}>{tr('Priority')}</Link>
                                     </Button>
                                 )}
                                 {row.has_phone && <WhatsAppMenu entryId={row.id} token={row.token_number} />}
-                                <Button size="sm" variant="ghost" asChild title="Token slip">
+                                <Button size="sm" variant="ghost" asChild title={tr('Token slip')}>
                                     <Link href={`/entries/${row.id}/slip`}>
                                         <Printer className="size-4" />
                                     </Link>

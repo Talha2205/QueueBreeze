@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import AppLayout from '@/layouts/app-layout';
+import { localizeWait } from '@/lib/locale';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type WhatsAppQueueRow } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -41,25 +43,25 @@ export default function DoctorQueue({ doctor, summary, rows, whatsappQueue }: Pr
                 { title: doctor.name, href: `/doctors/${doctor.id}/queue` },
             ]}
         >
-            <Head title={`${doctor.name} · Queue`} />
+            <Head title={tr('{0} · Queue', doctor.name)} />
             <div className={cn('flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8', whatsappQueue.length > 0 && 'pb-56 sm:pb-56 lg:pb-56')}>
                 <PageHeader
                     title={doctor.name}
-                    description={`${doctor.specialty ?? 'General'} · tokens ${doctor.token_prefix}001 onwards`}
+                    description={tr('{0} · tokens {1}001 onwards', doctor.specialty ?? tr('General'), doctor.token_prefix)}
                     actions={
                         <>
                             <Button variant="outline" asChild>
                                 <Link href={`/doctors/${doctor.id}/walk-in`}>
-                                    <UserPlus className="size-4" /> Walk-in
+                                    <UserPlus className="size-4" /> {tr('Walk-in')}
                                 </Link>
                             </Button>
                             <Button variant="outline" asChild>
                                 <Link href={`/doctors/${doctor.id}/walk-in?priority=1`}>
-                                    <Star className="size-4" /> Priority patient
+                                    <Star className="size-4" /> {tr('Priority patient')}
                                 </Link>
                             </Button>
                             <Button onClick={callNext} disabled={calling || summary.waitingCount === 0}>
-                                <Megaphone className="size-4" /> Call next
+                                <Megaphone className="size-4" /> {tr('Call next')}
                             </Button>
                         </>
                     }
@@ -68,20 +70,22 @@ export default function DoctorQueue({ doctor, summary, rows, whatsappQueue }: Pr
                 <div className="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)]">
                     <TokenTicket
                         size="sm"
-                        label="Now serving"
+                        label={tr('Now serving')}
                         number={summary.nowServing ?? '—'}
                         caption={serving ? serving.patient_name : summary.nowServing ? 'With the doctor' : 'Call the first patient to begin'}
                         className="flex flex-col justify-center"
                     />
                     <Card className="grid grid-cols-1 divide-y lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-                        <SummaryCell icon={Hourglass} label="Waiting">
+                        <SummaryCell icon={Hourglass} label={tr('Waiting')}>
                             <span className="font-display text-4xl leading-none font-bold tabular-nums">{summary.waitingCount}</span>
-                            <span className="text-muted-foreground ml-1.5 text-sm">{summary.waitingCount === 1 ? 'patient' : 'patients'}</span>
+                            <span className="text-muted-foreground ms-1.5 text-sm">
+                                {summary.waitingCount === 1 ? tr('patient') : tr('patients')}
+                            </span>
                         </SummaryCell>
-                        <SummaryCell icon={Timer} label="Wait for a new token">
-                            <span className="font-display text-2xl leading-tight font-semibold">{summary.waitText}</span>
+                        <SummaryCell icon={Timer} label={tr('Wait for a new token')}>
+                            <span className="font-display text-2xl leading-tight font-semibold">{localizeWait(summary.waitText)}</span>
                         </SummaryCell>
-                        <SummaryCell icon={Radio} label="Online tokens">
+                        <SummaryCell icon={Radio} label={tr('Online tokens')}>
                             <span
                                 className={cn(
                                     'inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium',
@@ -92,7 +96,7 @@ export default function DoctorQueue({ doctor, summary, rows, whatsappQueue }: Pr
                                     aria-hidden
                                     className={cn('size-2 rounded-full', doctor.is_available_today ? 'bg-success' : 'bg-muted-foreground/50')}
                                 />
-                                {doctor.is_available_today ? 'Open to patients' : 'Paused'}
+                                {doctor.is_available_today ? tr('Open to patients') : tr('Paused')}
                             </span>
                         </SummaryCell>
                     </Card>
@@ -100,9 +104,9 @@ export default function DoctorQueue({ doctor, summary, rows, whatsappQueue }: Pr
 
                 <Card className="overflow-hidden">
                     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 py-4">
-                        <h2 className="text-lg font-semibold">Today's queue</h2>
+                        <h2 className="text-lg font-semibold">{tr("Today's queue")}</h2>
                         <p className="text-muted-foreground text-sm">
-                            {rows.length} {rows.length === 1 ? 'token' : 'tokens'} · {completed} completed
+                            {tr('{0} {1} · {2} completed', rows.length, rows.length === 1 ? 'token' : 'tokens', completed)}
                         </p>
                     </div>
                     <div className="px-2 pb-2">

@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type NotificationChannel } from '@/types';
 import { BellRing, MessageCircle, MessageSquareText } from 'lucide-react';
@@ -9,12 +10,13 @@ const CHANNELS: Record<NotificationChannel, { label: string; icon: typeof BellRi
     PUSH: { label: 'Push', icon: BellRing, className: 'border-border bg-secondary text-secondary-foreground' },
 };
 
-export const channelLabel = (channel: NotificationChannel) => CHANNELS[channel].label;
+export const channelLabel = (channel: NotificationChannel) => tr(CHANNELS[channel].label);
 
 export const channelIcon = (channel: NotificationChannel) => CHANNELS[channel].icon;
 
 export function ChannelBadge({ channel, iconOnly = false }: { channel: NotificationChannel; iconOnly?: boolean }) {
-    const { label, icon: Icon, className } = CHANNELS[channel];
+    const { icon: Icon, className } = CHANNELS[channel];
+    const label = channelLabel(channel);
 
     if (iconOnly) {
         return (

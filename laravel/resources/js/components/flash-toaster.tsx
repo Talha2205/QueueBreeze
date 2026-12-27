@@ -1,4 +1,5 @@
 import { Toaster } from '@/components/ui/sonner';
+import { trServer } from '@/lib/tr';
 import { type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
@@ -9,8 +10,8 @@ export function FlashToaster() {
     const { flash } = usePage<SharedData>().props;
 
     useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
+        if (flash?.success) toast.success(trServer(flash.success));
+        if (flash?.error) toast.error(trServer(flash.error));
     }, [flash]);
 
     return <Toaster position="top-right" />;

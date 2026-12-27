@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import AppLayout from '@/layouts/app-layout';
+import { tr } from '@/lib/tr';
 import { type SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
@@ -42,28 +43,31 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                 { title: priority ? 'Priority patient' : 'Walk-in', href: '#' },
             ]}
         >
-            <Head title={priority ? 'Priority patient' : 'Walk-in'} />
+            <Head title={priority ? tr('Priority patient') : tr('Walk-in')} />
             <div className="p-4 sm:p-6 lg:p-8">
                 <Card className="mx-auto max-w-lg">
                     <CardHeader>
-                        <CardTitle>{priority ? 'Add a priority patient' : 'Add a walk-in'}</CardTitle>
+                        <CardTitle>{priority ? tr('Add a priority patient') : tr('Add a walk-in')}</CardTitle>
                         <CardDescription>
-                            For {doctor.name}.{' '}
-                            {priority
-                                ? 'They are placed ahead in line using your clinic’s priority rule.'
-                                : 'They join the end of the line, already checked in.'}
+                            {tr(
+                                'For {0}. {1}',
+                                doctor.name,
+                                priority
+                                    ? tr('They are placed ahead in line using your clinic’s priority rule.')
+                                    : tr('They join the end of the line, already checked in.'),
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Patient name</Label>
+                                <Label htmlFor="name">{tr('Patient name')}</Label>
                                 <Input id="name" autoFocus value={data.name} onChange={(e) => setData('name', e.target.value)} />
                                 <InputError message={errors.name} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="phone">
-                                    Mobile number <span className="text-muted-foreground font-normal">(optional, for updates)</span>
+                                    {tr('Mobile number')} <span className="text-muted-foreground font-normal">{tr('(optional, for updates)')}</span>
                                 </Label>
                                 <Input
                                     id="phone"
@@ -76,7 +80,7 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                             </div>
                             {data.phone.trim() !== '' && (
                                 <div className="grid gap-2">
-                                    <Label>Send updates by</Label>
+                                    <Label>{tr('Send updates by')}</Label>
                                     <ToggleGroup
                                         type="single"
                                         variant="outline"
@@ -85,10 +89,10 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                                         onValueChange={(v) => setData('channel', (v || (smsAvailable ? '' : 'WHATSAPP')) as WalkInForm['channel'])}
                                     >
                                         <ToggleGroupItem value="WHATSAPP" className="flex-1">
-                                            WhatsApp
+                                            {tr('WhatsApp')}
                                         </ToggleGroupItem>
                                         <ToggleGroupItem value="SMS" className="flex-1 gap-2" disabled={!smsAvailable}>
-                                            SMS
+                                            {tr('SMS')}
                                             {!smsAvailable && <ComingSoonBadge />}
                                         </ToggleGroupItem>
                                     </ToggleGroup>
@@ -98,11 +102,11 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                             {priority && (
                                 <div className="grid gap-2">
                                     <Label htmlFor="priority_reason">
-                                        Reason for priority <span className="text-muted-foreground font-normal">(staff only)</span>
+                                        {tr('Reason for priority')} <span className="text-muted-foreground font-normal">{tr('(staff only)')}</span>
                                     </Label>
                                     <Input
                                         id="priority_reason"
-                                        placeholder="e.g. Elderly patient, pregnancy, emergency"
+                                        placeholder={tr('e.g. Elderly patient, pregnancy, emergency')}
                                         value={data.priority_reason}
                                         onChange={(e) => setData('priority_reason', e.target.value)}
                                     />
@@ -111,7 +115,7 @@ export default function WalkIn({ doctor, priority }: { doctor: { id: number; nam
                             )}
                             <Button type="submit" disabled={processing} className="justify-self-start">
                                 {processing && <LoaderCircle className="size-4 animate-spin" />}
-                                Issue token
+                                {tr('Issue token')}
                             </Button>
                         </form>
                     </CardContent>

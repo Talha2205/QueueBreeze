@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
+import { tr } from '@/lib/tr';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
@@ -20,13 +21,13 @@ export default function StaffIndex({ members }: { members: StaffMember[] }) {
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Staff', href: '/admin/staff' }]}>
-            <Head title="Staff" />
+            <Head title={tr('Staff')} />
             <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold tracking-tight">Staff</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">{tr('Staff')}</h1>
                     <Button asChild>
                         <Link href="/admin/staff/create">
-                            <Plus className="size-4" /> Add staff member
+                            <Plus className="size-4" /> {tr('Add staff member')}
                         </Link>
                     </Button>
                 </div>
@@ -35,10 +36,10 @@ export default function StaffIndex({ members }: { members: StaffMember[] }) {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Login email</TableHead>
-                                    <TableHead>Role</TableHead>
-                                    <TableHead>Status</TableHead>
+                                    <TableHead>{tr('Name')}</TableHead>
+                                    <TableHead>{tr('Login email')}</TableHead>
+                                    <TableHead>{tr('Role')}</TableHead>
+                                    <TableHead>{tr('Status')}</TableHead>
                                     <TableHead />
                                 </TableRow>
                             </TableHeader>
@@ -47,18 +48,20 @@ export default function StaffIndex({ members }: { members: StaffMember[] }) {
                                     <TableRow key={member.id} className={member.is_active ? undefined : 'opacity-60'}>
                                         <TableCell className="font-medium">
                                             {member.name}
-                                            {member.id === auth.user.id && <span className="text-muted-foreground ml-1.5 text-xs">(you)</span>}
+                                            {member.id === auth.user.id && (
+                                                <span className="text-muted-foreground ms-1.5 text-xs">{tr('(you)')}</span>
+                                            )}
                                         </TableCell>
                                         <TableCell className="text-muted-foreground">{member.email}</TableCell>
                                         <TableCell>
                                             <Badge variant={member.role === 'admin' ? 'default' : 'secondary'}>
-                                                {member.role === 'admin' ? 'Admin' : 'Receptionist'}
+                                                {member.role === 'admin' ? tr('Admin') : tr('Receptionist')}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell>{member.is_active ? 'Active' : 'Deactivated'}</TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell>{member.is_active ? tr('Active') : tr('Deactivated')}</TableCell>
+                                        <TableCell className="text-end">
                                             <Button variant="ghost" size="sm" asChild>
-                                                <Link href={`/admin/staff/${member.id}/edit`}>Edit</Link>
+                                                <Link href={`/admin/staff/${member.id}/edit`}>{tr('Edit')}</Link>
                                             </Button>
                                         </TableCell>
                                     </TableRow>

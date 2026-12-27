@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { Head } from '@inertiajs/react';
 
 import AppearanceTabs from '@/components/appearance-tabs';
@@ -17,11 +18,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function Appearance() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Appearance settings" />
+            <Head title={tr('Appearance settings')} />
 
             <SettingsLayout>
                 <div className="space-y-6">
-                    <HeadingSmall title="Appearance settings" description="Update your account's appearance settings" />
+                    <HeadingSmall title={tr('Appearance settings')} description={tr("Update your account's appearance settings")} />
                     <AppearanceTabs />
                 </div>
             </SettingsLayout>

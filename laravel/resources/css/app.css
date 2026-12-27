@@ -222,6 +222,20 @@
     line-height: 2;
 }
 
+/* The staff side is dense, so its body text uses the flatter Naskh; headings stay in Nastaliq. */
+html[lang='ur'] body {
+    font-family: 'Instrument Sans', 'Noto Naskh Arabic', sans-serif;
+}
+/* Names, addresses and messages may be English or Urdu: each keeps its own reading direction. */
+[lang='ur'] :is(input, textarea, .truncate, .line-clamp-2) {
+    unicode-bidi: plaintext;
+}
+[lang='ur'] input:is([type='tel'], [type='email']),
+[lang='ur'] #phone {
+    direction: ltr;
+    text-align: right;
+}
+
 /* A token slip: perforated notches cut into both sides. */
 @utility ticket-notch {
     --notch: 0.75rem;

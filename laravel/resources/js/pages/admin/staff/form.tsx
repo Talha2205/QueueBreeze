@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { tr } from '@/lib/tr';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { type StaffMember } from './index';
@@ -24,7 +25,7 @@ export default function StaffForm({ member }: { member: StaffMember | null }) {
         else post('/admin/staff');
     };
 
-    const title = member ? `Edit ${member.name}` : 'Add a staff member';
+    const title = member ? tr('Edit {0}', member.name) : tr('Add a staff member');
 
     return (
         <AppLayout
@@ -42,17 +43,17 @@ export default function StaffForm({ member }: { member: StaffMember | null }) {
                     <CardContent>
                         <form onSubmit={submit} className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Full name</Label>
+                                <Label htmlFor="name">{tr('Full name')}</Label>
                                 <Input id="name" value={data.name} onChange={(e) => setData('name', e.target.value)} />
                                 <InputError message={errors.name} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Login email</Label>
+                                <Label htmlFor="email">{tr('Login email')}</Label>
                                 <Input id="email" type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} />
                                 <InputError message={errors.email} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="password">{member ? 'New password (leave empty to keep current)' : 'Password'}</Label>
+                                <Label htmlFor="password">{member ? tr('New password (leave empty to keep current)') : tr('Password')}</Label>
                                 <Input
                                     id="password"
                                     type="password"
@@ -64,24 +65,24 @@ export default function StaffForm({ member }: { member: StaffMember | null }) {
                             </div>
                             <CheckField
                                 id="role"
-                                label="Clinic admin"
-                                hint="Can manage doctors, staff, settings and reports."
+                                label={tr('Clinic admin')}
+                                hint={tr('Can manage doctors, staff, settings and reports.')}
                                 checked={data.role === 'admin'}
                                 onChange={(v) => setData('role', v ? 'admin' : 'receptionist')}
                             />
                             <CheckField
                                 id="is_active"
-                                label="Active"
-                                hint="Deactivated staff are signed out and cannot log in."
+                                label={tr('Active')}
+                                hint={tr('Deactivated staff are signed out and cannot log in.')}
                                 checked={data.is_active}
                                 onChange={(v) => setData('is_active', v)}
                             />
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>
-                                    Save
+                                    {tr('Save')}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href="/admin/staff">Cancel</Link>
+                                    <Link href="/admin/staff">{tr('Cancel')}</Link>
                                 </Button>
                             </div>
                         </form>

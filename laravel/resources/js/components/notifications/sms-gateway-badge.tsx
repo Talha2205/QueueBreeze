@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type SmsGatewayStatus } from '@/types';
 
@@ -26,9 +27,9 @@ export function SmsGatewayBadge({ status, compact = false }: { status: SmsGatewa
     const state = STATES[status];
 
     return (
-        <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', state.className)} title={state.title}>
+        <span className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', state.className)} title={tr(state.title)}>
             <span aria-hidden className={cn('size-2 rounded-full', state.dot)} />
-            {compact ? state.label : status === 'log' ? `SMS: ${state.label}` : `SMS gateway: ${state.label}`}
+            {compact ? tr(state.label) : status === 'log' ? tr('SMS: {0}', tr(state.label)) : tr('SMS gateway: {0}', tr(state.label))}
         </span>
     );
 }

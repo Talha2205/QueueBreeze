@@ -149,7 +149,7 @@ Once these are set, patients see a **Turn on** button on their token page. Their
 
 ## Home page: languages and contact details
 
-The patient-facing pages are in English and Urdu (right to left). Texts live in `resources/js/lang/en.ts` and `ur.ts`; the visitor switches in the header. The staff side is English only.
+The whole app is in English and Urdu (right to left); the button in the header switches. Texts of the patient-facing pages live in `resources/js/lang/en.ts` and `ur.ts`. The staff side wraps its English texts in `tr()` from `resources/js/lib/tr.ts`, with the Urdu in `resources/js/lang/staff-ur.ts`; a text missing there shows in English. Names, clinic details and message templates stay as typed.
 
 "About and contact" shows the team, university, supervisor and email from `config/about.php`. Set `ABOUT_TEAM`, `ABOUT_UNIVERSITY`, `ABOUT_SUPERVISOR` and `ABOUT_EMAIL` (on Vercel: project environment variables, then redeploy). Empty ones are not shown.
 

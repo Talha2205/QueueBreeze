@@ -1,4 +1,5 @@
 import { Appearance, useAppearance } from '@/hooks/use-appearance';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { LucideIcon, Monitor, Moon, Sun } from 'lucide-react';
 import { HTMLAttributes } from 'react';
@@ -25,8 +26,8 @@ export default function AppearanceToggleTab({ className = '', ...props }: HTMLAt
                             : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                     )}
                 >
-                    <Icon className="-ml-1 h-4 w-4" />
-                    <span className="ml-1.5 text-sm">{label}</span>
+                    <Icon className="-ms-1 h-4 w-4" />
+                    <span className="ms-1.5 text-sm">{tr(label)}</span>
                 </button>
             ))}
         </div>

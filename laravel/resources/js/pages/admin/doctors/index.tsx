@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
+import { tr } from '@/lib/tr';
 import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 
@@ -19,13 +20,13 @@ export interface AdminDoctor {
 export default function DoctorsIndex({ doctors }: { doctors: AdminDoctor[] }) {
     return (
         <AppLayout breadcrumbs={[{ title: 'Doctors', href: '/admin/doctors' }]}>
-            <Head title="Doctors" />
+            <Head title={tr('Doctors')} />
             <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold tracking-tight">Doctors</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">{tr('Doctors')}</h1>
                     <Button asChild>
                         <Link href="/admin/doctors/create">
-                            <Plus className="size-4" /> Add doctor
+                            <Plus className="size-4" /> {tr('Add doctor')}
                         </Link>
                     </Button>
                 </div>
@@ -33,17 +34,17 @@ export default function DoctorsIndex({ doctors }: { doctors: AdminDoctor[] }) {
                     <CardContent className="px-2">
                         {doctors.length === 0 ? (
                             <p className="text-muted-foreground py-10 text-center text-sm">
-                                No doctors yet. Add your first doctor to start taking tokens.
+                                {tr('No doctors yet. Add your first doctor to start taking tokens.')}
                             </p>
                         ) : (
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Name</TableHead>
-                                        <TableHead>Specialty</TableHead>
-                                        <TableHead>Prefix</TableHead>
-                                        <TableHead>Avg. visit</TableHead>
-                                        <TableHead>Status</TableHead>
+                                        <TableHead>{tr('Name')}</TableHead>
+                                        <TableHead>{tr('Specialty')}</TableHead>
+                                        <TableHead>{tr('Prefix')}</TableHead>
+                                        <TableHead>{tr('Avg. visit')}</TableHead>
+                                        <TableHead>{tr('Status')}</TableHead>
                                         <TableHead />
                                     </TableRow>
                                 </TableHeader>
@@ -53,21 +54,21 @@ export default function DoctorsIndex({ doctors }: { doctors: AdminDoctor[] }) {
                                             <TableCell className="font-medium">{doctor.name}</TableCell>
                                             <TableCell className="text-muted-foreground">{doctor.specialty ?? '—'}</TableCell>
                                             <TableCell className="font-mono font-bold">{doctor.token_prefix}</TableCell>
-                                            <TableCell className="tabular-nums">{doctor.avg_consultation_minutes} min</TableCell>
+                                            <TableCell className="tabular-nums">{tr('{0} min', doctor.avg_consultation_minutes)}</TableCell>
                                             <TableCell className="space-x-1">
                                                 {!doctor.is_active ? (
-                                                    <Badge variant="outline">Inactive</Badge>
+                                                    <Badge variant="outline">{tr('Inactive')}</Badge>
                                                 ) : doctor.is_available_today ? (
                                                     <Badge variant="outline" className="border-success/30 bg-success-soft text-success">
-                                                        Taking tokens
+                                                        {tr('Taking tokens')}
                                                     </Badge>
                                                 ) : (
-                                                    <Badge variant="outline">Paused today</Badge>
+                                                    <Badge variant="outline">{tr('Paused today')}</Badge>
                                                 )}
                                             </TableCell>
-                                            <TableCell className="text-right">
+                                            <TableCell className="text-end">
                                                 <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/admin/doctors/${doctor.id}/edit`}>Edit</Link>
+                                                    <Link href={`/admin/doctors/${doctor.id}/edit`}>{tr('Edit')}</Link>
                                                 </Button>
                                             </TableCell>
                                         </TableRow>

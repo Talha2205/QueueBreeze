@@ -11,7 +11,7 @@ export function UserInfo({ user, showEmail = false }: { user: User; showEmail?: 
                 <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback className="bg-token text-token-foreground rounded-full font-semibold">{getInitials(user.name)}</AvatarFallback>
             </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
+            <div className="grid flex-1 text-start text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
                 {showEmail && <span className="text-muted-foreground truncate text-xs">{user.email}</span>}
             </div>

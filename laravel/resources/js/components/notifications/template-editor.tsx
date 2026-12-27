@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { smsLength } from '@/lib/sms';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { type NotificationChannel, type NotificationType } from '@/types';
 import { router, useForm } from '@inertiajs/react';
@@ -62,7 +63,7 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
     };
 
     const reset = () => {
-        if (!confirm(`Reset the ${template.type_label} ${channelLabel(template.channel)} message to the default wording?`)) return;
+        if (!confirm(tr('Reset the {0} {1} message to the default wording?', tr(template.type_label), channelLabel(template.channel)))) return;
         router.post(
             route('admin.notifications.template.reset', template.id),
             {},
@@ -78,7 +79,7 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
                 </Label>
                 <label className="flex items-center gap-2 text-sm">
                     <Checkbox checked={data.is_active} onCheckedChange={(value) => setData('is_active', value === true)} />
-                    {switchLabel(template)}
+                    {tr(switchLabel(template))}
                 </label>
             </div>
 
@@ -108,22 +109,28 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
             </div>
 
             <div className="bg-muted/60 rounded-md p-3 text-sm">
-                <p className="text-muted-foreground mb-1 text-xs font-medium">Preview with a sample token</p>
+                <p className="text-muted-foreground mb-1 text-xs font-medium">{tr('Preview with a sample token')}</p>
                 <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">{preview || '—'}</p>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className={cn('text-xs tabular-nums', tooLong ? 'text-destructive font-medium' : 'text-muted-foreground')}>
                     {template.channel === 'SMS'
-                        ? `${sms.length}/${sms.limit} characters${sms.unicode ? ' (Urdu/Unicode)' : ''}${sms.segments > 1 ? ` · ${sms.segments} SMS` : ''}`
-                        : `${Array.from(preview).length} characters`}
+                        ? tr(
+                              '{0}/{1} characters{2}{3}',
+                              sms.length,
+                              sms.limit,
+                              sms.unicode ? tr(' (Urdu/Unicode)') : '',
+                              sms.segments > 1 ? tr(' · {0} SMS', sms.segments) : '',
+                          )
+                        : tr('{0} characters', Array.from(preview).length)}
                 </p>
                 <div className="flex gap-2">
-                    <Button type="button" size="sm" variant="ghost" onClick={reset} disabled={processing} title="Restore the default wording">
-                        <RotateCcw className="size-3.5" /> Reset to default
+                    <Button type="button" size="sm" variant="ghost" onClick={reset} disabled={processing} title={tr('Restore the default wording')}>
+                        <RotateCcw className="size-3.5" /> {tr('Reset to default')}
                     </Button>
                     <Button type="submit" size="sm" disabled={processing || !isDirty}>
-                        <Save className="size-3.5" /> Save
+                        <Save className="size-3.5" /> {tr('Save')}
                     </Button>
                 </div>
             </div>

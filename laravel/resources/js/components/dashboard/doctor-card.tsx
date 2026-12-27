@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { localizeWait } from '@/lib/locale';
+import { tr } from '@/lib/tr';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
@@ -27,7 +29,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
                     </div>
                     <div className="min-w-0">
                         <h3 className="truncate text-base leading-tight font-semibold">{doctor.name}</h3>
-                        <p className="text-muted-foreground mt-0.5 truncate text-sm">{doctor.specialty ?? 'General'}</p>
+                        <p className="text-muted-foreground mt-0.5 truncate text-sm">{doctor.specialty ?? tr('General')}</p>
                     </div>
                 </div>
                 <span
@@ -37,31 +39,33 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
                     )}
                 >
                     <span aria-hidden className={cn('size-1.5 rounded-full', doctor.is_available_today ? 'bg-success' : 'bg-muted-foreground/50')} />
-                    {doctor.is_available_today ? 'Taking tokens' : 'Paused'}
+                    {doctor.is_available_today ? tr('Taking tokens') : tr('Paused')}
                 </span>
             </div>
 
             <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-3">
                 <div className={cn('rounded-lg p-3', doctor.now_serving ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground')}>
-                    <p className="text-xs font-medium opacity-80">Now serving</p>
+                    <p className="text-xs font-medium opacity-80">{tr('Now serving')}</p>
                     <p className="font-display mt-1 text-3xl leading-none font-extrabold tracking-tight tabular-nums">{doctor.now_serving ?? '—'}</p>
                 </div>
                 <div className="bg-muted/60 rounded-lg p-3">
-                    <p className="text-muted-foreground text-xs font-medium">Waiting</p>
+                    <p className="text-muted-foreground text-xs font-medium">{tr('Waiting')}</p>
                     <p className="font-display mt-1 text-3xl leading-none font-bold tabular-nums">{doctor.waiting}</p>
-                    <p className="text-muted-foreground mt-1.5 truncate text-xs">{doctor.waiting > 0 ? doctor.wait_text : 'Queue is clear'}</p>
+                    <p className="text-muted-foreground mt-1.5 truncate text-xs">
+                        {doctor.waiting > 0 ? localizeWait(doctor.wait_text) : tr('Queue is clear')}
+                    </p>
                 </div>
             </div>
 
             <div className="mt-auto flex flex-wrap gap-2">
                 <Button asChild className="min-w-32 flex-1">
                     <Link href={`/doctors/${doctor.id}/queue`}>
-                        Open queue <ArrowRight className="size-4" />
+                        {tr('Open queue')} <ArrowRight className="size-4 rtl:rotate-180" />
                     </Link>
                 </Button>
-                <Button variant="outline" onClick={toggle} title={doctor.is_available_today ? 'Stop online tokens' : 'Resume online tokens'}>
+                <Button variant="outline" onClick={toggle} title={doctor.is_available_today ? tr('Stop online tokens') : tr('Resume online tokens')}>
                     {doctor.is_available_today ? <Pause className="size-4" /> : <Play className="size-4" />}
-                    {doctor.is_available_today ? 'Pause' : 'Resume'}
+                    {doctor.is_available_today ? tr('Pause') : tr('Resume')}
                 </Button>
             </div>
         </Card>
