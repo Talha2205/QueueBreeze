@@ -37,7 +37,7 @@ export function WhatsAppMenu({ entryId, token }: { entryId: number; token: strin
             if (!response.ok) throw new Error();
             setMessages((await response.json()).messages);
         } catch {
-            setError('Could not load messages.');
+            setError(tr('Could not load messages.'));
         }
     };
 

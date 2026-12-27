@@ -441,4 +441,22 @@ export const staffUr: Record<string, string> = {
     'Next ›': 'اگلا ‹',
     '2nd': 'دوسرا',
     '3rd': 'تیسرا',
+    'Who patients see, how tokens are numbered, and when they can be taken.':
+        'مریض کس ڈاکٹر کو دیکھیں، ٹوکن کا نمبر کیسا ہو، اور ٹوکن کب لیے جا سکیں۔',
+    'Doctor details': 'ڈاکٹر کی تفصیل',
+    'Shown to patients when they choose a doctor.': 'ڈاکٹر چنتے وقت مریضوں کو نظر آتی ہے۔',
+    'Tokens and timing': 'ٹوکن اور وقت',
+    'Used to number tokens and estimate the wait.': 'ٹوکن کے نمبر اور انتظار کے اندازے کے لیے۔',
+    'One letter that no other doctor uses.': 'ایک حرف جو کسی اور ڈاکٹر کا نہ ہو۔',
+    Availability: 'دستیابی',
+    'Turn off to stop new online tokens. Reception can still add walk-ins.':
+        'نئے آن لائن ٹوکن روکنے کے لیے بند کریں۔ استقبالیہ پھر بھی مریض شامل کر سکتا ہے۔',
+    'Unsaved changes': 'تبدیلیاں ابھی محفوظ نہیں ہوئیں',
+    'What patients see': 'مریضوں کو کیا نظر آتا ہے',
+    'First token of the day': 'دن کا پہلا ٹوکن',
+    'With 5 people ahead, the wait is about {0} min.': '5 افراد آگے ہوں تو انتظار تقریباً {0} منٹ ہے۔',
+    'Hidden. Patients cannot see this doctor.': 'پوشیدہ۔ مریض اس ڈاکٹر کو نہیں دیکھ سکتے۔',
+    'Could not load messages.': 'پیغامات نہیں کھل سکے۔',
+    '{0} is now accepting online tokens.': '{0} کے آن لائن ٹوکن اب جاری ہیں۔',
+    '{0} is now not accepting online tokens.': '{0} کے آن لائن ٹوکن اب بند ہیں۔',
 };
