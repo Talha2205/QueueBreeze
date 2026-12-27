@@ -69,13 +69,15 @@ class QueueServiceTest extends TestCase
         $this->assertSame(QueueAction::JOINED, $first->events()->sole()->action);
     }
 
-    public function test_join_sends_confirmation_with_position(): void
+    public function test_joining_close_to_the_front_sends_only_the_approaching_message(): void
     {
+        $this->clinic->update(['notify_threshold' => 2]);
         $this->join('Usman');
         $entry = $this->join('Hina');
 
-        $log = NotificationLog::where('queue_entry_id', $entry->id)->where('type', NotificationType::JOINED)->sole();
-        $this->assertStringStartsWith(sprintf('%s: Your token is A002 for Dr. Ayesha Khan. You are 2nd in line. Est. wait 10-15 min.', $this->clinic->name), $log->body);
+        $log = NotificationLog::where('queue_entry_id', $entry->id)->sole();
+        $this->assertSame(NotificationType::APPROACHING, $log->type);
+        $this->assertStringStartsWith($this->clinic->name.': Your turn is approaching. Token A002 is now 2nd in line.', $log->body);
     }
 
     public function test_join_is_rejected_when_doctor_is_not_taking_tokens(): void
@@ -156,6 +158,7 @@ class QueueServiceTest extends TestCase
     public function test_call_next_takes_first_waiting_and_notifies(): void
     {
         $first = $this->join();
+        $first->update(['fcm_token' => 'device-token']);
         $this->join();
 
         $called = $this->queue->callNext($this->doctor, $this->staff);

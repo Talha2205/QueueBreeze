@@ -19,16 +19,10 @@ type RegisterForm = {
     password_confirmation: string;
 };
 
-/** The visitor's country from their browser language (en-GB → GB), as a starting guess. */
-function guessCountry(): string {
-    const region = typeof navigator === 'undefined' ? undefined : navigator.language.split('-')[1];
-    return region && /^[A-Z]{2}$/.test(region) ? region : 'PK';
-}
-
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
         clinic_name: '',
-        country: guessCountry(),
+        country: 'PK',
         name: '',
         email: '',
         password: '',

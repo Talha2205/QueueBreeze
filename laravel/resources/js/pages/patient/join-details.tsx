@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
+import { useLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -27,19 +28,13 @@ interface Doctor {
     country: string;
 }
 
-const CHANNELS = [
-    { value: 'WHATSAPP', label: 'WhatsApp', hint: 'Messages to your WhatsApp', icon: MessageCircle },
-    { value: 'SMS', label: 'SMS', hint: 'Regular text messages', icon: MessageSquareText },
-] as const;
-
-const NEXT = [
-    'You get a token number straight away.',
-    'We message you when you are a few places away.',
-    'Your token page shows the line live and beeps when you are called.',
-];
-
 export default function JoinDetails({ doctor }: { doctor: Doctor }) {
     const { smsAvailable } = usePage<SharedData>().props;
+    const { t } = useLocale();
+    const channels = [
+        { value: 'WHATSAPP', label: 'WhatsApp', hint: t.details.whatsappHint, icon: MessageCircle },
+        { value: 'SMS', label: 'SMS', hint: t.details.smsHint, icon: MessageSquareText },
+    ] as const;
     const { data, setData, post, processing, errors } = useForm<JoinForm>({
         doctor_id: doctor.id,
         name: '',
@@ -55,20 +50,20 @@ export default function JoinDetails({ doctor }: { doctor: Doctor }) {
 
     return (
         <PublicLayout>
-            <Head title="Your details" />
+            <Head title={t.details.title} />
             <Link href="/join" className="text-muted-foreground hover:text-foreground mb-6 inline-flex items-center gap-1.5 text-sm font-medium">
-                <ArrowLeft className="size-4" /> Choose a different doctor
+                <ArrowLeft className="size-4 rtl:rotate-180" /> {t.details.back}
             </Link>
 
             <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
                 <section className="bg-card rounded-2xl border p-6 shadow-xs sm:p-10">
-                    <h1 className="text-3xl font-bold tracking-tight">Your details</h1>
-                    <p className="text-muted-foreground mt-2">We only use your number to send updates about this visit.</p>
+                    <h1 className="text-3xl font-bold tracking-tight">{t.details.title}</h1>
+                    <p className="text-muted-foreground mt-2">{t.details.text}</p>
 
                     <form onSubmit={submit} className="mt-8 grid gap-6" noValidate>
                         <div className="grid gap-6 md:grid-cols-2">
                             <div className="grid content-start gap-2">
-                                <Label htmlFor="name">Your name</Label>
+                                <Label htmlFor="name">{t.details.name}</Label>
                                 <Input
                                     id="name"
                                     autoComplete="name"
@@ -77,24 +72,24 @@ export default function JoinDetails({ doctor }: { doctor: Doctor }) {
                                     onChange={(e) => setData('name', e.target.value)}
                                     aria-invalid={!!errors.name}
                                 />
-                                <InputError message={errors.name} />
+                                <InputError message={errors.name && (t.details.errors.name ?? errors.name)} />
                             </div>
                             <div className="grid content-start gap-2">
-                                <Label htmlFor="phone">Mobile number</Label>
+                                <Label htmlFor="phone">{t.details.phone}</Label>
                                 <PhoneInput
                                     id="phone"
                                     defaultCountry={doctor.country}
                                     onChange={(phone) => setData('phone', phone)}
                                     aria-invalid={!!errors.phone}
                                 />
-                                <InputError message={errors.phone} />
+                                <InputError message={errors.phone && (t.details.errors.phone ?? errors.phone)} />
                             </div>
                         </div>
 
                         <fieldset className="grid gap-2">
-                            <legend className="mb-2 text-sm font-medium">Send my updates by</legend>
+                            <legend className="mb-2 text-sm font-medium">{t.details.channel}</legend>
                             <div className="grid gap-3 sm:grid-cols-2">
-                                {CHANNELS.map(({ value, label, hint, icon: Icon }) => {
+                                {channels.map(({ value, label, hint, icon: Icon }) => {
                                     const soon = value === 'SMS' && !smsAvailable;
                                     return (
                                         <label
@@ -124,9 +119,9 @@ export default function JoinDetails({ doctor }: { doctor: Doctor }) {
                                             <span className="min-w-0 flex-1">
                                                 <span className="flex flex-wrap items-center gap-2 font-semibold">
                                                     {label}
-                                                    {soon && <ComingSoonBadge />}
+                                                    {soon && <ComingSoonBadge label={t.comingSoon} />}
                                                 </span>
-                                                <span className="text-muted-foreground block text-sm">{hint}</span>
+                                                <span className="text-foreground/75 block text-sm">{hint}</span>
                                             </span>
                                         </label>
                                     );
@@ -150,28 +145,28 @@ export default function JoinDetails({ doctor }: { doctor: Doctor }) {
                         <div>
                             <Button type="submit" size="lg" disabled={processing} className="w-full sm:w-auto">
                                 {processing && <LoaderCircle className="size-4 animate-spin" />}
-                                Get my token
+                                {t.details.submit}
                             </Button>
                         </div>
                     </form>
                 </section>
 
                 <aside className="bg-sidebar rounded-2xl p-8 text-white lg:sticky lg:top-24">
-                    <p className="text-sm text-white/60">Your token is with</p>
+                    <p className="text-sm text-white/70">{t.details.with}</p>
                     <div className="mt-3 flex items-center gap-4">
                         <span className="bg-token text-token-foreground flex size-12 shrink-0 items-center justify-center rounded-xl">
                             <Stethoscope className="size-6" />
                         </span>
                         <div className="min-w-0">
                             <p className="font-display truncate text-xl font-bold">{doctor.name}</p>
-                            <p className="truncate text-white/70">{doctor.specialty ?? 'General'}</p>
+                            <p className="truncate text-white/70">{doctor.specialty ?? t.join.general}</p>
                         </div>
                     </div>
                     <p className="mt-4 text-sm text-white/70">{doctor.clinic_name}</p>
 
-                    <h2 className="mt-8 border-t border-white/10 pt-6 font-semibold">What happens next</h2>
+                    <h2 className="mt-8 border-t border-white/10 pt-6 font-semibold">{t.details.next}</h2>
                     <ol className="mt-4 space-y-4">
-                        {NEXT.map((text, index) => (
+                        {t.details.steps.map((text, index) => (
                             <li key={text} className="flex gap-3 text-sm text-white/80">
                                 <span className="bg-token text-token-foreground flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
                                     {index + 1}

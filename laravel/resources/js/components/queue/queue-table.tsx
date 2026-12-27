@@ -73,8 +73,8 @@ export function QueueTable({ rows }: { rows: QueueRow[] }) {
                         key={row.id}
                         className={cn(
                             (row.status === 'COMPLETED' || row.status === 'CANCELLED') && 'opacity-55',
-                            row.status === 'IN_PROGRESS' && 'bg-accent/60 hover:bg-accent',
-                            row.status === 'CALLED' && 'bg-token-soft/70 hover:bg-token-soft',
+                            row.status === 'IN_PROGRESS' && 'bg-success-soft/60 hover:bg-success-soft',
+                            row.status === 'CALLED' && 'bg-next-soft/50 hover:bg-next-soft',
                         )}
                     >
                         <TableCell className="text-muted-foreground tabular-nums">{row.position ?? ''}</TableCell>

@@ -4,7 +4,7 @@ Clinic queue management on **Laravel 12 + Inertia React** (the official Laravel 
 
 - **Patients** pick a doctor, get a token online, and follow their place in line live on their phone.
 - **Staff** run each doctor's queue: call, start, complete, skip, recall, walk-ins, priority patients, QR check-in and printable token slips.
-- **Notifications** reach patients by **SMS** (sent automatically through an Android gateway phone), **WhatsApp** (click-to-send from the clinic's own number) and **browser push** (Firebase Cloud Messaging). They go out when a patient joins, gets close to their turn, is called, skipped, recalled or cancelled. Admins can edit the wording, and staff can send messages by hand.
+- **Notifications** reach patients by **SMS** (sent automatically through an Android gateway phone), **WhatsApp** (click-to-send from the clinic's own number) and **browser push** (Firebase Cloud Messaging). Only the "turn approaching" alert goes to the phone (SMS or WhatsApp), so a visit normally costs one message. The confirmation and every other change show on the patient's live token page, with free browser push alongside. Admins can edit the wording, and staff can send messages by hand.
 - **Admins** manage doctors, staff, clinic queue rules, notification mode and daily reports.
 
 ## Requirements
@@ -44,7 +44,7 @@ New clinics can also sign up at `/register`. That creates the clinic plus its fi
 
 ## Notifications
 
-When the queue changes (a patient joins, gets close to their turn, is called, skipped, recalled or cancelled), the patient gets a message on the channel they chose:
+When a patient gets close to their turn, they get one message on the channel they chose. (A patient who is skipped and recalled can get it again.) Joining, being called, skipped, recalled or cancelled is shown on the token page and sent as browser push only; staff can still send any of these by hand:
 
 - **SMS** is sent **automatically** through an Android phone running an SMS gateway app. No paid SMS provider is needed.
 - **WhatsApp** is sent **from the clinic's own WhatsApp number** by the receptionist. The dashboard lists *WhatsApp to send*. Pressing **Send on WhatsApp** opens WhatsApp with the message typed in, and the receptionist presses Send. Nothing is automated on WhatsApp's side.
@@ -146,6 +146,12 @@ Once these are set, patients see a **Turn on** button on their token page. Their
 8. **Deploy.** Open the `*.laravel.cloud` address and go to `/register` to create the clinic and its admin account. Don't run the seeder in production: it adds demo patients and the public demo passwords.
 
 **SMS from the cloud.** Laravel Cloud can't reach a gateway phone on the clinic Wi-Fi, and it can't join a Tailscale network. Keep `SMS_DRIVER=log` there and use WhatsApp, or switch the gateway app to its **Cloud server** mode. That mode uses a different request format (`POST https://api.sms-gate.app/3rdparty/v1/messages`), so `AndroidGatewaySmsSender` needs a small change first.
+
+## Home page: languages and contact details
+
+The patient-facing pages are in English and Urdu (right to left). Texts live in `resources/js/lang/en.ts` and `ur.ts`; the visitor switches in the header. The staff side is English only.
+
+"About and contact" shows the team, university, supervisor and email from `config/about.php`. Set `ABOUT_TEAM`, `ABOUT_UNIVERSITY`, `ABOUT_SUPERVISOR` and `ABOUT_EMAIL` (on Vercel: project environment variables, then redeploy). Empty ones are not shown.
 
 ## Deploying to Vercel
 

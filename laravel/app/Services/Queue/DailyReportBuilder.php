@@ -52,6 +52,30 @@ final class DailyReportBuilder
         ];
     }
 
+    /**
+     * How many patients joined in each clock hour, from the first busy hour to the last (quiet hours between them included).
+     *
+     * @param  iterable<QueueEntry>  $entries
+     * @return list<array{hour: int, total: int}>
+     */
+    public function byHour(iterable $entries): array
+    {
+        $counts = [];
+        foreach ($entries as $entry) {
+            $hour = $entry->joined_at->hour;
+            $counts[$hour] = ($counts[$hour] ?? 0) + 1;
+        }
+
+        if ($counts === []) {
+            return [];
+        }
+
+        return array_map(
+            fn (int $hour) => ['hour' => $hour, 'total' => $counts[$hour] ?? 0],
+            range(min(array_keys($counts)), max(array_keys($counts))),
+        );
+    }
+
     private function minutesBetween(CarbonInterface $from, CarbonInterface $to): float
     {
         return ($to->getTimestamp() - $from->getTimestamp()) / 60;

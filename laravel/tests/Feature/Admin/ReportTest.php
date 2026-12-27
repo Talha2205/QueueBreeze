@@ -44,6 +44,7 @@ class ReportTest extends TestCase
             ->where('summary.walkIns', 1)
             ->where('summary.cancelled', 1)
             ->has('byDoctor', 1)
+            ->has('byHour.0.total')
             ->where('byDoctor.0.doctor_name', 'Dr. Ayesha Khan')
             ->where('notifications.WHATSAPP.SENT', 1));
     }

@@ -114,7 +114,7 @@ export function HistoryTable({ logs, filters }: { logs: Paginated<NotificationLo
                                     <TableCell className="whitespace-nowrap">
                                         {log.token_number ? (
                                             <div className="flex items-center gap-2">
-                                                <span className="bg-token-soft text-token-foreground dark:text-token font-display rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums">
+                                                <span className="bg-accent text-accent-foreground font-display rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums">
                                                     {log.token_number}
                                                 </span>
                                                 <span className="font-medium">{log.patient_name}</span>

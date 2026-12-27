@@ -68,7 +68,8 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
                         <h2 className="text-xl font-semibold">What patients receive</h2>
                         <p className="text-muted-foreground text-sm">
                             Tap a message to edit it. Tap a tag like <span className="text-foreground font-mono font-medium">{'{token}'}</span> to
-                            drop in the patient's name, token or wait time.
+                            drop in the patient's name, token or wait time. Only “Turn approaching” is sent to phones, once per visit. The rest shows
+                            on the patient's token page, and staff can send any of them by hand.
                         </p>
                     </div>
 
@@ -99,7 +100,7 @@ export default function NotificationSettings({ clinic, templates, placeholders, 
 const TONES = {
     success: 'bg-success-soft text-success',
     primary: 'bg-accent text-accent-foreground',
-    token: 'bg-token-soft text-token-foreground dark:text-token',
+    token: 'bg-secondary text-secondary-foreground',
 } as const;
 
 function ChannelTile({

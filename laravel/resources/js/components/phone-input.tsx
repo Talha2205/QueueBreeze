@@ -48,7 +48,7 @@ export function PhoneInput({ id, defaultCountry = 'PK', onChange, autoFocus, ...
     const example = getExampleNumber(country, examples)?.formatNational();
 
     return (
-        <div className="flex gap-2">
+        <div dir="ltr" className="flex gap-2">
             <CountrySelect value={country} onChange={changeCountry} display="dial" className="shrink-0" />
             <Input
                 id={id}

@@ -52,6 +52,18 @@ class DailyReportBuilderTest extends TestCase
         $this->assertSame(15.0, $summary['avgConsultationMinutes']);
     }
 
+    public function test_by_hour_fills_quiet_hours_between_the_first_and_last_patient(): void
+    {
+        $at = fn (string $time) => $this->entry(['joined_at' => CarbonImmutable::parse('2026-10-14 '.$time)]);
+
+        $this->assertSame([
+            ['hour' => 9, 'total' => 2],
+            ['hour' => 10, 'total' => 0],
+            ['hour' => 11, 'total' => 1],
+        ], (new DailyReportBuilder)->byHour([$at('11:05'), $at('09:00'), $at('09:59')]));
+        $this->assertSame([], (new DailyReportBuilder)->byHour([]));
+    }
+
     public function test_empty_day_has_no_averages(): void
     {
         $summary = (new DailyReportBuilder)->summarize([]);

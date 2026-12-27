@@ -23,7 +23,7 @@ const QUEUE = [
     { token: 'A017', name: '3rd', tone: 'bg-white/10 text-white/80' },
 ];
 
-/** Landscape sign-in: a dark brown panel showing the product on the left, the form on the right. */
+/** Landscape sign-in: a dark slate panel showing the product on the left, the form on the right. */
 export default function AuthSplitLayout({ children, title, description, wide = false }: AuthLayoutProps) {
     const { smsAvailable } = usePage<SharedData>().props;
     return (

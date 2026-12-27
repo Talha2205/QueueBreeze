@@ -6,7 +6,7 @@ export function NavMain({ items = [], label = 'Clinic' }: { items: NavItem[]; la
     const page = usePage();
     return (
         <SidebarGroup className="px-3 py-2">
-            <SidebarGroupLabel className="text-sidebar-foreground/50">{label}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-sidebar-foreground/80">{label}</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>

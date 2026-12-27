@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 import { type NotificationStatus } from '@/types';
 
 const STYLES: Record<NotificationStatus, string> = {
-    QUEUED: 'border-token/40 bg-token-soft text-token-foreground dark:text-token',
+    QUEUED: 'border-next/40 bg-next-soft text-next-foreground',
     SENT: 'border-success/30 bg-success-soft text-success',
     FAILED: 'border-destructive/30 bg-destructive/10 text-destructive',
-    PENDING_MANUAL: 'border-token/40 bg-token-soft text-token-foreground dark:text-token',
+    PENDING_MANUAL: 'border-next/40 bg-next-soft text-next-foreground',
     SENT_MANUAL: 'border-success/30 bg-success-soft text-success',
     DISMISSED: 'border-border bg-muted text-muted-foreground',
 };

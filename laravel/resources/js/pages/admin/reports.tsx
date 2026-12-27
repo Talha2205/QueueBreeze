@@ -25,12 +25,13 @@ interface Props {
     date: string;
     summary: Summary;
     byDoctor: { doctor_name: string; summary: Summary }[];
+    byHour: { hour: number; total: number }[];
     notifications: Partial<Record<NotificationChannel, Partial<Record<NotificationStatus, number>>>>;
 }
 
 const minutes = (value: number | null) => (value === null ? '—' : `${value} min`);
 
-export default function Reports({ date, summary, byDoctor, notifications }: Props) {
+export default function Reports({ date, summary, byDoctor, byHour, notifications }: Props) {
     const channels = Object.keys(notifications) as NotificationChannel[];
 
     return (
@@ -59,6 +60,8 @@ export default function Reports({ date, summary, byDoctor, notifications }: Prop
                     <StatCard label="Skipped" value={summary.skipped} icon={Clock} />
                     <StatCard label="Cancelled" value={summary.cancelled} icon={XCircle} tone={summary.cancelled > 0 ? 'danger' : 'default'} />
                 </div>
+
+                {byHour.length > 0 && <PatientsByHour rows={byHour} />}
 
                 <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
                     <Card className="py-2">
@@ -136,5 +139,41 @@ export default function Reports({ date, summary, byDoctor, notifications }: Prop
                 </div>
             </div>
         </AppLayout>
+    );
+}
+
+/** 14 → "2 pm" */
+const hourLabel = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`;
+
+/** When patients joined the queue, so admins can see the rush. */
+function PatientsByHour({ rows }: { rows: Props['byHour'] }) {
+    const peak = Math.max(...rows.map((row) => row.total));
+    const busiest = rows.filter((row) => row.total === peak).map((row) => hourLabel(row.hour));
+
+    return (
+        <Card className="py-2">
+            <CardHeader className="px-4 pt-4">
+                <CardTitle>Patients by hour</CardTitle>
+                <p className="text-muted-foreground text-sm">
+                    Busiest: {busiest.join(', ')} ({peak} {peak === 1 ? 'patient' : 'patients'} joined)
+                </p>
+            </CardHeader>
+            <CardContent className="overflow-x-auto px-4 pb-4">
+                <ol className="flex items-end gap-2">
+                    {rows.map((row) => (
+                        <li key={row.hour} className="flex max-w-20 min-w-10 flex-1 flex-col items-center gap-1 text-xs tabular-nums">
+                            <span className="font-semibold">{row.total}</span>
+                            <span className="flex h-32 w-full items-end">
+                                <span
+                                    className="bg-primary min-h-0.5 w-full rounded-t"
+                                    style={{ height: `${(row.total / peak) * 100}%`, opacity: row.total === peak ? 1 : 0.55 }}
+                                />
+                            </span>
+                            <span className="text-muted-foreground whitespace-nowrap">{hourLabel(row.hour)}</span>
+                        </li>
+                    ))}
+                </ol>
+            </CardContent>
+        </Card>
     );
 }

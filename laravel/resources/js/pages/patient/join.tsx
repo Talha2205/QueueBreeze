@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/public-layout';
+import { localizeWait, useLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import { Head, Link, usePoll } from '@inertiajs/react';
 import { MapPin, Stethoscope } from 'lucide-react';
@@ -22,14 +23,15 @@ interface DoctorOption {
 }
 
 export default function Join({ clinics, clinic, doctors }: { clinics: ClinicOption[]; clinic: ClinicOption | null; doctors: DoctorOption[] }) {
+    const { locale, t } = useLocale();
     usePoll(15000, { only: ['doctors'] });
 
     return (
         <PublicLayout>
-            <Head title="Choose a doctor" />
+            <Head title={t.join.title} />
             <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Choose a doctor</h1>
+                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t.join.title}</h1>
                     {clinic && (
                         <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-2 text-lg">
                             <span className="text-foreground font-semibold">{clinic.name}</span>
@@ -41,11 +43,11 @@ export default function Join({ clinics, clinic, doctors }: { clinics: ClinicOpti
                         </p>
                     )}
                 </div>
-                <p className="text-muted-foreground text-sm">Queues update on their own every few seconds.</p>
+                <p className="text-muted-foreground text-sm">{t.join.updates}</p>
             </div>
 
             {clinics.length > 1 && (
-                <nav className="bg-card mt-6 inline-flex flex-wrap gap-1 rounded-xl border p-1" aria-label="Clinics">
+                <nav className="bg-card mt-6 inline-flex flex-wrap gap-1 rounded-xl border p-1" aria-label={t.join.clinics}>
                     {clinics.map((c) => (
                         <Link
                             key={c.id}
@@ -64,9 +66,9 @@ export default function Join({ clinics, clinic, doctors }: { clinics: ClinicOpti
             )}
 
             {clinic === null ? (
-                <EmptyState text="No clinic is taking tokens right now. Please check back later." />
+                <EmptyState text={t.join.noClinic} />
             ) : doctors.length === 0 ? (
-                <EmptyState text="This clinic hasn't listed any doctors yet." />
+                <EmptyState text={t.join.noDoctors} />
             ) : (
                 <ul className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {doctors.map((doctor) => (
@@ -80,20 +82,20 @@ export default function Join({ clinics, clinic, doctors }: { clinics: ClinicOpti
                                 </span>
                                 <div className="min-w-0">
                                     <h2 className="truncate text-lg font-bold">{doctor.name}</h2>
-                                    <p className="text-muted-foreground">{doctor.specialty ?? 'General'}</p>
+                                    <p className="text-muted-foreground">{doctor.specialty ?? t.join.general}</p>
                                 </div>
                             </div>
 
                             <div className="mt-6 grid grid-cols-2 gap-3">
-                                <div className="bg-token-soft text-token-foreground dark:text-foreground rounded-xl p-4">
-                                    <p className="text-sm font-medium opacity-80">Now serving</p>
+                                <div className="bg-success-soft text-success rounded-xl p-4">
+                                    <p className="text-sm font-medium">{t.join.nowServing}</p>
                                     <p className="font-display mt-1 text-3xl font-extrabold tabular-nums">{doctor.now_serving ?? '—'}</p>
                                 </div>
                                 <div className="bg-muted rounded-xl p-4">
-                                    <p className="text-muted-foreground text-sm font-medium">In line</p>
+                                    <p className="text-muted-foreground text-sm font-medium">{t.join.inLine}</p>
                                     <p className="font-display mt-1 text-3xl font-extrabold tabular-nums">{doctor.waiting}</p>
-                                    <p className="text-muted-foreground truncate text-xs">
-                                        {doctor.waiting > 0 ? `About ${doctor.wait_text}` : 'No wait'}
+                                    <p className="text-muted-foreground text-xs">
+                                        {doctor.waiting > 0 ? t.join.about(localizeWait(doctor.wait_text, locale)) : t.join.noWait}
                                     </p>
                                 </div>
                             </div>
@@ -101,11 +103,11 @@ export default function Join({ clinics, clinic, doctors }: { clinics: ClinicOpti
                             <div className="mt-6 flex-1" />
                             {doctor.accepting ? (
                                 <Button size="lg" className="w-full" asChild>
-                                    <Link href={`/join/details?doctor=${doctor.id}`}>Get a token</Link>
+                                    <Link href={`/join/details?doctor=${doctor.id}`}>{t.join.getToken}</Link>
                                 </Button>
                             ) : (
                                 <Button size="lg" className="w-full" variant="outline" disabled>
-                                    Not taking tokens today
+                                    {t.join.closed}
                                 </Button>
                             )}
                         </li>

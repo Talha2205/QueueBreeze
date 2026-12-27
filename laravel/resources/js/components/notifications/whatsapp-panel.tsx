@@ -8,7 +8,7 @@ import { type WhatsAppQueueRow } from '@/types';
 import { CheckCircle2, MessageCircle, X } from 'lucide-react';
 
 const URGENT: Partial<Record<WhatsAppQueueRow['type'], string>> = {
-    APPROACHING: 'border-l-token bg-token-soft/60',
+    APPROACHING: 'border-l-next bg-next-soft/50',
     CALLED: 'border-l-primary bg-accent/60',
 };
 

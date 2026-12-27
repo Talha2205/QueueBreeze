@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 /** Marks a feature that is shown but not working yet (e.g. SMS before a gateway is set up). */
-export function ComingSoonBadge({ className }: { className?: string }) {
+export function ComingSoonBadge({ className, label = 'Coming soon' }: { className?: string; label?: string }) {
     return (
         <span
             className={cn(
@@ -9,7 +9,7 @@ export function ComingSoonBadge({ className }: { className?: string }) {
                 className,
             )}
         >
-            Coming soon
+            {label}
         </span>
     );
 }

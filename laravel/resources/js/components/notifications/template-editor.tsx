@@ -31,6 +31,10 @@ interface TemplateEditorProps {
 const fill = (body: string, values: Record<string, string>) =>
     Object.entries(values).reduce((text, [key, value]) => text.split(key).join(value), body);
 
+/** Only "Turn approaching" goes to phones by itself. The others feed browser alerts (SMS wording) and the staff WhatsApp menu. */
+const switchLabel = ({ type, channel }: MessageTemplateRow) =>
+    type === 'APPROACHING' ? 'Send automatically' : channel === 'SMS' ? 'Use for browser alerts' : 'Offer in the WhatsApp menu';
+
 export function TemplateEditor({ template, placeholders, sample }: TemplateEditorProps) {
     const { data, setData, put, processing, errors, isDirty } = useForm({ body: template.body, is_active: template.is_active });
     const textarea = useRef<HTMLTextAreaElement>(null);
@@ -74,7 +78,7 @@ export function TemplateEditor({ template, placeholders, sample }: TemplateEdito
                 </Label>
                 <label className="flex items-center gap-2 text-sm">
                     <Checkbox checked={data.is_active} onCheckedChange={(value) => setData('is_active', value === true)} />
-                    Send automatically
+                    {switchLabel(template)}
                 </label>
             </div>
 

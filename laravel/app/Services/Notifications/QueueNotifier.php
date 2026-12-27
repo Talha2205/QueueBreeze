@@ -14,11 +14,17 @@ use App\Models\QueueEntry;
 use Carbon\CarbonInterface;
 
 /**
- * Decides who hears about a queue change and on which channel:
- * SMS goes out automatically through the gateway, WhatsApp waits on the dashboard for staff to send, push goes alongside.
+ * Decides who hears about a queue change and on which channel.
+ *
+ * The phone (SMS or WhatsApp) is used once per visit, for "your turn is approaching": each of those messages can cost money.
+ * Everything else, the confirmation included, is on the patient's live token page, with browser push alongside for free.
+ * SMS goes out automatically through the gateway, WhatsApp waits on the dashboard for staff to send.
  */
 final class QueueNotifier
 {
+    /** The only automatic messages sent to the phone. Staff can still send any message by hand. */
+    private const PHONE_TYPES = [NotificationType::APPROACHING];
+
     /** Queue actions that trigger each message: a patient gets one message per occurrence (e.g. called again after a recall). */
     private const TRIGGERS = [
         'JOINED' => [QueueAction::JOINED, QueueAction::WALK_IN_ADDED, QueueAction::PRIORITY_ADDED],
@@ -46,19 +52,18 @@ final class QueueNotifier
     public function notify(QueueEntry $entry, NotificationType $type): void
     {
         $entry->refresh();
-        $hasPhone = $entry->patient_phone !== null && $entry->notification_channel !== null;
-        if (! $hasPhone && $entry->fcm_token === null) {
+        $usesPhone = in_array($type, self::PHONE_TYPES, true) && $entry->patient_phone !== null && $entry->notification_channel !== null;
+        if (! $usesPhone && $entry->fcm_token === null) {
             return;
         }
 
         // "Approaching" is guarded by its flag instead, so it can be sent again after a recall.
-        $primary = $hasPhone ? $entry->notification_channel : NotificationChannel::PUSH;
-        if ($type !== NotificationType::APPROACHING && $this->alreadyNotified($entry, $type, $primary)) {
+        if ($type !== NotificationType::APPROACHING && $this->alreadyPushed($entry, $type)) {
             return;
         }
 
         // Each channel on its own: with an inline (sync) queue a dead SMS gateway must not cost the patient their push.
-        if ($hasPhone) {
+        if ($usesPhone) {
             $this->attempt(fn () => $this->sendToPhone($entry, $type, $entry->notification_channel));
         }
 
@@ -134,13 +139,13 @@ final class QueueNotifier
     }
 
     /** True once the patient has had as many of these messages as the queue action behind it happened (at least one). */
-    private function alreadyNotified(QueueEntry $entry, NotificationType $type, NotificationChannel $channel): bool
+    private function alreadyPushed(QueueEntry $entry, NotificationType $type): bool
     {
         $occurrences = $entry->events()->whereIn('action', self::TRIGGERS[$type->value] ?? [])->count();
 
         $sent = NotificationLog::where('queue_entry_id', $entry->id)
             ->where('type', $type)
-            ->where('channel', $channel)
+            ->where('channel', NotificationChannel::PUSH)
             ->where('status', '!=', NotificationStatus::FAILED)
             ->count();
 

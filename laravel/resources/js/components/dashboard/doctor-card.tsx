@@ -42,7 +42,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
             </div>
 
             <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-3">
-                <div className={cn('rounded-lg p-3', doctor.now_serving ? 'bg-token-soft text-token-foreground dark:text-token' : 'bg-muted text-muted-foreground')}>
+                <div className={cn('rounded-lg p-3', doctor.now_serving ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground')}>
                     <p className="text-xs font-medium opacity-80">Now serving</p>
                     <p className="font-display mt-1 text-3xl leading-none font-extrabold tracking-tight tabular-nums">{doctor.now_serving ?? '—'}</p>
                 </div>

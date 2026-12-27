@@ -44,6 +44,7 @@ class ReportController extends Controller
             'date' => $date->toDateString(),
             'summary' => $reports->summarize($entries),
             'byDoctor' => $byDoctor,
+            'byHour' => $reports->byHour($entries),
             'notifications' => (object) $notifications,
         ]);
     }
